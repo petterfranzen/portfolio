@@ -4,6 +4,36 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-11-30",
+      "slug": "2026-11-30-lamplight",
+      "title": "Lamplight",
+      "language": "TypeScript",
+      "idea": "Lamplight: a moonlit garden you light with one thumb by hanging lanterns along the paths so no corner stays dark, one new rule per level.",
+      "verdict": "ready for review",
+      "standing": "reviewed",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-30-lamplight/"
+    },
+    {
+      "date": "2026-11-29",
+      "slug": "2026-11-29-tintpool",
+      "title": "Tintpool",
+      "language": "TypeScript",
+      "idea": "Tintpool: a calm night pond you tint with jars of light until the water matches the swatch the fireflies show, one new rule a night.",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-29-tintpool/"
+    },
+    {
+      "date": "2026-11-28",
+      "slug": "2026-11-28-pebblewick",
+      "title": "Pebblewick",
+      "language": "TypeScript",
+      "idea": "Pebblewick: tilt a mossy shelf with one thumb and roll a glowing pebble through every mote into its hollow, one new idea per shelf",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-28-pebblewick/"
+    },
+    {
       "date": "2026-11-27",
       "slug": "2026-11-27-seedfall",
       "title": "Seedfall",
@@ -11,7 +41,8 @@
       "idea": "Seedfall: walk a moonlit orchard floor and nudge glowing seeds into their hollows, one new idea per glade",
       "verdict": "pending review",
       "standing": "pending",
-      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-27-seedfall/"
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-27-seedfall/",
+      "thumbnail": "/nights/2026-11-27-seedfall.webp"
     },
     {
       "date": "2026-11-26",
