@@ -4,6 +4,16 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-12-02",
+      "slug": "2026-12-02-lantern-quay",
+      "title": "Lantern Quay",
+      "language": "TypeScript",
+      "idea": "Lantern Quay: a moonlit harbour you clear one lane at a time, sliding little boats aside so the lantern-boat reaches the open sea, one new rule per quay.",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-02-lantern-quay/"
+    },
+    {
       "date": "2026-12-01",
       "slug": "2026-12-01-moonmoth",
       "title": "Moonmoth",
@@ -11,7 +21,8 @@
       "idea": "Moonmoth: guide a small moth up through five moonlit skies to the moon, riding warm thermals and keeping still for the bat, one new rule per sky.",
       "verdict": "pending review",
       "standing": "pending",
-      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-01-moonmoth/"
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-01-moonmoth/",
+      "thumbnail": "/nights/2026-12-01-moonmoth.webp"
     },
     {
       "date": "2026-11-30",
