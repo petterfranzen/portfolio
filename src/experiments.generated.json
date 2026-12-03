@@ -4,14 +4,25 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-12-03",
+      "slug": "2026-12-03-blossombough",
+      "title": "Blossombough",
+      "language": "TypeScript",
+      "idea": "Blossombough: launch pollen from a bee's nest and let it bounce off the blossoms of a spring bough, waking every golden blossom, one bough at a time on a procedurally grown tree",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-03-blossombough/"
+    },
+    {
       "date": "2026-12-02",
       "slug": "2026-12-02-lantern-quay",
       "title": "Lantern Quay",
       "language": "TypeScript",
       "idea": "Lantern Quay: a moonlit harbour you clear one lane at a time, sliding little boats aside so the lantern-boat reaches the open sea, one new rule per quay.",
-      "verdict": "pending review",
-      "standing": "pending",
-      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-02-lantern-quay/"
+      "verdict": "Petter, 2 Dec: \"Way too easy and way too simplistic. Same thing over and over again. Experiment more.\" Led to the 2 Dec wish in LOG.md.",
+      "standing": "reviewed",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-02-lantern-quay/",
+      "thumbnail": "/nights/2026-12-02-lantern-quay.webp"
     },
     {
       "date": "2026-12-01",
