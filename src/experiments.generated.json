@@ -4,14 +4,25 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-12-04",
+      "slug": "2026-12-04-sunberry",
+      "title": "Sunberry",
+      "language": "TypeScript",
+      "idea": "Sunberry: a one-thumb turn-based roguelike in a sunlit hedge maze - swipe one tile a turn, gather the sun-berries and find the gap in the hedge while beetles, bees and thorns move with you, deeper mazes each time",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-04-sunberry/"
+    },
+    {
       "date": "2026-12-03",
       "slug": "2026-12-03-blossombough",
       "title": "Blossombough",
       "language": "TypeScript",
       "idea": "Blossombough: launch pollen from a bee's nest and let it bounce off the blossoms of a spring bough, waking every golden blossom, one bough at a time on a procedurally grown tree",
-      "verdict": "pending review",
-      "standing": "pending",
-      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-03-blossombough/"
+      "verdict": "Petter, 3 Dec: \"Pretty fun take on peggle but with many bugs and the design is too simplistic, not very impressive. Like the game idea, fail the execution.\" The idea is worth another go: a deeper, bug-free version.",
+      "standing": "reviewed",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-03-blossombough/",
+      "thumbnail": "/nights/2026-12-03-blossombough.webp"
     },
     {
       "date": "2026-12-02",
