@@ -4,6 +4,16 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-12-05",
+      "slug": "2026-12-05-rampworks",
+      "title": "Rampworks",
+      "language": "TypeScript (matter.js)",
+      "idea": "Rampworks: draw wooden ramps with one thumb to guide a rolling pebble into its hollow, across hills that grow trickier level by level",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-05-rampworks/"
+    },
+    {
       "date": "2026-12-04",
       "slug": "2026-12-04-sunberry",
       "title": "Sunberry",
@@ -11,7 +21,8 @@
       "idea": "Sunberry: a one-thumb turn-based roguelike in a sunlit hedge maze - swipe one tile a turn, gather the sun-berries and find the gap in the hedge while beetles, bees and thorns move with you, deeper mazes each time",
       "verdict": "pending review",
       "standing": "pending",
-      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-04-sunberry/"
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-04-sunberry/",
+      "thumbnail": "/nights/2026-12-04-sunberry.webp"
     },
     {
       "date": "2026-12-03",
