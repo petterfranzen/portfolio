@@ -8,9 +8,9 @@
       "slug": "2026-12-06-sunhouse",
       "title": "Sunhouse",
       "language": "TypeScript",
-      "idea": "Sunhouse: a one-thumb deck-building card game in a sunlit greenhouse - play Sun and Water to grow, Prune the blight, and out-grow a run of procedurally assembled plants",
-      "verdict": "pending review",
-      "standing": "pending",
+      "idea": "Sunhouse: a one-thumb deck-building card game in a sunlit greenhouse - spend Sun to grow and shield, Prune the blight, and out-grow a run of procedurally assembled plants",
+      "verdict": "Petter, 6 Dec: \"Game is a decent Slay the Spire clone, needs a bit more decision-making and an intro explanation of the stats and what cards do. Unknown where you are going and growth is too strong. Good enough to pick up and keep working on.\" His screenshot also showed the reward title \"Photosynthesis\" spilling out of its card. Iteration 1 answers it: a first-run walkthrough and hold/hover/focus explanations, a seeded branching run map (fights, tough fights, rest beds, seed shops, a final bed), trade-off cards with upgrades and removal, intents that ask for different answers, Growth that halves each turn (tuned with a 2000-run-per-strategy simulator), and card titles that fit.",
+      "standing": "reviewed",
       "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/",
       "thumbnail": "/nights/2026-12-06-sunhouse.webp"
     },
