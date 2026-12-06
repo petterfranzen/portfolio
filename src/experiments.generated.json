@@ -4,14 +4,25 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-12-06",
+      "slug": "2026-12-06-sunhouse",
+      "title": "Sunhouse",
+      "language": "TypeScript",
+      "idea": "Sunhouse: a one-thumb deck-building card game in a sunlit greenhouse - play Sun and Water to grow, Prune the blight, and out-grow a run of procedurally assembled plants",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/"
+    },
+    {
       "date": "2026-12-05",
       "slug": "2026-12-05-rampworks",
       "title": "Rampworks",
       "language": "TypeScript (matter.js)",
       "idea": "Rampworks: draw wooden ramps with one thumb to guide a rolling pebble into its hollow, across hills that grow trickier level by level",
-      "verdict": "pending review",
-      "standing": "pending",
-      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-05-rampworks/"
+      "verdict": "Petter, 5 Dec: \"Overnight game, way too difficult, the ball is very slow and stops almost immediately. The bars you create to guide it are not enough and you cannot see how much of the allowance you are using when drafting a new platform, this leads to many attempts at drawing without being allowed to place. Ball goes on top of drawn bars but sits inside the green hills.\" Fixed after review: the pebble now rolls with momentum (frictionless contact, light air drag, fixed 60 Hz step), ink budgets are 1.5x each hill's intended solution, the ink bar previews a draft's cost live and an over-budget stroke is trimmed to fit in the warning colour instead of refused, and hills and ramps are drawn exactly on their physics surfaces (the pebble rests within 0.5 px of the drawn grass).",
+      "standing": "reviewed",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-05-rampworks/",
+      "thumbnail": "/nights/2026-12-05-rampworks.webp"
     },
     {
       "date": "2026-12-04",
