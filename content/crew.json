@@ -11,8 +11,8 @@
   },
   {
     "name": "Tachikoma",
-    "role": "Nightly builder",
-    "line": "Builds one finished small app each night, in a language and an idea that haven't been done before."
+    "role": "Overnight builder",
+    "line": "Works while you sleep, taking a few games and toys further one iteration at a time."
   },
   {
     "name": "Ishikawa",

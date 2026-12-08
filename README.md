@@ -16,7 +16,7 @@ Professional tone, experimental touches, no framework.
   bleed: animated flight arcs on a canvas, a cross-fading capture of the real
   app, the link out, and a panel of the architecture choices it tests.
 - **04 Experiment pool** — a horizontal filmstrip that scrubs sideways as
-  you scroll down. Each tile is a night with a screenshot, its language, idea
+  you scroll down. Each tile is an experiment with a screenshot, its language, idea
   and verdict, and a link to the app on GitHub Pages; the one under the centre
   line offers a lazy live preview over its screenshot. Under it: the
   newest nights that were liked, with the verdict that says so.
