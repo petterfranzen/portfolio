@@ -158,7 +158,7 @@ const standouts = (nights: Night[]) =>
 
 const nightSummary = (nights: Night[]) =>
   [
-    plural(nights.length, "night"),
+    plural(nights.length, "experiment"),
     plural(languages(nights), "language"),
     `${count(nights, "liked")} liked`,
     `${count(nights, "reviewed")} reviewed`,

@@ -28,11 +28,11 @@ const DESTINATIONS: Destination[] = [
   act(1, "Boot"),
   act(2, "Section 9"),
   act(3, "Flight Tracker"),
-  act(4, "Nightly experiments"),
+  act(4, "Experiment pool"),
   act(5, "Sign-off"),
   { label: "How this was built — about the crew", kind: "Go", href: "/how-this-was-built/" },
   external("Flight Tracker — open the live app", "https://flight.pastabake.cloud"),
-  external("Nightly experiments — all of them", EXPERIMENTS_INDEX),
+  external("Experiment pool — all of them", EXPERIMENTS_INDEX),
   ...EXPERIMENTS.map((night) =>
     external(`${night.title} — ${night.language}, ${night.date}`, night.url),
   ),
@@ -79,7 +79,7 @@ function row(destination: Destination, index: number): HTMLLIElement {
 function emptyRow(): HTMLLIElement {
   const empty = document.createElement("li");
   empty.className = "palette-empty";
-  empty.textContent = "Nothing here. Try an act, Flight Tracker or the nightly experiments.";
+  empty.textContent = "Nothing here. Try an act, Flight Tracker or the experiment pool.";
   return empty;
 }
 
