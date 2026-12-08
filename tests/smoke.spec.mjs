@@ -414,7 +414,7 @@ await check("the standouts are the newest liked nights, with their verdicts", as
   }
   assert.match(
     await page.locator("#night-summary").innerText(),
-    new RegExp(`^${nights.length} nights? · \\d+ languages? · ${liked.length} liked`),
+    new RegExp(`^${nights.length} experiments? · \\d+ languages? · ${liked.length} liked`),
   );
   await context.close();
 });

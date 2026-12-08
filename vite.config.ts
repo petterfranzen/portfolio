@@ -74,7 +74,7 @@ const bootLog = (crew: Crew[], nights: Night[]) =>
     "> section9.boot",
     "> mount /crew ................ ok",
     `> agents online .............. ${crew.length}`,
-    `> nights shipped ............. ${nights.length}`,
+    `> experiments ................ ${nights.length}`,
     `> languages tried ............ ${languages(nights)}`,
     "> render ..................... petter.franzén",
   ]
@@ -84,9 +84,9 @@ const bootLog = (crew: Crew[], nights: Night[]) =>
 const stats = (crew: Crew[], nights: Night[]) =>
   [
     { value: crew.length, label: "agents on the team" },
-    { value: nights.length, label: "nights shipped" },
+    { value: nights.length, label: "experiments" },
     { value: languages(nights), label: "languages tried" },
-    { value: nights.length - count(nights, "pending"), label: "nights with a verdict" },
+    { value: nights.length - count(nights, "pending"), label: "with a verdict" },
   ]
     .map(
       (stat) =>
@@ -158,7 +158,7 @@ const standouts = (nights: Night[]) =>
 
 const nightSummary = (nights: Night[]) =>
   [
-    plural(nights.length, "night"),
+    plural(nights.length, "experiment"),
     plural(languages(nights), "language"),
     `${count(nights, "liked")} liked`,
     `${count(nights, "reviewed")} reviewed`,
