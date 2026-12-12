@@ -4,6 +4,16 @@
   "crew": "https://petterfranzen.github.io/ghost-in-the-machine/crew/",
   "experiments": [
     {
+      "date": "2026-12-09",
+      "slug": "2026-12-09-honeywatch",
+      "title": "Honeywatch",
+      "language": "TypeScript (Phaser 3)",
+      "idea": "Honeywatch: a summer meadow seen from above - you are a beekeeper, your three hives sit in the middle, pests swarm in from the field edges in growing waves, your bees orbit and sting for you, flowers you walk past bloom and drop nectar, and each full jar offers three upgrades to pick one from",
+      "verdict": "pending review",
+      "standing": "pending",
+      "url": "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-09-honeywatch/"
+    },
+    {
       "date": "2026-12-07",
       "slug": "2026-12-07-switchyard",
       "title": "Switchyard",
