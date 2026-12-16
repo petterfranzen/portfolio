@@ -1210,6 +1210,7 @@ h1 .decode[data-decoding="true"] {
 }
 .tile-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 0.75rem;
@@ -1220,6 +1221,7 @@ h1 .decode[data-decoding="true"] {
 }
 .tile-date {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .tile-lang {
   color: var(--cyan-ink);
