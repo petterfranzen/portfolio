@@ -5,427 +5,167 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#04070a" />
     <meta
       name="description"
-      content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A lab of deliberate experiments: a small team of AI agents working within a budget, a pool of experiments they keep improving, and a live flight tracker."
+      content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A lab: a small team of AI agents run like an engineering team, a live flight tracker, and a pool of experiments the agents built."
     />
     <title>Petter Franzén — Engineering Manager</title>
     <script src="/boot.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#act-1">Skip to content</a>
-
-    <div class="atmos" aria-hidden="true">
-      <div class="atmos-layer atmos-grid"></div>
-      <div class="atmos-layer atmos-dots"></div>
-      <div class="atmos-layer atmos-rings"></div>
-      <div class="atmos-layer atmos-glow"></div>
-      <div class="atmos-layer atmos-scan"></div>
-    </div>
+    <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="topbar">
-      <a class="brand" href="#act-1">
+      <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">Section 9</span>
       </a>
-      <div class="topbar-actions">
-        <button
-          class="chip"
-          id="palette-open"
-          type="button"
-          aria-haspopup="dialog"
-          aria-keyshortcuts="k /"
-        >
-          <svg class="icon icon-jump" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 7h16M4 12h10M4 17h13" />
-            <circle cx="19" cy="12" r="2.2" />
-          </svg>
-          <span class="chip-label">Jump to</span>
-          <kbd aria-hidden="true">K</kbd>
-        </button>
-        <button
-          class="chip chip-icon"
-          id="theme-toggle"
-          type="button"
-          aria-label="Switch to light theme"
-          aria-pressed="false"
-        >
-          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8" />
-          </svg>
-          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" />
-          </svg>
-        </button>
-      </div>
+      <nav class="topnav" aria-label="Sections">
+        <a href="#section9">Agents</a>
+        <a href="#flight">Flight Tracker</a>
+        <a href="#pool">Experiments</a>
+      </nav>
+      <button
+        class="chip chip-icon"
+        id="theme-toggle"
+        type="button"
+        aria-label="Switch to light theme"
+        aria-pressed="false"
+      >
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8" />
+        </svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" />
+        </svg>
+      </button>
     </header>
 
-    <nav class="rail" aria-label="Acts">
-      <div class="rail-track" aria-hidden="true"><span class="rail-fill"></span></div>
-      <ol class="rail-list">
-        <li><a href="#act-1" data-act-link="1"><span class="rail-num">01</span><span class="rail-name">Boot</span></a></li>
-        <li><a href="#act-2" data-act-link="2"><span class="rail-num">02</span><span class="rail-name">Section 9</span></a></li>
-        <li><a href="#act-3" data-act-link="3"><span class="rail-num">03</span><span class="rail-name">Flight Tracker</span></a></li>
-        <li><a href="#act-4" data-act-link="4"><span class="rail-num">04</span><span class="rail-name">Experiment pool</span></a></li>
-        <li><a href="#act-5" data-act-link="5"><span class="rail-num">05</span><span class="rail-name">Sign-off</span></a></li>
-      </ol>
-    </nav>
-
     <main id="main">
-      <!-- Act 1 — Boot -->
-      <section class="act act-boot" id="act-1" data-act="1" aria-labelledby="name">
-        <div class="boot-inner">
-          <div class="term" aria-hidden="true">
-            <div class="term-bar">
-              <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-              <em>section9 — boot</em>
-            </div>
-            <pre class="term-body" id="boot-log"><!--bootlog--></pre>
-          </div>
-
-          <p class="eyebrow">Stockholm <span aria-hidden="true">·</span> Engineering leadership <span aria-hidden="true">·</span> Applied AI</p>
-          <h1 id="name" aria-label="Petter Franzén"><span class="decode" data-text="Petter Franzén" aria-hidden="true">Petter Franzén</span></h1>
-          <p class="titles">
-            Engineering Manager <span aria-hidden="true">·</span> Principal Engineer
-            <span aria-hidden="true">·</span> Solutions Architect
-          </p>
-          <p
-            class="pitch"
-            id="pitch"
-            data-pitch="Engineering leader. This is my lab: three deliberate experiments in building software with a small team of AI agents. Each one is testing a question, and this page shows the question and what the data says so far."
-          >
-            <span class="pitch-text">Engineering leader. This is my lab: three deliberate experiments in building software with a small team of AI agents. Each one is testing a question, and this page shows the question and what the data says so far.</span><span class="caret" aria-hidden="true"></span>
-          </p>
-          <p class="scroll-hint" aria-hidden="true"><span>Scroll</span><span class="hint-line"></span></p>
-        </div>
+      <!-- Hero: who, and the lab in numbers -->
+      <section class="hero" id="top" aria-labelledby="name">
+        <p class="eyebrow">Stockholm <span aria-hidden="true">·</span> Engineering leadership <span aria-hidden="true">·</span> Applied AI</p>
+        <h1 id="name">Petter Franzén</h1>
+        <p class="titles">Engineering Manager <span aria-hidden="true">·</span> Principal Engineer <span aria-hidden="true">·</span> Solutions Architect</p>
+        <p class="pitch">This is my lab: what happens when you run AI agents like a small engineering team.</p>
+        <dl class="hero-stats"><!--hero-stats--></dl>
       </section>
 
-      <!-- Act 2 — Section 9: the loop, the crew and what is measured -->
-      <section class="act act-s9" id="act-2" data-act="2" aria-labelledby="model-title">
-        <div class="act-model">
-          <div class="pin">
-            <div class="act-head">
-              <p class="act-label"><span>02</span> Experiment <span aria-hidden="true">·</span> Section 9</p>
-              <h2 id="model-title">One person, <!--crew-count--> agents,<br />one loop.</h2>
-              <p class="act-lead">
-                The question: what does it take to run AI agents like a small
-                engineering team, and keep it safe, useful and cheap?
-              </p>
-            </div>
+      <!-- Section 9: a flow, a crew list and a checklist -->
+      <section class="section s9" id="section9" aria-labelledby="s9-title">
+        <header class="section-head">
+          <p class="label">01 <span aria-hidden="true">·</span> Section 9</p>
+          <h2 id="s9-title">One person, <!--crew-count--> agents, one loop.</h2>
+        </header>
 
-            <ol class="pipeline" id="pipeline" aria-label="How a task moves through Section 9">
-              <li class="stage" data-stage="0">
-                <span class="stage-idx">01</span>
-                <h3>Task</h3>
-                <p class="stage-role">the board</p>
-                <p class="stage-line">An issue with a definition of done, an agent label and a label for who it waits on.</p>
-              </li>
-              <li class="stage" data-stage="1">
-                <span class="stage-idx">02</span>
-                <h3>Pull</h3>
-                <p class="stage-role">the dispatcher</p>
-                <p class="stage-line">One task at a time, and none while review is full. Review is the scarce resource.</p>
-              </li>
-              <li class="stage" data-stage="2">
-                <span class="stage-idx">03</span>
-                <h3>Build</h3>
-                <p class="stage-role">an agent</p>
-                <p class="stage-line">On a branch, in a sandbox that holds no model keys. It opens a pull request and stops.</p>
-              </li>
-              <li class="stage" data-stage="3">
-                <span class="stage-idx">04</span>
-                <h3>QA</h3>
-                <p class="stage-role">a second agent</p>
-                <p class="stage-line">Builds it and uses it on desktop and phone. The verdict never comes from the author.</p>
-              </li>
-              <li class="stage" data-stage="4">
-                <span class="stage-idx">05</span>
-                <h3>Review</h3>
-                <p class="stage-role">the coordinator</p>
-                <p class="stage-line">Green CI, a QA pass and a read of the diff, then the merge. The agents never merge.</p>
-              </li>
-              <li class="stage" data-stage="5">
-                <span class="stage-idx">06</span>
-                <h3>Measure</h3>
-                <p class="stage-role">the ledger</p>
-                <p class="stage-line">Every run is logged: agent, model, duration, outcome and cost.</p>
-              </li>
-            </ol>
+        <ol class="flow" aria-label="How a task moves through Section 9">
+          <li><span class="flow-step">Task</span><span class="flow-who">an issue on the board</span></li>
+          <li><span class="flow-step">Build</span><span class="flow-who">an agent, in a sandbox</span></li>
+          <li><span class="flow-step">QA</span><span class="flow-who">another agent, on phone and desktop</span></li>
+          <li><span class="flow-step">Review</span><span class="flow-who">the coordinator reads the diff</span></li>
+          <li><span class="flow-step">Merge</span><span class="flow-who">only after all of the above</span></li>
+        </ol>
 
-            <dl class="stats" id="stats"><!--stats--></dl>
+        <div class="s9-grid">
+          <div>
+            <h3 class="minor" id="crew-title">The crew</h3>
+            <ul class="crew" aria-labelledby="crew-title"><!--crew--></ul>
           </div>
-        </div>
-
-        <div class="annex" id="section9-notes">
-          <div class="annex-block">
-            <h3 class="annex-title" id="crew-title">The crew</h3>
-            <p class="annex-lead">
-              <!--Crew-count--> agents on low-cost models, each with one job, a monthly
-              budget and a time limit per run. A coordinator writes their tasks
-              and reviews their work; I set the rules and read the reports.
-            </p>
-            <ul class="crew" aria-labelledby="crew-title">
-            <!--crew-->
+          <div>
+            <h3 class="minor" id="rules-title">The rules</h3>
+            <ul class="rules" aria-labelledby="rules-title">
+              <li>A hard monthly budget, and a cap per agent per day.</li>
+              <li>No agent reviews its own work.</li>
+              <li>Agents never merge, and hold no keys.</li>
+              <li>Every run is logged: model, time, outcome, cost.</li>
             </ul>
-          </div>
-
-          <div class="annex-block">
-            <h3 class="annex-title" id="kpi-title">What gets measured</h3>
-            <p class="annex-lead">
-              A team of agents is managed like any other team: by what it
-              costs, what it finishes and what comes back from review.
-            </p>
-            <ul class="kpis" aria-labelledby="kpi-title">
-              <li class="kpi">
-                <h4>Budget</h4>
-                <p>
-                  A hard monthly cap, a ceiling per agent and a cap on runs per
-                  day. Every run is booked to an owner; spend nobody owns is
-                  treated as a bug.
-                </p>
-              </li>
-              <li class="kpi">
-                <h4>Models</h4>
-                <p>
-                  An agent can be moved to another model from an allow-list,
-                  one run at a time. The ledger records the model asked for and
-                  the model that answered, so trials are compared on cost and
-                  outcome.
-                </p>
-              </li>
-              <li class="kpi">
-                <h4>Timeouts</h4>
-                <p>
-                  A run that hits its time limit delivers nothing, so the rate
-                  is tracked per agent. The coder's was about 40% in the first
-                  week it was measured; the target is under 15%, and the lever
-                  is smaller tasks.
-                </p>
-              </li>
-              <li class="kpi kpi-open">
-                <h4>Code health</h4>
-                <p>
-                  Hypothesis: healthier code makes an agent's next change
-                  cheaper and more reliable. Every repository is being brought
-                  to a CodeScene Code Health of 9.5 or more.
-                  <strong>Being measured; no result yet.</strong>
-                </p>
-              </li>
-            </ul>
-            <p class="annex-foot">
-              The rules and the reasons behind them are public:
+            <p class="more">
               <a
                 href="https://github.com/petterfranzen/agent-manager/blob/main/docs/DECISIONS.md"
                 target="_blank"
                 rel="noopener noreferrer"
-                >the decision log <span aria-hidden="true">↗</span></a
+                >Decision log <span aria-hidden="true">↗</span></a
               >
-              <span aria-hidden="true">·</span>
-              <a href="/how-this-was-built/">how this site was built</a>
+              <a href="/how-this-was-built/">How this was built</a>
             </p>
           </div>
         </div>
       </section>
 
-      <!-- Act 3 — Flight Tracker -->
-      <section class="act act-flight" id="act-3" data-act="3" aria-labelledby="flight-title">
-        <canvas class="arcs" id="arcs" aria-hidden="true"></canvas>
-        <div class="flight-inner">
-          <div class="flight-copy">
-            <p class="act-label"><span>03</span> Experiment <span aria-hidden="true">·</span> live</p>
-            <h2 id="flight-title">Flight Tracker</h2>
-            <p class="flight-line">
-              The experiment that got the most thought: live aircraft
-              worldwide, with their position history. The question: how far
-              does a deliberately simple architecture go on a real-time
-              problem?
-            </p>
-            <a
-              class="button"
-              href="https://flight.pastabake.cloud"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Open the live app <span aria-hidden="true">↗</span></a
-            >
-          </div>
-
-          <figure class="flight-shot">
-            <div class="shot-frame">
-              <img
-                class="shot shot-a"
-                src="/apps/flight-1.webp"
-                srcset="/apps/flight-1-720.webp 720w, /apps/flight-1-1024.webp 1024w, /apps/flight-1.webp 1440w"
-                sizes="(min-width: 901px) 52vw, 92vw"
-                width="1440"
-                height="900"
-                alt="Flight Tracker: a dark map of northern Europe with hundreds of aircraft plotted as small cyan triangles."
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                class="shot shot-b"
-                src="/apps/flight-2.webp"
-                srcset="/apps/flight-2-720.webp 720w, /apps/flight-2-1024.webp 1024w, /apps/flight-2.webp 1440w"
-                sizes="(min-width: 901px) 52vw, 92vw"
-                width="1440"
-                height="900"
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="shot-badge"><span class="live-dot" aria-hidden="true"></span>live</span>
-            </div>
-            <figcaption>flight.pastabake.cloud</figcaption>
-          </figure>
-
-          <div class="tests" aria-labelledby="tests-title">
-            <h3 class="tests-title" id="tests-title">What the experiment tests</h3>
-            <ul class="tests-list">
-              <li>
-                <h4>One process</h4>
-                <p>REST, WebSocket and the pollers share one JVM. Live state is a map in memory, not a table.</p>
-              </li>
-              <li>
-                <h4>One file</h4>
-                <p>SQLite with an append-only position history, kept for 72 hours. Distance and airborne hours are derived from it.</p>
-              </li>
-              <li>
-                <h4>One map</h4>
-                <p>A single MapLibre GL map: basemap, airports, trails and planes are all GL layers. No framework.</p>
-              </li>
-              <li>
-                <h4>Deploy on merge</h4>
-                <p>The deploy waits for the health endpoint to report the exact commit it shipped, and rolls back if it never does.</p>
-              </li>
-              <li>
-                <h4>Built with agents</h4>
-                <p>Agents open pull requests here too. None merges without a QA pass, a review and green CI.</p>
-              </li>
-            </ul>
-          </div>
-        </div>
+      <!-- Flight Tracker: one big picture and three facts -->
+      <section class="section flight" id="flight" aria-labelledby="flight-title">
+        <header class="section-head">
+          <p class="label">02 <span aria-hidden="true">·</span> <span class="live-dot" aria-hidden="true"></span> Live</p>
+          <h2 id="flight-title">Flight Tracker</h2>
+          <p class="lead">Live aircraft worldwide. How far does a deliberately simple architecture go?</p>
+        </header>
+        <figure class="flight-shot">
+          <img
+            src="/apps/flight-1.webp"
+            srcset="/apps/flight-1-720.webp 720w, /apps/flight-1-1024.webp 1024w, /apps/flight-1.webp 1440w"
+            sizes="(min-width: 75rem) 72rem, 94vw"
+            width="1440"
+            height="900"
+            alt="Flight Tracker: a dark map of northern Europe with hundreds of aircraft plotted as small cyan triangles."
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <ul class="facts" aria-label="What the experiment tests">
+          <li><strong>One process</strong> REST, WebSocket and pollers in one JVM</li>
+          <li><strong>One file</strong> SQLite, append-only history</li>
+          <li><strong>One map</strong> MapLibre GL, no framework</li>
+        </ul>
+        <a class="button" href="https://flight.pastabake.cloud" target="_blank" rel="noopener noreferrer"
+          >Open the live app <span aria-hidden="true">↗</span></a
+        >
       </section>
 
-      <!-- Act 4 — Experiment pool -->
-      <section class="act act-nightly" id="act-4" data-act="4" aria-labelledby="nights-title">
-        <div class="act-nights">
-          <div class="pin pin-nights">
-            <div class="act-head nights-head">
-              <p class="act-label"><span>04</span> Experiment <span aria-hidden="true">·</span> pool</p>
-              <h2 id="nights-title">Built by agents, then made better.</h2>
-              <p class="act-lead">
-                A pool of games, toys and tools the agents built on their own.
-                The one-off builds have stopped; now the agents take the most
-                promising ones further, one reviewed task at a time. The
-                question: can agents carry a project forward, and does written
-                feedback change what they build next?
-                <a
-                  class="inline-link"
-                  href="https://petterfranzen.github.io/ghost-in-the-machine/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >All of them <span aria-hidden="true">↗</span></a
-                >
-              </p>
-            </div>
+      <!-- Experiments: two featured projects, then a dense grid, then languages -->
+      <section class="section pool" id="pool" aria-labelledby="pool-title">
+        <header class="section-head">
+          <p class="label">03 <span aria-hidden="true">·</span> Experiments</p>
+          <h2 id="pool-title">Built by agents, then made better.</h2>
+          <p class="lead">The agents built these on their own. Now they take the best ones further, one reviewed task at a time.</p>
+        </header>
 
-            <div class="strip-viewport" id="strip-viewport">
-              <div class="strip" id="strip">
-                <ol class="strip-track" id="strip-track"><!--experiments--></ol>
-              </div>
-              <div class="strip-center" aria-hidden="true"></div>
-            </div>
+        <h3 class="minor">Being improved now</h3>
+        <ul class="featured"><!--featured--></ul>
 
-            <p class="strip-hint">
-              <span class="strip-hint-desktop">Scroll to move the strip</span>
-              <span class="strip-hint-phone">Swipe the strip</span>
-              <span aria-hidden="true">·</span>
-              <span id="strip-count">6</span> experiments
-            </p>
-          </div>
-        </div>
+        <h3 class="minor" id="all-title">The pool <span class="count">(<!--pool-count-->)</span></h3>
+        <ul class="grid" aria-labelledby="all-title"><!--pool-first--></ul>
+        <details class="more-pool">
+          <summary><span class="when-closed">Show all <!--pool-count--></span><span class="when-open">Show fewer</span></summary>
+          <ul class="grid"><!--pool-rest--></ul>
+        </details>
 
-        <div class="annex" id="night-notes">
-          <div class="annex-block">
-            <h3 class="annex-title" id="picks-title">Standouts so far</h3>
-            <p class="annex-lead">
-              Every experiment records its language, its idea and a verdict.
-              These are the most recent ones that were liked; the verdict feeds
-              the next brief.
-            </p>
-            <ul class="picks" aria-labelledby="picks-title">
-            <!--standouts-->
-            </ul>
-            <p class="annex-foot" id="night-summary"><!--night-summary--></p>
-          </div>
-        </div>
+        <h3 class="minor" id="lang-title"><!--lang-count--> languages tried</h3>
+        <ul class="langs" aria-labelledby="lang-title"><!--langs--></ul>
       </section>
 
-      <!-- Act 5 — Sign-off -->
-      <section class="act act-signoff" id="act-5" data-act="5" aria-labelledby="signoff-title">
-        <div class="signoff-inner">
-          <p class="act-label"><span>05</span> Sign-off</p>
-          <h2 id="signoff-title">That's the lab.</h2>
-          <p class="signoff-line">
-            Three experiments, each still running. If you want to compare notes
-            on managing agents like a team, or need this kind of engineering
-            leadership, I'm on LinkedIn.
-          </p>
-          <a
-            class="button"
-            href="https://www.linkedin.com/in/petterf/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >linkedin.com/in/petterf <span aria-hidden="true">↗</span></a
-          >
-          <div class="signoff-foot">
-            <p>Petter Franzén <span aria-hidden="true">·</span> Stockholm</p>
-            <button class="link-button" id="theme-toggle-2" type="button">
-              Switch theme
-            </button>
-          </div>
-        </div>
+      <!-- Sign-off -->
+      <section class="section signoff" aria-labelledby="signoff-title">
+        <h2 id="signoff-title">That's the lab.</h2>
+        <p>Want to compare notes on running agents like a team, or need this kind of engineering leadership?</p>
+        <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
+          >linkedin.com/in/petterf <span aria-hidden="true">↗</span></a
+        >
       </section>
     </main>
 
     <footer class="site-footer">
       <p class="footer-line">
-        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and
-        one human who reads the pull requests.
+        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and one human who reads the pull requests.
       </p>
       <nav class="footer-nav" aria-label="Elsewhere">
         <a href="/how-this-was-built/">How this was built</a>
-        <a
-          href="https://www.linkedin.com/in/petterf/"
-          target="_blank"
-          rel="noopener noreferrer"
+        <a href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
           >LinkedIn <span aria-hidden="true">↗</span></a
         >
       </nav>
     </footer>
-
-    <dialog class="palette" id="palette" aria-labelledby="palette-title">
-      <form method="dialog" class="palette-form">
-        <label class="sr-only" id="palette-title" for="palette-input">Jump to an act or an app</label>
-        <input
-          class="palette-input"
-          id="palette-input"
-          type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="palette-list"
-          aria-autocomplete="list"
-          aria-activedescendant=""
-          placeholder="Jump to an act or an app…"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <ul class="palette-list" id="palette-list" role="listbox" aria-label="Destinations"></ul>
-        <p class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> move <span aria-hidden="true">·</span> <kbd>Enter</kbd> go <span aria-hidden="true">·</span> <kbd>Esc</kbd> close</p>
-      </form>
-    </dialog>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
