@@ -474,22 +474,9 @@ main {
   height: 100%;
   object-fit: cover;
 }
-.flight-shot figcaption {
-  position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.65rem;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  border: 1px solid var(--line-bright);
-  color: var(--ink);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .live-dot {
+  display: inline-block;
+  vertical-align: middle;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -667,6 +654,13 @@ main {
 }
 .more-pool[open] summary::after {
   content: "−";
+}
+.more-pool .when-open,
+.more-pool[open] .when-closed {
+  display: none;
+}
+.more-pool[open] .when-open {
+  display: inline;
 }
 .more-pool summary:hover {
   border-color: var(--cyan);

@@ -54,7 +54,12 @@ function blurb(idea: string, title: string): string {
   const trimmed = lead.charAt(0).toUpperCase() + lead.slice(1);
   const first = trimmed.split(/(?<=[.!?])\s+/)[0] ?? trimmed;
   if (first.length <= BLURB_CHARS) return first;
-  return `${first.slice(0, BLURB_CHARS).replace(/\s+\S*$/, "")}…`;
+  // Too long: end at the last clause break that fits ("A garden deck-builder in a
+  // botanical field journal - over three years…" -> "…field journal."), else at a word.
+  const head = first.slice(0, BLURB_CHARS);
+  const clause = Math.max(head.lastIndexOf(" - "), head.lastIndexOf(" — "), head.lastIndexOf(", "), head.lastIndexOf("; "));
+  if (clause > 40) return `${head.slice(0, clause)}.`;
+  return `${head.replace(/\s+\S*$/, "")}…`;
 }
 
 /** The language's family name: "TypeScript (Phaser 3)" -> "TypeScript". */

@@ -97,7 +97,7 @@
       <!-- Flight Tracker: one big picture and three facts -->
       <section class="section flight" id="flight" aria-labelledby="flight-title">
         <header class="section-head">
-          <p class="label">02 <span aria-hidden="true">·</span> Live</p>
+          <p class="label">02 <span aria-hidden="true">·</span> <span class="live-dot" aria-hidden="true"></span> Live</p>
           <h2 id="flight-title">Flight Tracker</h2>
           <p class="lead">Live aircraft worldwide. How far does a deliberately simple architecture go?</p>
         </header>
@@ -112,7 +112,6 @@
             loading="lazy"
             decoding="async"
           />
-          <figcaption><span class="live-dot" aria-hidden="true"></span> live</figcaption>
         </figure>
         <ul class="facts" aria-label="What the experiment tests">
           <li><strong>One process</strong> REST, WebSocket and pollers in one JVM</li>
@@ -138,7 +137,7 @@
         <h3 class="minor" id="all-title">The pool <span class="count">(<!--pool-count-->)</span></h3>
         <ul class="grid" aria-labelledby="all-title"><!--pool-first--></ul>
         <details class="more-pool">
-          <summary>Show all <!--pool-count--></summary>
+          <summary><span class="when-closed">Show all <!--pool-count--></span><span class="when-open">Show fewer</span></summary>
           <ul class="grid"><!--pool-rest--></ul>
         </details>
 
