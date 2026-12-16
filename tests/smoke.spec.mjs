@@ -1,9 +1,10 @@
 /**
  * A short journey through Section 9, against a real build.
  *
- * Not a unit test: what matters is what a visitor gets — five acts, the right
- * public links and no personal contact details, no errors, no sideways scroll
- * on the narrow screens, and a page that still reads with JavaScript off.
+ * Not a unit test: what matters is what a visitor gets — the sections, the
+ * right public links and no personal contact details, no errors, no sideways
+ * scroll on the narrow screens, smooth scrolling, and a page that still reads
+ * with JavaScript off.
  *
  *   npm run build && npm run preview
  *   PORTFOLIO_URL=http://localhost:4173 node tests/smoke.spec.mjs
@@ -46,28 +47,23 @@ async function open(options = {}) {
   return { context, page, errors };
 }
 
-await check("the page renders five acts and the name", async () => {
+await check("the page renders its sections and the name", async () => {
   const { context, page } = await open();
-  await page.waitForFunction(() => !document.querySelector(".decode[data-decoding]"));
   assert.match(await page.title(), /Petter Franzén/);
-  assert.equal((await page.locator("h1").innerText()).replace(/\s+/g, " ").trim(), "Petter Franzén");
-  assert.equal(await page.locator("main .act").count(), 5);
-  for (const id of ["act-1", "act-2", "act-3", "act-4", "act-5"]) {
-    assert.ok(await page.locator(`#${id}`).count() === 1, `missing #${id}`);
+  assert.equal((await page.locator("h1").innerText()).trim(), "Petter Franzén");
+  for (const id of ["top", "section9", "flight", "pool"]) {
+    assert.equal(await page.locator(`#${id}`).count(), 1, `missing #${id}`);
   }
   const text = await page.locator("body").innerText();
-  assert.match(text, /Engineering Manager/);
-  assert.match(text, /Principal Engineer/);
-  assert.match(text, /Solutions Architect/);
-  assert.match(text, /Stockholm/i);
+  for (const word of [/Engineering Manager/, /Principal Engineer/, /Solutions Architect/, /Stockholm/i]) {
+    assert.match(text, word);
+  }
   await context.close();
 });
 
 await check("only public, ready apps are linked", async () => {
   const { context, page } = await open();
-  const hrefs = await page
-    .locator("a[href^='http']")
-    .evaluateAll((links) => links.map((link) => link.href));
+  const hrefs = await page.locator("a[href^='http']").evaluateAll((links) => links.map((link) => link.href));
   assert.ok(hrefs.some((href) => href.startsWith("https://flight.pastabake.cloud")));
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
@@ -133,24 +129,32 @@ await check("no sideways scroll at 1280, 390, 360 and 320", async () => {
   }
 });
 
-await check("reduced motion leaves the acts stacked and readable", async () => {
-  const { context, page } = await open({ reducedMotion: "reduce" });
-  await page.waitForFunction(
-    () => document.querySelectorAll(".stage.is-live").length === 6,
-    null,
-    { timeout: 3000 },
-  );
-  const positions = await page.locator(".act").evaluateAll((acts) =>
-    acts.map((act) => getComputedStyle(act).position),
-  );
-  assert.ok(!positions.includes("sticky"), "an act is still pinned under reduced motion");
-  const stages = await page.locator(".stage.is-live").count();
-  assert.equal(stages, 6, "the pipeline should simply be lit, not scrubbed");
-  const pitch = await page.locator("#pitch").innerText();
-  assert.match(pitch, /^Engineering leader\./);
-  const term = await page.locator("#boot-log").innerText();
-  assert.match(term, /section9\.boot/);
-  await context.close();
+await check("nothing is pinned or scrubbed on scroll, and scrolling stays smooth", async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const { context, page } = await open({ viewport });
+    const result = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      const sticky = [...document.querySelectorAll("main *")].filter((el) => {
+        const position = getComputedStyle(el).position;
+        return position === "sticky" || position === "fixed";
+      }).length;
+      const height = document.documentElement.scrollHeight;
+      let last = performance.now();
+      let worst = 0;
+      for (let y = 0; y < height; y += 40) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const now = performance.now();
+        worst = Math.max(worst, now - last);
+        last = now;
+      }
+      return { sticky, worst };
+    });
+    assert.equal(result.sticky, 0, `${viewport.width}px: something in main is pinned`);
+    // Generous for a shared CI runner; the old pinned strips ran to several hundred ms.
+    assert.ok(result.worst < 150, `${viewport.width}px: a scroll frame took ${Math.round(result.worst)}ms`);
+    await context.close();
+  }
 });
 
 await check("the page reads with JavaScript off", async () => {
@@ -158,110 +162,28 @@ await check("the page reads with JavaScript off", async () => {
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   const text = await page.locator("body").innerText();
-  assert.match(text, /Petter Franzén/);
-  assert.match(text, /Engineering leader/);
-  assert.match(text, /Flight Tracker/);
-  assert.match(text, /Lantern Moss/);
-  // The new sections are HTML too: the loop, the crew, the panel, the standouts.
-  for (const heading of [/The crew/, /What gets measured/, /What the experiment tests/, /Standouts so far/]) {
-    assert.match(text, heading);
+  for (const phrase of [/Petter Franzén/, /This is my lab/, /Flight Tracker/, /The crew/i, /The rules/i, /Switchyard/, /Sunhouse/]) {
+    assert.match(text, phrase);
   }
-  assert.ok(await page.locator(".crew-card").count() > 0, "no crew without JavaScript");
-  assert.ok(await page.locator(".pick").count() > 0, "no standouts without JavaScript");
-  assert.ok(await page.locator(".tile img.tile-shot").count() > 0, "no night screenshots without JavaScript");
-  assert.match(text, /linkedin\.com\/in\/petterf/);
-  const hrefs = await page.locator("a[href^='http']").evaluateAll((links) => links.map((link) => link.href));
-  assert.ok(hrefs.some((href) => href.startsWith("https://flight.pastabake.cloud")));
+  assert.ok((await page.locator(".crew li").count()) > 0, "no crew without JavaScript");
+  assert.ok((await page.locator(".tile img").count()) > 0, "no screenshots without JavaScript");
+  assert.ok((await page.locator(".langs li").count()) > 0, "no languages without JavaScript");
   await context.close();
 });
 
-await check("the command palette jumps to an act and closes", async () => {
-  const { context, page } = await open();
-  await page.keyboard.press("k");
-  const palette = page.locator("#palette");
-  assert.ok(await palette.isVisible(), "the palette did not open");
-  await page.locator("#palette-input").fill("flight");
-  await page.waitForTimeout(120);
-  const options = await page.locator(".palette-item").count();
-  assert.ok(options >= 2, `expected act and app, got ${options}`);
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(900);
-  assert.ok(!(await palette.isVisible()), "the palette stayed open");
-  await context.close();
-});
-
-await check("the flight capture cross-fades as its act is scrolled", async () => {
-  const { context, page } = await open();
-  const opacity = () =>
-    page.locator(".shot-b").evaluate((el) => Number(getComputedStyle(el).opacity));
-  const act = await page.evaluate(() => document.querySelector("#act-3").offsetTop);
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), act - 200);
-  await page.waitForFunction(
-    () => Number(getComputedStyle(document.querySelector(".shot-b")).opacity) < 0.05,
-    null,
-    { timeout: 3000 },
-  );
-  const before = await opacity();
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), act + 420);
-  await page.waitForFunction(
-    () => Number(getComputedStyle(document.querySelector(".shot-b")).opacity) > 0.9,
-    null,
-    { timeout: 3000 },
-  );
-  const after = await opacity();
-  assert.ok(before < 0.05, `the first capture should own the frame at the start (was ${before})`);
-  assert.ok(after > 0.9, `the second capture should fade in as the act is scrolled (was ${after})`);
-  await context.close();
-});
-
-await check("phone copy is 16px and the brand is a 44px target", async () => {
+await check("phone copy is at least 16px and targets are 44px", async () => {
   const { context, page } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const sizes = await page.evaluate(() => {
+  const result = await page.evaluate(() => {
     const px = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     return {
-      stage: px(".stage-line"),
-      lead: px(".act-lead"),
-      eyebrow: px(".eyebrow"),
-      idea: px(".tile-idea"),
-      brand: document.querySelector(".brand").getBoundingClientRect(),
-      allNights: document.querySelector("#act-4 .inline-link").getBoundingClientRect(),
+      sizes: { pitch: px(".pitch"), lead: px(".lead"), rules: px(".rules li"), facts: px(".facts li"), idea: px(".feature-idea"), tile: px(".tile-title") },
+      targets: { brand: box(".brand"), theme: box("#theme-toggle"), showAll: box(".more-pool summary"), button: box(".flight .button") },
     };
   });
-  for (const [name, size] of Object.entries(sizes)) {
-    if (name === "brand" || name === "allNights") continue;
-    assert.ok(size >= 16, `${name} copy is ${size}px on a phone`);
-  }
-  assert.ok(sizes.allNights.height >= 44, `"All of them" is ${Math.round(sizes.allNights.height)}px tall on a phone`);
-  assert.ok(sizes.brand.width >= 44 && sizes.brand.height >= 44, `brand target is ${Math.round(sizes.brand.width)}x${Math.round(sizes.brand.height)}`);
-
-  // The wordmark and the "Jump to" label are too wide for a phone, so they are
-  // hidden visually — but they carry the controls' accessible names, and a
-  // display:none would leave the button and the link unnamed (Lighthouse's
-  // button-name and link-name audits). Pin the rendered text, not the text
-  // content, so hiding by display:none fails here.
-  const named = {
-    brand: (await page.locator(".brand").innerText()).trim(),
-    jump: (await page.locator("#palette-open").innerText()).trim(),
-  };
-  assert.ok(named.brand.length > 0, "the brand link has no rendered text, so no accessible name, on a phone");
-  assert.ok(named.jump.length > 0, "the jump button has no rendered text, so no accessible name, on a phone");
-
-  await context.close();
-});
-
-await check("the rail reserves its own column at 1280", async () => {
-  const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
-  const geometry = await page.evaluate(() => {
-    const rail = document.querySelector(".rail").getBoundingClientRect();
-    const content = ["#name", "#model-title", ".flight-copy", "#nights-title", "#signoff-title"]
-      .map((selector) => document.querySelector(selector).getBoundingClientRect())
-      .map((box) => ({ left: box.left, width: box.width }));
-    return { railRight: rail.right, railWidth: rail.width, content };
-  });
-  assert.ok(geometry.railWidth > 0, "the rail is not rendered at 1280");
-  for (const box of geometry.content) {
-    assert.ok(box.left >= geometry.railRight, `content starts at ${Math.round(box.left)}, rail ends at ${Math.round(geometry.railRight)}`);
+  for (const [name, size] of Object.entries(result.sizes)) assert.ok(size >= 16, `${name} copy is ${size}px on a phone`);
+  for (const [name, rect] of Object.entries(result.targets)) {
+    assert.ok(rect.height >= 44, `${name} is ${Math.round(rect.height)}px tall on a phone`);
   }
   await context.close();
 });
@@ -277,194 +199,60 @@ await check("the theme switch flips the document theme", async () => {
   await context.close();
 });
 
-await check("keyboard only: the skip link, then the five acts", async () => {
+await check("keyboard only: the skip link reaches the content", async () => {
   const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
   await page.keyboard.press("Tab");
-  const first = await page.evaluate(() => ({
-    cls: document.activeElement?.className ?? "",
-    href: document.activeElement?.getAttribute?.("href") ?? "",
-  }));
-  assert.match(first.cls, /skip-link/, `the first Tab landed on "${first.cls}", not the skip link`);
+  const cls = await page.evaluate(() => document.activeElement?.className ?? "");
+  assert.match(cls, /skip-link/, `the first Tab landed on "${cls}", not the skip link`);
   const box = await page.locator(".skip-link").boundingBox();
   assert.ok(box && box.width > 0 && box.height > 0, "the skip link is not visible while focused");
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => location.hash === "#act-1", null, { timeout: 4000 });
-
-  const walked = [];
-  for (let guard = 0; walked.length < 5 && guard < 40; guard += 1) {
-    await page.keyboard.press("Tab");
-    const act = await page.evaluate(() => {
-      const el = document.activeElement;
-      return el instanceof HTMLElement ? el.dataset.actLink ?? null : null;
-    });
-    if (!act) continue;
-    walked.push(act);
-    await page.keyboard.press("Enter");
-    await page.waitForFunction((id) => location.hash === id, `#act-${act}`, { timeout: 4000 });
-    const current = await page.evaluate(
-      (id) => document.querySelector(`[data-act-link="${id}"]`)?.getAttribute("aria-current"),
-      act,
-    );
-    assert.equal(current, "true", `act ${act} is not marked as current after the jump`);
-  }
-  assert.deepEqual(walked, ["1", "2", "3", "4", "5"], `the rail walked ${walked.join(",")} by keyboard`);
+  await page.waitForFunction(() => location.hash === "#main", null, { timeout: 4000 });
   await context.close();
 });
 
-await check("keyboard only: the nightly list is reachable and named", async () => {
-  const { context, page } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const nights = Number(await page.locator("#strip-count").innerText());
-  assert.ok(nights > 0, "the strip reports no nights");
-  const reached = [];
-  for (let guard = 0; reached.length < nights && guard < 80; guard += 1) {
-    await page.keyboard.press("Tab");
-    const name = await page.evaluate(() => {
-      const link = document.activeElement?.closest?.("a.tile-link");
-      if (!link) return null;
-      const title = link.querySelector(".tile-title")?.textContent?.trim() ?? "";
-      const text = (link.getAttribute("aria-label") ?? link.textContent ?? "").replace(/\s+/g, " ").trim();
-      return { title, text };
-    });
-    if (!name) continue;
-    assert.ok(name.text.length > 0, "a nightly link has no accessible name");
-    assert.ok(name.title.length > 0, "a nightly link has no visible title");
-    reached.push(name.title);
-  }
-  assert.equal(reached.length, nights, `reached ${reached.length} of ${nights} nights by keyboard`);
-  await context.close();
-});
-
-await check("Section 9 has its loop, a crew baked from the roster and what is measured", async () => {
+await check("Section 9 shows the loop, a crew baked from the roster and the rules", async () => {
   const { context, page } = await open();
-  const act = page.locator("#act-2");
-  assert.equal(await act.locator(".stage").count(), 6, "the loop should have six stages");
-  const crew = await act.locator(".crew-card h4").allInnerTexts();
-  assert.ok(crew.length >= 3, `only ${crew.length} crew cards were baked in`);
-  const stat = await page.locator("#stats .stat dd").first().innerText();
-  assert.equal(Number(stat), crew.length, "the agent count and the crew cards disagree");
-  for (const line of await act.locator(".crew-line").allInnerTexts()) {
-    assert.ok(line.trim().length > 20, "a crew card has no line");
-  }
-  const text = await page.locator("body").innerText();
-  assert.ok(!/\b(Saito|Aramaki)\b/.test(text), "an agent who has left the team is still on the page");
-  assert.ok(!/<!--[A-Za-z-]+-->/.test(await page.content()), "a build-time placeholder was left in the HTML");
-  const kpis = (await act.locator(".kpi h4").allInnerTexts()).map((kpi) => kpi.trim());
-  assert.deepEqual(kpis, ["Budget", "Models", "Timeouts", "Code health"]);
-  // The code-health claim is a hypothesis until there is data: it must say so.
-  assert.match(await act.locator(".kpi-open").innerText(), /being measured/i);
+  assert.equal(await page.locator(".flow li").count(), 5);
+  const crew = await page.locator(".crew-name").allInnerTexts();
+  assert.deepEqual(crew, ["Batou", "Togusa", "Tachikoma", "Ishikawa"]);
+  assert.match(await page.locator("#s9-title").innerText(), /four agents/);
+  assert.ok((await page.locator(".rules li").count()) >= 3);
   await context.close();
 });
 
-await check("the Flight Tracker act says what the experiment tests", async () => {
+await check("the Flight Tracker section has its picture, facts and live link", async () => {
   const { context, page } = await open();
-  const panel = page.locator("#act-3 .tests");
-  assert.match(await panel.locator("h3").innerText(), /What the experiment tests/);
-  assert.equal(await panel.locator(".tests-list li").count(), 5);
-  const text = await panel.innerText();
-  for (const fact of [/one JVM/, /SQLite/, /MapLibre GL/, /health endpoint/, /QA pass/]) {
-    assert.match(text, fact);
-  }
-  await context.close();
-});
-
-const TILE_FIELDS = {
-  title: ".tile-title",
-  language: ".tile-lang",
-  idea: ".tile-idea",
-  verdict: ".verdict-text",
-  badge: ".verdict-badge",
-};
-
-/** Every tile in the strip as plain data: its text fields and its standing. */
-function readNights(page) {
-  return page.locator(".tile").evaluateAll((tiles, fields) => {
-    const read = (tile, selector) => (tile.querySelector(selector)?.textContent ?? "").trim();
-    return tiles.map((tile) => ({
-      ...Object.fromEntries(Object.entries(fields).map(([key, selector]) => [key, read(tile, selector)])),
-      standing: tile.querySelector(fields.badge).dataset.standing,
-    }));
-  }, TILE_FIELDS);
-}
-
-await check("every night shows its language, idea and verdict", async () => {
-  const { context, page } = await open();
-  const nights = await readNights(page);
-  assert.equal(nights.length, Number(await page.locator("#strip-count").innerText()));
-  for (const night of nights) {
-    assert.ok(night.language, `${night.title} has no language`);
-    assert.ok(night.idea, `${night.title} has no idea`);
-    assert.match(night.standing, /^(liked|reviewed|pending)$/, `${night.title} has no verdict badge`);
-    // A night that has been reviewed shows the words, not just the badge.
-    assert.equal(night.verdict.length > 0, night.standing !== "pending", `${night.title}: verdict text and badge disagree`);
-  }
-  await context.close();
-});
-
-await check("the standouts are the newest liked nights, with their verdicts", async () => {
-  const { context, page } = await open();
-  const nights = await readNights(page);
-  const liked = nights.filter((night) => night.standing === "liked").map((night) => night.title);
-  const picks = await page.locator(".pick h4").allInnerTexts();
-  assert.equal(picks.length, Math.min(4, liked.length), "four standouts at most, all of them liked");
-  picks.forEach((pick, index) =>
-    assert.ok(pick.includes(liked[index]), `standout ${index + 1} is "${pick}", expected ${liked[index]}`),
-  );
-  for (const verdict of await page.locator(".pick-verdict").allInnerTexts()) {
-    assert.ok(verdict.replace(/^verdict/i, "").trim().length > 10, "a standout has no verdict");
-  }
-  assert.match(
-    await page.locator("#night-summary").innerText(),
-    new RegExp(`^${nights.length} experiments? · \\d+ languages? · ${liked.length} liked`),
-  );
+  const img = page.locator(".flight-shot img");
+  assert.match((await img.getAttribute("alt")) ?? "", /Flight Tracker/);
+  assert.equal(await page.locator(".facts li").count(), 3);
+  assert.equal(await page.locator(".flight a.button[href^='https://flight.']").count(), 1);
   await context.close();
 });
 
 const PAGES_NIGHT = /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/;
 
-/** Each tile's app link and, when it has one, its screenshot. */
-function readTileLinks(page) {
-  return page.locator(".tile").evaluateAll((tiles) =>
-    tiles.map((tile) => {
-      const link = tile.querySelector("a.tile-link");
-      const shot = tile.querySelector("img.tile-shot");
-      return {
-        title: tile.querySelector(".tile-title")?.textContent?.trim() ?? "",
-        href: link?.href ?? "",
-        target: link?.target ?? "",
-        rel: link?.rel ?? "",
-        open: tile.querySelector(".tile-open")?.textContent ?? "",
-        shot: shot && {
-          src: shot.getAttribute("src") ?? "",
-          alt: shot.getAttribute("alt") ?? "",
-          width: Number(shot.getAttribute("width")),
-          height: Number(shot.getAttribute("height")),
-          loading: shot.getAttribute("loading"),
-        },
-      };
-    }),
-  );
-}
-
-await check("every night links to its app on GitHub Pages, with its screenshot", async () => {
+await check("the featured projects and every pool tile link to their apps", async () => {
   const { context, page } = await open();
-  const tiles = await readTileLinks(page);
-  assert.equal(tiles.length, Number(await page.locator("#strip-count").innerText()));
-  for (const tile of tiles) {
-    assert.match(tile.href, PAGES_NIGHT, `${tile.title} does not link to its Pages app`);
-    assert.ok(tile.href.endsWith(`${tile.title.toLowerCase().replace(/\s+/g, "-")}/`), `${tile.title} links to ${tile.href}`);
-    assert.equal(tile.target, "_blank", `${tile.title} does not open in a new tab`);
-    assert.match(tile.rel, /\bnoopener\b/, `${tile.title} is missing rel=noopener`);
-    assert.match(tile.open, /Open the app/, `${tile.title} has no "Open the app" link text`);
+  const featured = await page.locator(".feature-title").allInnerTexts();
+  assert.deepEqual(featured.map((title) => title.replace(/\s*↗.*$/s, "").trim()), ["Switchyard", "Sunhouse"]);
+  await page.locator(".more-pool summary").click();
+  const links = await page.locator(".feature a, .tile a").evaluateAll((anchors) =>
+    anchors.map((a) => ({ href: a.href, target: a.target, rel: a.rel, img: a.querySelector("img")?.getAttribute("src") ?? null })),
+  );
+  const count = Number((await page.locator("#all-title .count").innerText()).replace(/\D/g, ""));
+  assert.equal(links.length, count + featured.length, "a tile is missing");
+  for (const link of links) {
+    assert.match(link.href, PAGES_NIGHT, `${link.href} is not a Pages app`);
+    assert.equal(link.target, "_blank");
+    assert.match(link.rel, /\bnoopener\b/);
   }
-  const shots = tiles.filter((tile) => tile.shot);
-  assert.ok(shots.length > 0, "no night has a screenshot");
-  for (const { title, shot } of shots) {
-    assert.match(shot.alt, /\S.* — screenshot$/, `${title}: the screenshot has no meaningful alt text`);
-    assert.ok(shot.width > 0 && shot.height > 0, `${title}: the screenshot has no width/height, so it shifts the layout`);
-    assert.equal(shot.loading, "lazy", `${title}: the screenshot is not lazy-loaded`);
-    assert.match(shot.src, /^\/nights\/[\w-]+\.webp$/, `${title}: the screenshot is not served from this site`);
-    const response = await page.request.get(new URL(shot.src, BASE).href);
-    assert.equal(response.status(), 200, `${title}: ${shot.src} is ${response.status()}`);
+  const shots = links.filter((link) => link.img);
+  assert.ok(shots.length > links.length / 2, "most tiles have no screenshot");
+  for (const { img } of shots.slice(0, 5)) {
+    assert.match(img, /^\/nights\/[\w-]+\.webp$/);
+    const response = await page.request.get(new URL(img, BASE).href);
+    assert.equal(response.status(), 200, `${img} is ${response.status()}`);
   }
   await context.close();
 });
@@ -477,20 +265,6 @@ await check("the footer links to a working How this was built page", async () =>
   assert.match(text, /How this was built/);
   const footer = await page.locator("footer").evaluate((el) => el.tagName.toLowerCase());
   assert.equal(footer, "footer");
-  await context.close();
-});
-
-await check("the command palette lists the How this was built page", async () => {
-  const { context, page } = await open();
-  await page.keyboard.press("k");
-  await page.locator("#palette-input").fill("how this");
-  await page.waitForTimeout(150);
-  const labels = await page.locator(".palette-item").allInnerTexts();
-  assert.ok(
-    labels.some((label) => /How this was built/.test(label)),
-    `the palette found ${JSON.stringify(labels)}`,
-  );
-  await page.keyboard.press("Escape");
   await context.close();
 });
 
@@ -570,38 +344,6 @@ await check("both pages apply a saved dark theme before first paint", async () =
     assert.equal(theme, "dark", `${path} did not apply the saved theme`);
   }
   assert.deepEqual(errors, [], "a script was blocked or threw");
-  await context.close();
-});
-
-await check("Play preview mounts the nightly app without a CSP violation", async () => {
-  // Under the served CSP (CI), a frame-src that does not allow GitHub Pages
-  // blocks the preview and fires securitypolicyviolation. The violation fires
-  // when the frame starts to load, whether or not GitHub Pages answers.
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await context.addInitScript(() => {
-    window.__violations = [];
-    document.addEventListener("securitypolicyviolation", (event) =>
-      window.__violations.push(`${event.violatedDirective} ${event.blockedURI}`),
-    );
-  });
-  const page = await context.newPage();
-  await page.goto(BASE, { waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.documentElement.dataset.ready === "true");
-  await page.locator("#act-4").scrollIntoViewIfNeeded();
-  // The frame is lazy, so press Play on the tile under the centre line, the
-  // one a visitor sees the button on: an offscreen frame would never load.
-  await page.waitForSelector(".tile.is-centre[data-url]", { timeout: 3000 });
-  const url = await page.evaluate(() => {
-    const tile = document.querySelector(".tile.is-centre[data-url]");
-    tile.querySelector(".tile-play").click();
-    return tile.dataset.url;
-  });
-  assert.match(url, /^https:\/\/petterfranzen\.github\.io\//);
-  const frame = page.locator(`.tile-preview iframe[src="${url}"]`);
-  await frame.waitFor({ state: "attached", timeout: 3000 });
-  // Give the frame's navigation time to start (and a violation time to fire).
-  await page.waitForTimeout(1500);
-  assert.deepEqual(await page.evaluate(() => window.__violations), [], "the CSP blocked something");
   await context.close();
 });
 

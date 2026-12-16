@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
@@ -33,149 +33,117 @@ const escape = (text: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const STANDING_LABEL: Record<Standing, string> = {
-  liked: "Liked",
-  reviewed: "Reviewed",
-  pending: "Awaiting review",
-};
+/** The projects the agents are improving now, shown large (Petter, 13 Dec). */
+const FEATURED = ["switchyard", "sunhouse"];
+/** Pool tiles shown before "Show all". */
+const POOL_FIRST = 8;
+/** A featured card's blurb: the idea's first sentence, cut at about this length. */
+const BLURB_CHARS = 140;
 
-/** How many nights are featured under the strip. */
-const STANDOUTS = 4;
-/** A verdict is quoted up to about this many characters, whole sentences only. */
-const VERDICT_CHARS = 150;
 
-/** The opening sentence(s) of a verdict: always the first, more while they fit. */
-function brief(verdict: string): string {
-  const [first = "", ...rest] = verdict.split(/(?<=\.)\s+/);
-  let text = first;
-  for (const sentence of rest) {
-    if (text.length + sentence.length >= VERDICT_CHARS) break;
-    text += ` ${sentence}`;
-  }
-  return text;
-}
-
-const count = (nights: Night[], standing: Standing) =>
-  nights.filter((night) => night.standing === standing).length;
-
-const languages = (nights: Night[]) => new Set(nights.map((night) => night.language)).size;
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 /** "four" for 4, so a sentence can carry a count without anyone typing it. */
 const inWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
 
-const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+/** The first sentence of an idea, shortened at a word boundary if it runs long. */
+function blurb(idea: string, title: string): string {
+  // Ideas often open with the title ("Sunhouse: a garden…"); the card already shows it.
+  const lead = idea.replace(new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[—:–-]\\s*`, "i"), "");
+  const trimmed = lead.charAt(0).toUpperCase() + lead.slice(1);
+  const first = trimmed.split(/(?<=[.!?])\s+/)[0] ?? trimmed;
+  if (first.length <= BLURB_CHARS) return first;
+  return `${first.slice(0, BLURB_CHARS).replace(/\s+\S*$/, "")}…`;
+}
 
-const bootLog = (crew: Crew[], nights: Night[]) =>
-  [
-    "> section9.boot",
-    "> mount /crew ................ ok",
-    `> agents online .............. ${crew.length}`,
-    `> experiments ................ ${nights.length}`,
-    `> languages tried ............ ${languages(nights)}`,
-    "> render ..................... petter.franzén",
-  ]
-    .map((line) => `<span class="boot-line">${escape(line)}</span>`)
-    .join("");
-
-const stats = (crew: Crew[], nights: Night[]) =>
-  [
-    { value: crew.length, label: "agents on the team" },
-    { value: nights.length, label: "experiments" },
-    { value: languages(nights), label: "languages tried" },
-    { value: nights.length - count(nights, "pending"), label: "with a verdict" },
-  ]
-    .map(
-      (stat) =>
-        `<div class="stat"><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`,
-    )
-    .join("");
-
-const crewCards = (crew: Crew[]) =>
-  crew
-    .map(
-      (agent) => `<li class="crew-card">
-              <h4>${escape(agent.name)}</h4>
-              <p class="crew-role">${escape(agent.role)}</p>
-              <p class="crew-line">${escape(agent.line)}</p>
-            </li>`,
-    )
-    .join("\n            ");
-
-/** The verdict itself, once one has been written. */
-const verdictText = (night: Night) =>
-  night.standing === "pending" ? "" : `<span class="verdict-text">${escape(brief(night.verdict))}</span>`;
+/** The language's family name: "TypeScript (Phaser 3)" -> "TypeScript". */
+const family = (language: string) => language.replace(/\s*\(.*\)\s*$/, "");
 
 /** Thumbnails are 640×400 WebP; the attributes reserve their box before they load. */
 const THUMB_WIDTH = 640;
 const THUMB_HEIGHT = 400;
 
-/**
- * A night's screenshot, or — for a night nobody has captured yet — a plain
- * panel the same size, so every tile keeps the same shape.
- */
-const tileShot = (night: Night) =>
-  night.thumbnail
-    ? `<img class="tile-shot" src="${escape(night.thumbnail)}" width="${THUMB_WIDTH}" height="${THUMB_HEIGHT}" loading="lazy" decoding="async" alt="${escape(night.idea)} — screenshot" />`
-    : `<span class="tile-shot tile-shot-none" aria-hidden="true">${escape(night.language)}</span>`;
+/** A committed screenshot for the night, if the build-time list or public/nights has one. */
+function thumbnailOf(night: Night): string | undefined {
+  if (night.thumbnail) return night.thumbnail;
+  const file = `public/nights/${night.slug}.webp`;
+  return existsSync(path.resolve(file)) ? `/nights/${night.slug}.webp` : undefined;
+}
 
-const tiles = (nights: Night[]) =>
-  nights
-    .map(
-      (night, index) => `<li class="tile" data-index="${index}" data-url="${escape(night.url)}">
-              <a class="tile-link" href="${escape(night.url)}" target="_blank" rel="noopener noreferrer">
-                ${tileShot(night)}
-                <span class="tile-top"><span class="tile-date">${escape(night.date)}</span><span class="tile-lang">${escape(night.language)}</span></span>
-                <span class="tile-title">${escape(night.title)}</span>
-                <span class="tile-idea">${escape(night.idea)}</span>
-                ${verdictText(night)}
-                <span class="tile-foot"><span class="tile-open">Open the app <span aria-hidden="true">↗</span><span class="sr-only"> ${escape(night.title)} (new tab)</span></span><span class="verdict-badge" data-standing="${night.standing}"><span class="sr-only">Verdict: </span>${STANDING_LABEL[night.standing]}</span></span>
-              </a>
-              <div class="tile-preview" data-preview>
-                <button class="tile-play" type="button" aria-label="Play a live preview of ${escape(night.title)}">Play preview</button>
-              </div>
-            </li>`,
-    )
-    .join("\n            ");
+const shot = (night: Night, eager = false) => {
+  const src = thumbnailOf(night);
+  return src
+    ? `<img src="${escape(src)}" width="${THUMB_WIDTH}" height="${THUMB_HEIGHT}" loading="${eager ? "eager" : "lazy"}" decoding="async" alt="" />`
+    : `<span class="shot-none" aria-hidden="true">${escape(family(night.language))}</span>`;
+};
 
-/** The newest nights that were liked, with the verdict that says so. */
-const standouts = (nights: Night[]) =>
-  nights
-    .filter((night) => night.standing === "liked")
-    .slice(0, STANDOUTS)
-    .map(
-      (night) => `<li class="pick">
-              <p class="pick-top"><span>${escape(night.date)}</span><span class="pick-lang">${escape(night.language)}</span></p>
-              <h4><a href="${escape(night.url)}" target="_blank" rel="noopener noreferrer">${escape(night.title)} <span aria-hidden="true">↗</span></a></h4>
-              <p class="pick-idea">${escape(night.idea)}</p>
-              <p class="pick-verdict"><span class="pick-verdict-label">Verdict</span> ${escape(brief(night.verdict))}</p>
-            </li>`,
-    )
-    .join("\n            ");
-
-const nightSummary = (nights: Night[]) =>
+const heroStats = (crew: Crew[], nights: Night[]) =>
   [
-    plural(nights.length, "experiment"),
-    plural(languages(nights), "language"),
-    `${count(nights, "liked")} liked`,
-    `${count(nights, "reviewed")} reviewed`,
-    `${count(nights, "pending")} awaiting review`,
+    { value: crew.length, label: "agents" },
+    { value: nights.length, label: "experiments" },
+    { value: new Set(nights.map((night) => family(night.language))).size, label: "languages" },
   ]
-    .map(escape)
-    .join(' <span aria-hidden="true">·</span> ');
+    .map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`)
+    .join("");
+
+const crewList = (crew: Crew[]) =>
+  crew
+    .map(
+      (agent) =>
+        `<li><span class="crew-name">${escape(agent.name)}</span><span class="crew-role">${escape(agent.role)}</span></li>`,
+    )
+    .join("");
+
+const isFeatured = (night: Night) => FEATURED.some((name) => night.slug.endsWith(`-${name}`));
+
+const featuredCards = (nights: Night[]) =>
+  FEATURED.map((name) => nights.find((night) => night.slug.endsWith(`-${name}`)))
+    .filter((night): night is Night => Boolean(night))
+    .map(
+      (night) => `<li class="feature">
+            <a href="${escape(night.url)}" target="_blank" rel="noopener noreferrer">
+              ${shot(night)}
+              <span class="feature-body">
+                <span class="feature-title">${escape(night.title)} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></span>
+                <span class="feature-idea">${escape(blurb(night.idea, night.title))}</span>
+                <span class="feature-lang">${escape(night.language)}</span>
+              </span>
+            </a>
+          </li>`,
+    )
+    .join("");
+
+const STANDING_LABEL: Record<Standing, string> = {
+  liked: "Liked",
+  reviewed: "Reviewed",
+  pending: "",
+};
+
+const poolTile = (night: Night) => `<li class="tile">
+            <a href="${escape(night.url)}" target="_blank" rel="noopener noreferrer" title="${escape(night.idea)}">
+              ${shot(night)}
+              <span class="tile-title">${escape(night.title)}<span class="sr-only"> (opens in a new tab)</span></span>
+              <span class="tile-meta">${escape(family(night.language))}${STANDING_LABEL[night.standing] ? ` <span class="badge" data-standing="${night.standing}">${STANDING_LABEL[night.standing]}</span>` : ""}</span>
+            </a>
+          </li>`;
+
+const langChips = (nights: Night[]) => {
+  const counts = new Map<string, number>();
+  for (const night of nights) counts.set(family(night.language), (counts.get(family(night.language)) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name, n]) => `<li>${escape(name)}${n > 1 ? ` <span class="n">×${n}</span>` : ""}</li>`)
+    .join("");
+};
 
 /**
  * Bakes the build-time content into index.html.
  *
  * Everything that grows or changes without anyone editing this repo — the
- * nightly experiments, their verdicts, the crew and every count on the page —
- * is written into the HTML here rather than fetched by the browser or typed in
- * by hand. The same plugin runs in dev and in the production build, so what
- * you see locally is what ships, and the page stays readable with JavaScript
- * off.
+ * experiments, the crew and every count on the page — is written into the
+ * HTML here rather than fetched by the browser or typed in by hand, so the
+ * page stays readable with JavaScript off.
  */
 function section9Content(): Plugin {
   let crew: Crew[] = [];
@@ -188,16 +156,18 @@ function section9Content(): Plugin {
       nights = read<{ experiments: Night[] }>("src/experiments.generated.json").experiments;
     },
     transformIndexHtml(html) {
+      const pool = nights.filter((night) => !isFeatured(night));
+      const families = new Set(nights.map((night) => family(night.language))).size;
       return html
-        .replace("<!--bootlog-->", bootLog(crew, nights))
-        .replace("<!--stats-->", stats(crew, nights))
-        .replace("<!--crew-->", crewCards(crew))
+        .replace("<!--hero-stats-->", heroStats(crew, nights))
+        .replace("<!--crew-->", crewList(crew))
         .replaceAll("<!--crew-count-->", inWords(crew.length))
-        .replaceAll("<!--Crew-count-->", capitalised(inWords(crew.length)))
-        .replace("<!--experiments-->", tiles(nights))
-        .replace("<!--standouts-->", standouts(nights))
-        .replace("<!--night-summary-->", nightSummary(nights))
-        .replace(/<span id="strip-count">\d+<\/span>/, `<span id="strip-count">${nights.length}</span>`);
+        .replace("<!--featured-->", featuredCards(nights))
+        .replaceAll("<!--pool-count-->", String(pool.length))
+        .replace("<!--pool-first-->", pool.slice(0, POOL_FIRST).map(poolTile).join(""))
+        .replace("<!--pool-rest-->", pool.slice(POOL_FIRST).map(poolTile).join(""))
+        .replace("<!--lang-count-->", String(families))
+        .replace("<!--langs-->", langChips(nights));
     },
   };
 }
@@ -208,8 +178,8 @@ export default defineConfig({
     target: "es2022",
     cssTarget: "chrome111",
     rollupOptions: {
-      // Two documents, not one: the five acts, and the plain prose page that
-      // explains how they are made. Each gets its own hashed assets.
+      // Two documents: the portfolio, and the plain prose page that explains
+      // how it is made. Each gets its own hashed assets.
       input: {
         index: path.resolve("index.html"),
         "how-this-was-built": path.resolve("how-this-was-built/index.html"),
