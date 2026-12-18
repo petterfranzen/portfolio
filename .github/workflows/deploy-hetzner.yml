@@ -1,0 +1,92 @@
+# Deploys the built portfolio to the Hetzner box (deploy/hetzner/README.md),
+# beside the container image docker-publish.yml publishes for the NAS. Off until
+# the repository variable SITES_DEPLOY is "true", so it is a no-op until the
+# server, the tunnel hostname and the secrets exist.
+name: Deploy to Hetzner
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hetzner
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.SITES_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: sites
+      url: https://sectionnine.dev
+    env:
+      SITES_SSH_HOSTNAME: ${{ vars.SITES_SSH_HOSTNAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build
+        env:
+          EXPERIMENTS_OFFLINE: "1"   # ship exactly the committed, reviewed list, as the image does
+        run: |
+          npm ci
+          npm run build
+          tar -czf "$RUNNER_TEMP/site.tgz" -C dist .
+
+      # Pinned like flight-tracker's deploy. To bump: a release at least 24 h
+      # old, replace both values with its version and the .deb's sha256.
+      - name: Install cloudflared
+        env:
+          CLOUDFLARED_VERSION: "2026.10.7"
+          CLOUDFLARED_SHA256: 70b1a1e0f46033ffc8d90b406e554044ba6cbf2e4360295ef1163aed31e09393
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 180 \
+            -o "$RUNNER_TEMP/cloudflared.deb" \
+            "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-amd64.deb"
+          echo "${CLOUDFLARED_SHA256}  $RUNNER_TEMP/cloudflared.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/cloudflared.deb"
+
+      - name: Configure SSH
+        env:
+          SITES_SSH_KEY: ${{ secrets.SITES_SSH_KEY }}
+          SITES_KNOWN_HOSTS: ${{ secrets.SITES_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SITES_SSH_KEY" > ~/.ssh/sites_key
+          chmod 600 ~/.ssh/sites_key
+          printf '%s\n' "$SITES_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The service token is read from the environment when ssh runs the
+          # ProxyCommand, so it is never written to disk.
+          cat > ~/.ssh/config <<EOF
+          Host sites
+            HostName ${SITES_SSH_HOSTNAME}
+            User deploy
+            IdentityFile ~/.ssh/sites_key
+            IdentitiesOnly yes
+            HostKeyAlias flight-tracker-vm
+            StrictHostKeyChecking yes
+            ServerAliveInterval 15
+            ProxyCommand cloudflared access ssh --hostname %h --service-token-id "\$CF_ACCESS_CLIENT_ID" --service-token-secret "\$CF_ACCESS_CLIENT_SECRET"
+          EOF
+
+      - name: Deploy
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          sum=$(sha256sum "$RUNNER_TEMP/site.tgz" | cut -d' ' -f1)
+          # shellcheck disable=SC2029 # expanding on the runner is intended
+          ssh sites "deploy portfolio ${GITHUB_SHA} ${sum}" < "$RUNNER_TEMP/site.tgz"
+
+      - name: Public check
+        continue-on-error: true   # Bot Fight Mode may challenge runner IPs; the box already checked it
+        run: curl -fsS -o /dev/null --retry 5 --retry-delay 5 https://sectionnine.dev/
