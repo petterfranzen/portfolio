@@ -50,6 +50,9 @@ t2=$(pack "$(site_dir b '<h1>two</h1>')")
 deploy portfolio 2 "$t2" >/dev/null
 check "second deploy moves current and keeps previous" '[[ "$(basename "$(readlink -f "$SITES_ROOT/portfolio/current")")" == "$(sha 2)" && "$(basename "$(readlink -f "$SITES_ROOT/portfolio/previous")")" == "$(sha 1)" ]]'
 
+out=$(deploy portfolio 2 "$t2"); code=$?
+check "redeploying the live sha reuses it and keeps current and previous" '[[ $code -eq 0 && "$out" == *"reusing"* && -f "$SITES_ROOT/portfolio/releases/$(sha 2)/index.html" && "$(basename "$(readlink -f "$SITES_ROOT/portfolio/current")")" == "$(sha 2)" && "$(basename "$(readlink -f "$SITES_ROOT/portfolio/previous")")" == "$(sha 1)" ]]'
+
 t3=$(pack "$(site_dir c 'BROKEN')")
 set +e; out=$(deploy portfolio 3 "$t3"); code=$?; set -e
 check "an unhealthy release exits 2 and rolls back" '[[ $code -eq 2 && "$(basename "$(readlink -f "$SITES_ROOT/portfolio/current")")" == "$(sha 2)" ]]'
