@@ -38,7 +38,10 @@ nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
 
-auth="$(getent passwd "$user" | cut -d: -f6)/.ssh/authorized_keys"
+home="$(getent passwd "$user" | cut -d: -f6)"
+auth="$home/.ssh/authorized_keys"
+install -d -m 0700 -o "$user" -g "$user" "$home/.ssh"
+[[ -e "$auth" ]] || install -m 0600 -o "$user" -g "$user" /dev/null "$auth"
 line="command=\"/opt/sites/bin/static-deploy.sh\",restrict $key"
 if ! grep -qF "/opt/sites/bin/static-deploy.sh" "$auth"; then
   printf '%s\n' "$line" >> "$auth"

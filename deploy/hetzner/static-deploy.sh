@@ -89,13 +89,18 @@ deploy() {
   check_listing "$tmp"
 
   release="$dir/releases/$sha"
-  rm -rf -- "$release.partial"
-  mkdir -p "$release.partial"
-  tar -xzf "$tmp" -C "$release.partial" --no-same-owner --no-same-permissions --no-overwrite-dir
-  [[ -f "$release.partial/index.html" ]] || { rm -rf -- "$release.partial"; die "release has no index.html"; }
-  chmod -R u=rwX,go=rX "$release.partial"
-  rm -rf -- "$release"
-  mv "$release.partial" "$release"
+  if [[ -f "$release/index.html" ]]; then
+    # A redeploy of a sha we already hold (a re-run job): reuse it, never delete
+    # a release that may be the live one.
+    log "$site: ${sha::7} is already unpacked; reusing it"
+  else
+    rm -rf -- "$release.partial" "$release"
+    mkdir -p "$release.partial"
+    tar -xzf "$tmp" -C "$release.partial" --no-same-owner --no-same-permissions --no-overwrite-dir
+    [[ -f "$release.partial/index.html" ]] || { rm -rf -- "$release.partial"; die "release has no index.html"; }
+    chmod -R u=rwX,go=rX "$release.partial"
+    mv "$release.partial" "$release"
+  fi
 
   local before="" before_previous=""
   [[ -L "$dir/current" ]] && before="$(readlink -f "$dir/current")"
