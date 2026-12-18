@@ -29,6 +29,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The Hetzner deploy script (deploy/hetzner): checks, swap and rollback.
+      - name: Static deploy script
+        run: bash deploy/hetzner/test/run.sh
+
       # "build" is tsc && vite build (the prebuild hook regenerates the night list)
       - name: Type-check and build
         run: npm run build
