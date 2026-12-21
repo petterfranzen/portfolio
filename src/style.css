@@ -74,7 +74,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* Fine specks that move with the page; .backdrop drifts slower behind. */
+  background: radial-gradient(color-mix(in srgb, var(--speck) 45%, transparent) 1px, transparent 1.5px) 0 0 / 46px 46px var(--bg);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 16px;
@@ -764,15 +765,25 @@ main {
 /* clip-path would cut an outside focus ring off, so draw it inside. */
 .button:focus-visible,
 .chip:focus-visible,
-.feature a:focus-visible,
 .more-pool summary:focus-visible {
   outline-offset: -5px;
+}
+/* The card's image would cover an inset outline, so draw this one on top. */
+.feature a:focus-visible {
+  outline: none;
+}
+.feature a:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  outline: 2px solid var(--cyan);
 }
 .button:hover:focus-visible {
   outline-color: var(--bg);
 }
 .feature a {
   --cut: 18px;
+  position: relative;
 }
 .feature img {
   clip-path: polygon(17px 0, 100% 0, 100% 100%, 0 100%, 0 17px);
@@ -970,36 +981,43 @@ main {
   overflow: clip;
   pointer-events: none;
 }
+/* Never full-screen: a layer that size is blended over the whole window on
+   every scrolled frame, which is what makes large windows stutter. So the
+   drifting specks keep to a strip down each side, clear of the text, and the
+   fine ones are the body's own background. */
 .backdrop i {
   position: absolute;
-  inset: 0 0 auto;
-  height: calc(100% + var(--travel));
-}
-.depth-1 {
-  --travel: 30vh;
-  opacity: 0.45;
-  background-image: radial-gradient(var(--speck) 1px, transparent 1.5px);
-  background-size: 46px 46px;
 }
 .depth-2 {
   --travel: 75vh;
-  opacity: 0.7;
+  top: 0;
+  left: 0;
+  width: 10vw;
+  height: calc(100% + var(--travel));
   background-image:
-    radial-gradient(var(--blue) 1.2px, transparent 1.8px),
-    radial-gradient(var(--speck) 1.5px, transparent 2px);
-  background-size: 310px 270px, 190px 230px;
-  background-position: 40px 90px, 120px 30px;
+    radial-gradient(color-mix(in srgb, var(--blue) 70%, transparent) 1.2px, transparent 1.8px),
+    radial-gradient(color-mix(in srgb, var(--speck) 70%, transparent) 1.5px, transparent 2px);
+  background-size: 110px 170px, 70px 130px;
 }
-.depth-3 {
+.depth-2-b {
+  left: auto;
+  right: 0;
+  background-position: 30px 80px, 50px 20px;
+}
+/* A few falling light trails, kept to the page's edges. */
+.trail {
   --travel: 140vh;
-  opacity: 0.5;
-  background-image:
-    linear-gradient(transparent, var(--cyan)),
-    linear-gradient(transparent, var(--magenta));
-  background-size: 1px 90px, 1px 60px;
-  background-repeat: no-repeat;
-  /* A few falling light trails, kept to the page's edges. */
-  background-position: 3% 22%, 97% 47%;
+  left: 3%;
+  top: 48vh;
+  width: 1px;
+  height: 90px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--cyan) 50%, transparent));
+}
+.trail-b {
+  left: 97%;
+  top: 105vh;
+  height: 60px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--magenta) 50%, transparent));
 }
 
 /* --- The map, under radar ------------------------------------------------- */
@@ -1132,7 +1150,7 @@ main {
    who ask for less motion, get the same page standing still.
    -------------------------------------------------------------------------- */
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   /* The name glitches briefly now and then, like Flight Tracker's boot logo. */
   .glitch {
     position: relative;
@@ -1149,20 +1167,19 @@ main {
   .glitch::before {
     color: var(--magenta);
     clip-path: inset(0 0 58% 0);
-    animation: glitch 7s 0.6s infinite steps(1);
+    animation: glitch 12s 2s infinite steps(1);
   }
   .glitch::after {
     --way: -1;
     color: var(--blue);
     clip-path: inset(52% 0 0 0);
-    animation: glitch 7s 0.7s infinite steps(1);
+    animation: glitch 12s 2.05s infinite steps(1);
   }
   @keyframes glitch {
-    0% { opacity: 0.9; transform: translate(calc(var(--way, 1) * 7px), -1px); }
-    1.5% { transform: translate(calc(var(--way, 1) * -5px), 1px); }
-    3% { transform: translate(calc(var(--way, 1) * 10px), 0); }
-    4.5% { transform: translate(calc(var(--way, 1) * -3px), 0); }
-    6%, 100% { opacity: 0; transform: none; }
+    0% { opacity: 0.6; transform: translate(calc(var(--way, 1) * 4px), -1px); }
+    0.7% { transform: translate(calc(var(--way, 1) * -3px), 1px); }
+    1.4% { transform: translate(calc(var(--way, 1) * 5px), 0); }
+    2.2%, 100% { opacity: 0; transform: none; }
   }
 
   .flyer {
@@ -1352,13 +1369,20 @@ html.theme-swapping::view-transition-new(root) {
     bottom: calc(var(--water) + 3.5rem);
   }
   .sun span {
-    width: 9.5rem;
+    width: min(9.5rem, 36vw);
     margin-left: 56%;
   }
+  .depth-2 {
+    width: var(--gutter);
+  }
   .hero-short .sun span {
-    width: 8.5rem;
+    width: min(8.5rem, 36vw);
+    margin-left: 56%;
   }
   /* Short hops on a phone, so the planes stay over the map and off the copy. */
+  .section[data-no]::before {
+    opacity: 0.45;
+  }
   .flyover-1 { top: 62%; --fy: -7rem; }
   .flyover-2 { top: 8%; --fy: 7rem; }
   .flyover-3 { top: 74%; --fy: -5rem; }

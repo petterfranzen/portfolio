@@ -89,7 +89,7 @@ export const scene = (): string =>
 
 /** Specks and light trails behind the whole page, at three depths. */
 export const backdrop = (): string =>
-  `<div class="backdrop" aria-hidden="true"><i class="depth-1"></i><i class="depth-2"></i><i class="depth-3"></i></div>`;
+  `<div class="backdrop" aria-hidden="true"><i class="depth-2"></i><i class="depth-2 depth-2-b"></i><i class="trail"></i><i class="trail trail-b"></i></div>`;
 
 /** Aircraft that cross in front of the map as it scrolls past. */
 export const flyovers = (): string =>

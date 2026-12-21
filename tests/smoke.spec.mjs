@@ -172,8 +172,8 @@ await check("the hero's layers and the backdrop move at different rates on scrol
     const far = await shift(page, ".far");
     const near = await shift(page, ".near");
     assert.ok(sun > far && far > near && near > 0, `${path}: sun ${sun}, far ${far}, near ${near}`);
-    const depths = [await shift(page, ".depth-1"), await shift(page, ".depth-2"), await shift(page, ".depth-3")];
-    assert.ok(depths[0] < 0 && depths[1] < depths[0] && depths[2] < depths[1], `${path}: backdrop ${depths}`);
+    const depths = [await shift(page, ".depth-2"), await shift(page, ".trail")];
+    assert.ok(depths[0] < 0 && depths[1] < depths[0], `${path}: backdrop ${depths}`);
     await context.close();
   }
 });
@@ -182,7 +182,7 @@ await check("reduced motion gets a still page with everything visible", async ()
   const { context, page } = await open({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
   await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
   await page.waitForTimeout(150);
-  for (const selector of [".sun", ".far", ".near", ".depth-3"]) {
+  for (const selector of [".sun", ".far", ".near", ".trail"]) {
     assert.equal(await shift(page, selector), 0, `${selector} moves`);
   }
   const running = await page.evaluate(() => document.getAnimations().length);
@@ -205,6 +205,31 @@ await check("content that slides in is fully visible once it is on screen", asyn
       assert.ok(opacity > 0.99, `${viewport.width}px: ${selector} is at ${opacity}`);
     }
     await context.close();
+  }
+});
+
+await check("everything is visible in print", async () => {
+  for (const path of ["/", "/how-this-was-built/"]) {
+    const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    await page.emulateMedia({ media: "print" });
+    const faded = await page.locator(".section-head, .flow li, .feature, .crew li, .rules li, .facts li, .cards li").evaluateAll(
+      (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
+    );
+    assert.equal(faded, 0, `${path}: content is faded out`);
+    await context.close();
+  }
+});
+
+await check("the sun fits on a phone", async () => {
+  for (const path of ["/", "/how-this-was-built/"]) {
+    for (const width of [320, 390]) {
+      const { context, page } = await open({ viewport: { width, height: 844 } });
+      await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+      const right = await page.locator(".sun span").evaluate((el) => el.getBoundingClientRect().right);
+      assert.ok(right <= width, `${path} at ${width}px: the sun ends at ${right}`);
+      await context.close();
+    }
   }
 });
 
