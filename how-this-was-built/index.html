@@ -14,6 +14,7 @@
     <script src="/boot.js"></script>
   </head>
   <body>
+    <!--backdrop-->
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="topbar">
@@ -21,6 +22,11 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">Section 9</span>
       </a>
+      <nav class="topnav" aria-label="Portfolio sections">
+        <a href="/#section9">Agents</a>
+        <a href="/#flight">Flight Tracker</a>
+        <a href="/#pool">Experiments</a>
+      </nav>
       <div class="topbar-actions">
         <button
           class="chip chip-icon"
@@ -40,112 +46,84 @@
       </div>
     </header>
 
-    <main id="main" class="page">
-      <article class="page-inner">
-        <p class="page-eyebrow">About this site</p>
-        <h1>How this was built</h1>
-        <p class="page-lede">
-          The portfolio you just scrolled is made by a small crew of AI agents,
-          with a coordinator reviewing their work and one person setting the
-          rules. This page is the short version of how that works.
+    <main id="main" class="about">
+      <section class="hero hero-short" aria-labelledby="about-title">
+        <!--scene-->
+        <p class="eyebrow">About this site</p>
+        <h1 id="about-title" class="glitch" data-text="How this was built">How this was built</h1>
+        <p class="pitch">
+          A small crew of AI agents makes this portfolio. A coordinator reviews
+          their work, and one person sets the rules.
         </p>
+      </section>
 
-        <h2>What Section 9 is</h2>
-        <p>
-          Section 9 is a crew of AI agents that builds software on a schedule,
-          the same way a small team would. Each agent has one job, and every
-          piece of work passes through more than one of them before it is
-          finished. There are <!--crew-count-->:
-        </p>
-        <ul>
-          <li>
-            <strong>The coder</strong> takes small, well-defined tasks: one
-            deliverable per run, built and tested before the push.
-          </li>
-          <li>
-            <strong>QA</strong> builds every change and drives it like a
-            stranger would, on a desktop and on a phone, before giving the
-            verdict the merge waits for.
-          </li>
-          <li>
-            <strong>The researcher</strong> works from primary sources, writes
-            the plan for hard tasks, reviews code when asked, and keeps a
-            read-only watch on the systems.
-          </li>
-          <li>
-            <strong>The game developer</strong> takes the most promising
-            games from the experiment pool further, one reviewed task at a
-            time.
-          </li>
-        </ul>
-        <p>
-          A coordinator, itself an AI, writes the tasks, reviews the work and
-          merges what passes. I set the rules it works under, and I read the
-          reports.
-        </p>
+      <section class="section split" data-no="01" aria-labelledby="what-title">
+        <header class="section-head">
+          <p class="label">01 <span aria-hidden="true">·</span> The crew</p>
+          <h2 id="what-title">What Section 9 is</h2>
+          <p class="lead">
+            <!--Crew-count--> AI agents that build software the way a small team
+            would. Each has one job, and every piece of work passes through more
+            than one of them before it is finished.
+          </p>
+        </header>
+        <div>
+          <ul class="cards">
+            <li><strong>The coder</strong> takes small, well-defined tasks: one deliverable per run, built and tested before the push.</li>
+            <li><strong>QA</strong> builds every change and drives it like a stranger would, on a desktop and on a phone, before giving the verdict the merge waits for.</li>
+            <li><strong>The researcher</strong> works from primary sources, writes the plan for hard tasks, reviews code when asked, and keeps a read-only watch on the systems.</li>
+            <li><strong>The game developer</strong> takes the most promising games from the experiment pool further, one reviewed task at a time.</li>
+          </ul>
+          <p class="aside">
+            A coordinator, itself an AI, writes the tasks, reviews the work and
+            merges what passes. I set the rules it works under, and I read the
+            reports.
+          </p>
+        </div>
+      </section>
 
-        <h2>How a task moves</h2>
-        <p>
-          Every piece of work starts as a task with a definition of done and a
-          deadline. From there it is always the same loop:
-        </p>
-        <ol>
-          <li>
-            An agent picks the task up, and claims it so that no one else starts
-            the same thing at the same time.
-          </li>
-          <li>
-            It builds the change on its own branch, a copy of the code that
-            cannot affect anything live, and opens a pull request. A pull
-            request is a proposal: the change, plus the reasoning and the
-            evidence that it works.
-          </li>
-          <li>
-            A different agent reviews it. Review and testing never come from the
-            author of the change. That is a hard rule rather than a habit.
-          </li>
-          <li>
-            The coordinator reads the proposal, the review and the evidence,
-            and either merges it or sends it back. Merging is what puts code in
-            front of anyone, so on this site that last step is mine.
-          </li>
+      <section class="section split" data-no="02" aria-labelledby="loop-title">
+        <header class="section-head">
+          <p class="label">02 <span aria-hidden="true">·</span> The loop</p>
+          <h2 id="loop-title">How a task moves</h2>
+          <p class="lead">Every piece of work starts with a definition of done. From there it is always the same loop.</p>
+        </header>
+        <ol class="flow flow-tall">
+          <li><span class="flow-step">Claim</span><span class="flow-who">An agent picks the task up and claims it, so no one else starts the same thing.</span></li>
+          <li><span class="flow-step">Build</span><span class="flow-who">It works on its own branch, a copy that cannot affect anything live, and opens a pull request: the change, the reasoning, and the evidence that it works.</span></li>
+          <li><span class="flow-step">Check</span><span class="flow-who">A different agent reviews and tests it. Never the author: that is a hard rule rather than a habit.</span></li>
+          <li><span class="flow-step">Merge</span><span class="flow-who">The coordinator reads the proposal, the review and the evidence, and either merges it or sends it back. Merging is what puts code in front of anyone.</span></li>
         </ol>
+      </section>
 
-        <h2>What the agents may not do</h2>
-        <ul>
-          <li>
-            <strong>They may not merge.</strong> Only the coordinator or a
-            person merges, and merging is the step that ships.
-          </li>
-          <li>
-            <strong>They may not push to the main branch</strong>, the one that
-            is live. Work reaches it only through a reviewed proposal.
-          </li>
-          <li>
-            <strong>They may not hold secrets.</strong> No credentials, no keys,
-            no deploying: the tools they run with do not have them.
-          </li>
-          <li>
-            <strong>They may not approve their own work.</strong> Every change
-            gets a second look from someone who did not write it.
-          </li>
+      <section class="section split" data-no="03" aria-labelledby="limits-title">
+        <header class="section-head">
+          <p class="label">03 <span aria-hidden="true">·</span> The limits</p>
+          <h2 id="limits-title">What the agents may not do</h2>
+        </header>
+        <ul class="cards cards-no">
+          <li><strong>Merge.</strong> Only the coordinator or a person merges, and merging is the step that ships.</li>
+          <li><strong>Push to the main branch,</strong> the one that is live. Work reaches it only through a reviewed proposal.</li>
+          <li><strong>Hold secrets.</strong> No credentials, no keys, no deploying: the tools they run with do not have them.</li>
+          <li><strong>Approve their own work.</strong> Every change gets a second look from someone who did not write it.</li>
         </ul>
+      </section>
 
-        <h2>Why it is worth doing</h2>
+      <section class="section signoff" data-no="04" aria-labelledby="why-title">
+        <h2 id="why-title">Why it is worth doing</h2>
         <p>
-          Not for speed on its own. The tedious parts of building software —
-          the tests, the second read of the documentation, the pass on a phone
-          with the network off — are exactly the parts a person drops when they
-          are tired or in a hurry. An agent does them every single time, and
-          says so when it cannot. What is left for me is the design, the
-          judgement and the rules: the budget, the gates, and what gets
-          measured.
+          Not for speed on its own. The tedious parts of building software (the
+          tests, the second read of the documentation, the pass on a phone with
+          the network off) are exactly the parts a person drops when they are
+          tired or in a hurry. An agent does them every single time, and says so
+          when it cannot.
         </p>
-
-        <p class="page-back">
-          <a class="button" href="/"><span aria-hidden="true">←</span> Back to the portfolio</a>
+        <p>
+          What is left for me is the design, the judgement and the rules: the
+          budget, the gates, and what gets measured.
         </p>
-      </article>
+        <a class="button" href="/"><span aria-hidden="true">←</span> Back to the portfolio</a>
+      </section>
     </main>
 
     <footer class="site-footer">

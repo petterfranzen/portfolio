@@ -129,7 +129,7 @@ await check("no sideways scroll at 1280, 390, 360 and 320", async () => {
   }
 });
 
-await check("nothing is pinned or scrubbed on scroll, and scrolling stays smooth", async () => {
+await check("nothing in the content is pinned, and scrolling stays smooth with the parallax on", async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const { context, page } = await open({ viewport });
     const result = await page.evaluate(async () => {
@@ -154,6 +154,82 @@ await check("nothing is pinned or scrubbed on scroll, and scrolling stays smooth
     // Generous for a shared CI runner; the old pinned strips ran to several hundred ms.
     assert.ok(result.worst < 150, `${viewport.width}px: a scroll frame took ${Math.round(result.worst)}ms`);
     await context.close();
+  }
+});
+
+/** The vertical offset an element's transform gives it, in px. */
+const shift = (page, selector) =>
+  page.locator(selector).first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+
+await check("the hero's layers and the backdrop move at different rates on scroll", async () => {
+  for (const path of ["/", "/how-this-was-built/"]) {
+    const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+    await page.waitForFunction(() => window.scrollY > 350);
+    await page.waitForTimeout(150);
+    const sun = await shift(page, ".sun");
+    const far = await shift(page, ".far");
+    const near = await shift(page, ".near");
+    assert.ok(sun > far && far > near && near > 0, `${path}: sun ${sun}, far ${far}, near ${near}`);
+    const depths = [await shift(page, ".depth-2"), await shift(page, ".trail")];
+    assert.ok(depths[0] < 0 && depths[1] < depths[0], `${path}: backdrop ${depths}`);
+    await context.close();
+  }
+});
+
+await check("reduced motion gets a still page with everything visible", async () => {
+  const { context, page } = await open({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+  await page.waitForTimeout(150);
+  for (const selector of [".sun", ".far", ".near", ".trail"]) {
+    assert.equal(await shift(page, selector), 0, `${selector} moves`);
+  }
+  const running = await page.evaluate(() => document.getAnimations().length);
+  assert.equal(running, 0, `${running} animations are running`);
+  const faded = await page.locator(".section-head, .flow li, .feature, .crew li").evaluateAll(
+    (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
+  );
+  assert.equal(faded, 0, "content is hidden");
+  await context.close();
+});
+
+await check("content that slides in is fully visible once it is on screen", async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const { context, page } = await open({ viewport });
+    for (const selector of [".section-head", ".flow li", ".crew li", ".rules li", ".facts li", ".feature"]) {
+      const last = page.locator(selector).last();
+      await last.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(100);
+      const opacity = Number(await last.evaluate((el) => getComputedStyle(el).opacity));
+      assert.ok(opacity > 0.99, `${viewport.width}px: ${selector} is at ${opacity}`);
+    }
+    await context.close();
+  }
+});
+
+await check("everything is visible in print", async () => {
+  for (const path of ["/", "/how-this-was-built/"]) {
+    const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    await page.emulateMedia({ media: "print" });
+    const faded = await page.locator(".section-head, .flow li, .feature, .crew li, .rules li, .facts li, .cards li").evaluateAll(
+      (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
+    );
+    assert.equal(faded, 0, `${path}: content is faded out`);
+    await context.close();
+  }
+});
+
+await check("the sun fits on a phone", async () => {
+  for (const path of ["/", "/how-this-was-built/"]) {
+    for (const width of [320, 390]) {
+      const { context, page } = await open({ viewport: { width, height: 844 } });
+      await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+      const right = await page.locator(".sun span").evaluate((el) => el.getBoundingClientRect().right);
+      assert.ok(right <= width, `${path} at ${width}px: the sun ends at ${right}`);
+      await context.close();
+    }
   }
 });
 

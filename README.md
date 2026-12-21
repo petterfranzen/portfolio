@@ -1,7 +1,7 @@
 # Portfolio — Section 9
 
 Petter Franzén's portfolio: an engineering manager's lab. One page of plain,
-vertically scrolling sections, each shown a different way, plus a short prose
+vertically scrolling sections, each shown a different way, plus a second
 page at `/how-this-was-built/` that explains the crew behind it. No framework.
 
 - **Hero** — the name, titles, one line of pitch and three numbers (agents,
@@ -17,8 +17,18 @@ page at `/how-this-was-built/` that explains the crew behind it. No framework.
 
 Rewritten 16 Dec 2026: the earlier five-act version pinned sections and
 scrubbed them sideways on scroll, which ground to a halt on real devices.
-Nothing is pinned or animated on scroll now, and the smoke test checks that
-scroll frames stay fast.
+No content is pinned now, and the smoke test checks that scroll frames stay
+fast.
+
+## Motion
+
+Both pages open on a neon Stockholm (`src/build/scene.ts`, inline SVG drawn at
+build time from a fixed seed). Its layers, the specks behind the page, the big
+section numbers and the aircraft over the map move at different rates on
+scroll. All of it is CSS scroll-driven animation of `transform` and `opacity`,
+so it runs off the main thread. `src/scene.ts` adds a slight lean towards the
+mouse. Browsers without scroll timelines and visitors with reduced motion get
+the same page standing still, with nothing hidden.
 
 ## How the build-time content works
 
