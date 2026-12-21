@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
+import { backdrop, flyovers, scene } from "./src/build/scene.js";
 
 type Standing = "liked" | "reviewed" | "pending";
 
@@ -164,8 +166,12 @@ function section9Content(): Plugin {
       const pool = nights.filter((night) => !isFeatured(night));
       const families = new Set(nights.map((night) => family(night.language))).size;
       return html
+        .replace("<!--scene-->", scene())
+        .replace("<!--backdrop-->", backdrop())
+        .replace("<!--flyovers-->", flyovers())
         .replace("<!--hero-stats-->", heroStats(crew, nights))
         .replace("<!--crew-->", crewList(crew))
+        .replaceAll("<!--Crew-count-->", inWords(crew.length).replace(/^./, (c) => c.toUpperCase()))
         .replaceAll("<!--crew-count-->", inWords(crew.length))
         .replace("<!--featured-->", featuredCards(nights))
         .replaceAll("<!--pool-count-->", String(pool.length))
@@ -177,8 +183,33 @@ function section9Content(): Plugin {
   };
 }
 
+/**
+ * Gives /boot.js a fingerprinted copy under /assets/, which nginx lets browsers
+ * keep. It blocks the first paint, so as an uncached file it cost every page
+ * view a round trip to the server.
+ */
+function fingerprintBoot(): Plugin {
+  const source = readFileSync(path.resolve("public/boot.js"), "utf8");
+  const file = `assets/boot-${createHash("sha256").update(source).digest("hex").slice(0, 8)}.js`;
+  return {
+    name: "fingerprint-boot",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: file, source });
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler: (html) =>
+        html
+          .replace('src="/boot.js"', `src="/${file}"`)
+          // Added after bundling: Vite would take the page for an asset to inline.
+          .replace("<!--prefetch-->", '<link rel="prefetch" href="/how-this-was-built/" />'),
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [section9Content()],
+  plugins: [section9Content(), fingerprintBoot()],
   build: {
     target: "es2022",
     cssTarget: "chrome111",

@@ -10,10 +10,12 @@
       name="description"
       content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A lab: a small team of AI agents run like an engineering team, a live flight tracker, and a pool of experiments the agents built."
     />
+    <!--prefetch-->
     <title>Petter Franzén — Engineering Manager</title>
     <script src="/boot.js"></script>
   </head>
   <body>
+    <!--backdrop-->
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="topbar">
@@ -46,15 +48,16 @@
     <main id="main">
       <!-- Hero: who, and the lab in numbers -->
       <section class="hero" id="top" aria-labelledby="name">
+        <!--scene-->
         <p class="eyebrow">Stockholm <span aria-hidden="true">·</span> Engineering leadership <span aria-hidden="true">·</span> Applied AI</p>
-        <h1 id="name">Petter Franzén</h1>
+        <h1 id="name" class="glitch" data-text="Petter Franzén">Petter Franzén</h1>
         <p class="titles">Engineering Manager <span aria-hidden="true">·</span> Principal Engineer <span aria-hidden="true">·</span> Solutions Architect</p>
         <p class="pitch">This is my lab: what happens when you run AI agents like a small engineering team.</p>
         <dl class="hero-stats"><!--hero-stats--></dl>
       </section>
 
       <!-- Section 9: a flow, a crew list and a checklist -->
-      <section class="section s9" id="section9" aria-labelledby="s9-title">
+      <section class="section s9" data-no="01" id="section9" aria-labelledby="s9-title">
         <header class="section-head">
           <p class="label">01 <span aria-hidden="true">·</span> Section 9</p>
           <h2 id="s9-title">One person, <!--crew-count--> agents, one loop.</h2>
@@ -95,12 +98,13 @@
       </section>
 
       <!-- Flight Tracker: one big picture and three facts -->
-      <section class="section flight" id="flight" aria-labelledby="flight-title">
+      <section class="section flight" data-no="02" id="flight" aria-labelledby="flight-title">
         <header class="section-head">
           <p class="label">02 <span aria-hidden="true">·</span> <span class="live-dot" aria-hidden="true"></span> Live</p>
           <h2 id="flight-title">Flight Tracker</h2>
           <p class="lead">Live aircraft worldwide. How far does a deliberately simple architecture go?</p>
         </header>
+        <div class="flight-stage">
         <figure class="flight-shot">
           <img
             src="/apps/flight-1.webp"
@@ -112,7 +116,11 @@
             loading="lazy"
             decoding="async"
           />
+          <span class="sweep" aria-hidden="true"></span>
+          <span class="hud" aria-hidden="true"></span>
         </figure>
+        <!--flyovers-->
+        </div>
         <ul class="facts" aria-label="What the experiment tests">
           <li><strong>One process</strong> REST, WebSocket and pollers in one JVM</li>
           <li><strong>One file</strong> SQLite, append-only history</li>
@@ -124,7 +132,7 @@
       </section>
 
       <!-- Experiments: two featured projects, then a dense grid, then languages -->
-      <section class="section pool" id="pool" aria-labelledby="pool-title">
+      <section class="section pool" data-no="03" id="pool" aria-labelledby="pool-title">
         <header class="section-head">
           <p class="label">03 <span aria-hidden="true">·</span> Experiments</p>
           <h2 id="pool-title">Built by agents, then made better.</h2>
