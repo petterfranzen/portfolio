@@ -16,7 +16,7 @@ browser ─► Cloudflare ─► existing tunnel ─► cloudflared on the VM
 | `static-deploy.sh` | The forced command for the sites CI key. `deploy <site> <sha> <sha256>` takes a gzipped tar on stdin, checks size, checksum and entries (no absolute paths, no `..`, no links), unpacks it into its own release directory, swaps the `current` symlink, and puts the previous release back if nginx doesn't answer 200. `rollback <site>` and `status` too. Keeps 5 releases. |
 | `setup.sh` | One-time server setup (below). |
 | `test/run.sh` | Tests `static-deploy.sh` against a temp directory and a stand-in web server. |
-| `../../.github/workflows/deploy-hetzner.yml` | Builds and deploys on every merge to main, once `SITES_DEPLOY` is `true`. |
+| `../../.github/workflows/deploy-hetzner.yml` | Builds and deploys when started by hand, once `SITES_DEPLOY` is `true`. |
 
 ## Petter's steps (about 15 minutes)
 
@@ -35,7 +35,7 @@ browser ─► Cloudflare ─► existing tunnel ─► cloudflared on the VM
    - `SITES_SSH_KEY`: the private key `sites-ci`
    - `SITES_KNOWN_HOSTS`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`: the same values as flight-tracker's `DEPLOY_KNOWN_HOSTS` and Access service token
    and repository variables `SITES_SSH_HOSTNAME` (the same SSH hostname flight-tracker's deploy uses) and `SITES_DEPLOY` = `true`.
-5. Re-run the latest "Deploy to Hetzner" run, or merge anything. Check https://sectionnine.dev.
+5. Start the "Deploy to Hetzner" workflow by hand (Actions, Run workflow). Check https://sectionnine.dev.
 
 Then delete `sites-ci` and `sites-ci.pub` from your machine.
 
