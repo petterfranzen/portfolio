@@ -4,9 +4,11 @@
 # server, the tunnel hostname and the secrets exist.
 name: Deploy to Hetzner
 
+# Manual only. On a push to main the switched-off job counts as a "skipped" check,
+# and the server's sync applies a commit only when every check is a success, so it
+# held back every portfolio release from 18 to 21 December 2026.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
