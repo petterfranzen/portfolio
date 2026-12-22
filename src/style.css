@@ -1488,6 +1488,10 @@ html.theme-swapping::view-transition-new(root) {
   .feature-shots .feature-phone {
     width: 24%;
   }
+  /* The words reach the roofs here, so an aircraft would fly through them. */
+  .sky-lane {
+    display: none;
+  }
   .hero-stats {
     flex-direction: column;
     gap: 0;
