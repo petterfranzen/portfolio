@@ -35,8 +35,11 @@ const HEIGHT = 900;
 const GRID = 4096;
 /** One position per aircraft per this many seconds; the page draws straight lines between. */
 const STEP_S = 60;
-/** A longer silence than this ends an aircraft's track rather than guessing. */
-const MAX_GAP_S = 150;
+/**
+ * A longer silence than this ends an aircraft's track rather than guessing. The
+ * app refreshes some distant aircraft only every six minutes.
+ */
+const MAX_GAP_S = 400;
 /** Flights that carry their number, spread out so the tags do not collide. */
 const TAGS = 6;
 
@@ -161,9 +164,11 @@ function build({ from, to, reports }) {
   const tracks = [];
   for (const { callsign, points } of byAircraft.values()) {
     points.sort((a, b) => a[0] - b[0]);
+    // The same position again is an old report, not an aircraft standing still in the air.
+    const fresh = points.filter((p, i) => i === 0 || p[1] !== points[i - 1][1] || p[2] !== points[i - 1][2]);
     // A new report can shift the app's estimate a little: average each reading with its neighbours.
-    const smooth = points.map((p, i) => {
-      const near = points.slice(Math.max(0, i - 1), i + 2).filter((q) => Math.abs(q[0] - p[0]) < 45);
+    const smooth = fresh.map((p, i) => {
+      const near = fresh.slice(Math.max(0, i - 1), i + 2).filter((q) => Math.abs(q[0] - p[0]) < 45);
       const even = near.length === 3 ? near : [p];
       return [p[0], ...[1, 2].map((axis) => even.reduce((sum, q) => sum + q[axis], 0) / even.length)];
     });

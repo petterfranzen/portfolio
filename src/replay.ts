@@ -5,8 +5,8 @@
  *
  * It stays out of the way: nothing is fetched until the map is near the
  * window, nothing is drawn while it is out of view or while the page is being
- * scrolled, and the canvas is redrawn 24 times a second at most. Until then, and without JavaScript, the page
- * shows one still moment of the same recording.
+ * scrolled, and the canvas is redrawn 24 times a second at most. Until then,
+ * and without JavaScript, the page shows one still moment of the same recording.
  */
 interface Replay {
   /** When the recording starts, ISO, UTC. */
