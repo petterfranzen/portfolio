@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
-import { backdrop, flyovers, scene } from "./src/build/scene.js";
+import { backdrop, scene } from "./src/build/scene.js";
 
 type Standing = "liked" | "reviewed" | "pending";
 
@@ -35,34 +35,22 @@ const escape = (text: string): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** The projects the agents are improving now, shown large (Petter, 13 Dec). */
-const FEATURED = ["switchyard", "sunhouse"];
+interface Featured {
+  slug: string;
+  line: string;
+}
+
+/**
+ * Where the site lives. Link previews (LinkedIn, Slack) need absolute addresses;
+ * nothing else on the pages does. Change it here when the domain moves.
+ */
+const SITE = "https://www.pastabake.cloud";
 /** Pool tiles shown before "Show all". */
 const POOL_FIRST = 8;
-/** A featured card's blurb: the idea's first sentence, cut at about this length. */
-const BLURB_CHARS = 140;
-
-
-
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 /** "four" for 4, so a sentence can carry a count without anyone typing it. */
 const inWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
-
-/** The first sentence of an idea, shortened at a word boundary if it runs long. */
-function blurb(idea: string, title: string): string {
-  // Ideas often open with the title ("Sunhouse: a garden…"); the card already shows it.
-  const lead = idea.replace(new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[—:–-]\\s*`, "i"), "");
-  const trimmed = lead.charAt(0).toUpperCase() + lead.slice(1);
-  const first = trimmed.split(/(?<=[.!?])\s+/)[0] ?? trimmed;
-  if (first.length <= BLURB_CHARS) return first;
-  // Too long: end at the last clause break that fits ("A garden deck-builder in a
-  // botanical field journal - over three years…" -> "…field journal."), else at a word.
-  const head = first.slice(0, BLURB_CHARS);
-  const clause = Math.max(head.lastIndexOf(" - "), head.lastIndexOf(" — "), head.lastIndexOf(", "), head.lastIndexOf("; "));
-  if (clause > 40) return `${head.slice(0, clause)}.`;
-  return `${head.replace(/\s+\S*$/, "")}…`;
-}
 
 /** The language's family name: "TypeScript (Phaser 3)" -> "TypeScript". */
 const family = (language: string) => language.replace(/\s*\(.*\)\s*$/, "");
@@ -85,13 +73,17 @@ const shot = (night: Night, eager = false) => {
     : `<span class="shot-none" aria-hidden="true">${escape(family(night.language))}</span>`;
 };
 
+/** Three numbers, each a way in: what it counts, and the section that shows it. */
 const heroStats = (crew: Crew[], nights: Night[]) =>
   [
-    { value: crew.length, label: "agents" },
-    { value: nights.length, label: "experiments" },
-    { value: new Set(nights.map((night) => family(night.language))).size, label: "languages" },
+    { value: crew.length, label: "agents", line: "run like a team", href: "#section9" },
+    { value: 1, label: "live app", line: "tracking aircraft worldwide", href: "#flight" },
+    { value: nights.length, label: "experiments", line: "the best get better", href: "#pool" },
   ]
-    .map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`)
+    .map(
+      ({ value, label, line, href }) =>
+        `<li><a href="${href}"><span class="stat-value">${value}</span><span class="stat-label">${label}</span><span class="stat-line">${line}</span></a></li>`,
+    )
     .join("");
 
 const crewList = (crew: Crew[]) =>
@@ -102,36 +94,35 @@ const crewList = (crew: Crew[]) =>
     )
     .join("");
 
-const isFeatured = (night: Night) => FEATURED.some((name) => night.slug.endsWith(`-${name}`));
-
-const featuredCards = (nights: Night[]) =>
-  FEATURED.map((name) => nights.find((night) => night.slug.endsWith(`-${name}`)))
-    .filter((night): night is Night => Boolean(night))
-    .map(
-      (night) => `<li class="feature">
+const featuredCards = (featured: Featured[], nights: Night[]) =>
+  featured
+    .map(({ slug, line }) => {
+      const night = nights.find((candidate) => candidate.slug.endsWith(`-${slug}`));
+      if (!night) throw new Error(`content/featured.json names ${slug}, which is not in the experiment list`);
+      return `<li class="feature">
             <a href="${escape(night.url)}" target="_blank" rel="noopener noreferrer">
-              ${shot(night)}
+              <span class="feature-shots">
+                <img src="/games/${slug}-1280.webp" srcset="/games/${slug}-720.webp 720w, /games/${slug}-1280.webp 1280w" sizes="(min-width: 75rem) 42rem, (min-width: 761px) 58vw, 94vw" width="1280" height="800" loading="lazy" decoding="async" alt="${escape(night.title)}, mid-game on a desktop" />
+                <img class="feature-phone" src="/games/${slug}-phone.webp" width="390" height="780" loading="lazy" decoding="async" alt="The same moment on a phone" />
+              </span>
               <span class="feature-body">
-                <span class="feature-title">${escape(night.title)} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></span>
-                <span class="feature-idea">${escape(blurb(night.idea, night.title))}</span>
-                <span class="feature-lang">${escape(night.language)}</span>
+                <span class="feature-title">${escape(night.title)}</span>
+                <span class="feature-idea">${escape(line)}</span>
+                <span class="feature-go" data-href="${escape(night.url)}">Play it <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></span>
               </span>
             </a>
-          </li>`,
-    )
+          </li>`;
+    })
     .join("");
 
-const STANDING_LABEL: Record<Standing, string> = {
-  liked: "Liked",
-  reviewed: "Reviewed",
-  pending: "",
-};
+/** The ones Petter liked first, then the newest. */
+const byLiking = (a: Night, b: Night) => Number(b.standing === "liked") - Number(a.standing === "liked");
 
 const poolTile = (night: Night) => `<li class="tile">
             <a href="${escape(night.url)}" target="_blank" rel="noopener noreferrer" title="${escape(night.idea)}">
               ${shot(night)}
               <span class="tile-title">${escape(night.title)}<span class="sr-only"> (opens in a new tab)</span></span>
-              <span class="tile-meta">${escape(family(night.language))}${STANDING_LABEL[night.standing] ? ` <span class="badge" data-standing="${night.standing}">${STANDING_LABEL[night.standing]}</span>` : ""}</span>
+              <span class="tile-meta">${escape(family(night.language))}${night.standing === "liked" ? ' <span class="badge">Liked</span>' : ""}</span>
             </a>
           </li>`;
 
@@ -144,6 +135,20 @@ const langChips = (nights: Night[]) => {
     .join("");
 };
 
+/** What LinkedIn and Slack show when someone shares the page. */
+const social = [
+  ["og:type", "website"],
+  ["og:url", `${SITE}/`],
+  ["og:title", "Petter Franzén: engineering leadership and a lab of AI agents"],
+  ["og:description", "What happens when you run AI agents like a small engineering team."],
+  ["og:image", `${SITE}/card.png`],
+  ["og:image:width", "1200"],
+  ["og:image:height", "630"],
+]
+  .map(([property, content]) => `<meta property="${property}" content="${content}" />`)
+  .concat('<meta name="twitter:card" content="summary_large_image" />')
+  .join("\n    ");
+
 /**
  * Bakes the build-time content into index.html.
  *
@@ -155,29 +160,40 @@ const langChips = (nights: Night[]) => {
 function section9Content(): Plugin {
   let crew: Crew[] = [];
   let nights: Night[] = [];
+  let featured: Featured[] = [];
+  let recorded = new Date();
 
   return {
     name: "section9-content",
     buildStart() {
       crew = read<Crew[]>("content/crew.json");
       nights = read<{ experiments: Night[] }>("src/experiments.generated.json").experiments;
+      featured = read<Featured[]>("content/featured.json");
+      const replay = read<{ from: string; step: number; steps: number }>("public/apps/flight-replay.json");
+      // The moment the still picture shows (scripts/capture-flight.mjs).
+      recorded = new Date(Date.parse(replay.from) + Math.floor(replay.steps / 2) * replay.step * 1000);
     },
     transformIndexHtml(html) {
-      const pool = nights.filter((night) => !isFeatured(night));
+      const pool = nights.filter((night) => !featured.some(({ slug }) => night.slug.endsWith(`-${slug}`))).sort(byLiking);
+      const stockholm = (options: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Europe/Stockholm" }).format(recorded);
       const families = new Set(nights.map((night) => family(night.language))).size;
       return html
         .replace("<!--scene-->", scene())
         .replace("<!--backdrop-->", backdrop())
-        .replace("<!--flyovers-->", flyovers())
+        .replace("<!--social-->", social)
+        .replace("<!--replay-date-->", stockholm({ day: "numeric", month: "short" }))
+        .replace("<!--replay-time-->", stockholm({ hour: "2-digit", minute: "2-digit" }))
+        .replaceAll("<!--total-count-->", String(nights.length))
         .replace("<!--hero-stats-->", heroStats(crew, nights))
         .replace("<!--crew-->", crewList(crew))
         .replaceAll("<!--Crew-count-->", inWords(crew.length).replace(/^./, (c) => c.toUpperCase()))
         .replaceAll("<!--crew-count-->", inWords(crew.length))
-        .replace("<!--featured-->", featuredCards(nights))
+        .replace("<!--featured-->", featuredCards(featured, nights))
         .replaceAll("<!--pool-count-->", String(pool.length))
         .replace("<!--pool-first-->", pool.slice(0, POOL_FIRST).map(poolTile).join(""))
         .replace("<!--pool-rest-->", pool.slice(POOL_FIRST).map(poolTile).join(""))
-        .replace("<!--lang-count-->", String(families))
+        .replaceAll("<!--lang-count-->", String(families))
         .replace("<!--langs-->", langChips(nights));
     },
   };

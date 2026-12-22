@@ -10,6 +10,7 @@
       name="description"
       content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A lab: a small team of AI agents run like an engineering team, a live flight tracker, and a pool of experiments the agents built."
     />
+    <!--social-->
     <!--prefetch-->
     <title>Petter Franzén — Engineering Manager</title>
     <script src="/boot.js"></script>
@@ -28,6 +29,9 @@
         <a href="#flight">Flight Tracker</a>
         <a href="#pool">Experiments</a>
       </nav>
+      <a class="toplink" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
+        >LinkedIn <span aria-hidden="true">↗</span></a
+      >
       <button
         class="chip chip-icon"
         id="theme-toggle"
@@ -46,14 +50,17 @@
     </header>
 
     <main id="main">
-      <!-- Hero: who, and the lab in numbers -->
+      <!-- Hero: who, how to reach him, and three numbers that lead to the three sections -->
       <section class="hero" id="top" aria-labelledby="name">
         <!--scene-->
         <p class="eyebrow">Stockholm <span aria-hidden="true">·</span> Engineering leadership <span aria-hidden="true">·</span> Applied AI</p>
         <h1 id="name" class="glitch" data-text="Petter Franzén">Petter Franzén</h1>
         <p class="titles">Engineering Manager <span aria-hidden="true">·</span> Principal Engineer <span aria-hidden="true">·</span> Solutions Architect</p>
         <p class="pitch">This is my lab: what happens when you run AI agents like a small engineering team.</p>
-        <dl class="hero-stats"><!--hero-stats--></dl>
+        <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
+          >Connect on LinkedIn <span aria-hidden="true">↗</span></a
+        >
+        <ul class="hero-stats" aria-label="The lab in 30 seconds"><!--hero-stats--></ul>
       </section>
 
       <!-- Section 9: a flow, a crew list and a checklist -->
@@ -81,7 +88,7 @@
             <ul class="rules" aria-labelledby="rules-title">
               <li>A hard monthly budget, and a cap per agent per day.</li>
               <li>No agent reviews its own work.</li>
-              <li>Agents never merge, and hold no keys.</li>
+              <li>Agents never merge, and hold no model or deploy keys.</li>
               <li>Every run is logged: model, time, outcome, cost.</li>
             </ul>
             <p class="more">
@@ -104,23 +111,34 @@
           <h2 id="flight-title">Flight Tracker</h2>
           <p class="lead">Live aircraft worldwide. How far does a deliberately simple architecture go?</p>
         </header>
-        <div class="flight-stage">
-        <figure class="flight-shot">
-          <img
-            src="/apps/flight-1.webp"
-            srcset="/apps/flight-1-720.webp 720w, /apps/flight-1-1024.webp 1024w, /apps/flight-1.webp 1440w"
-            sizes="(min-width: 75rem) 72rem, 94vw"
-            width="1440"
-            height="900"
-            alt="Flight Tracker: a dark map of northern Europe with hundreds of aircraft plotted as small cyan triangles."
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="sweep" aria-hidden="true"></span>
-          <span class="hud" aria-hidden="true"></span>
+        <figure class="flight-stage">
+          <div class="flight-frame">
+          <div class="flight-shot" data-replay="/apps/flight-replay.json">
+            <img
+              src="/apps/flight-map.webp"
+              srcset="/apps/flight-map-720.webp 720w, /apps/flight-map-1024.webp 1024w, /apps/flight-map.webp 1440w"
+              sizes="(min-width: 75rem) 66rem, 94vw"
+              width="1440"
+              height="900"
+              alt="Flight Tracker's dark red map of southern Scandinavia and the Baltic, with aircraft drawn as small cyan darts."
+              loading="lazy"
+              decoding="async"
+            />
+            <img class="still" src="/apps/flight-still.svg" width="1440" height="900" alt="" loading="lazy" decoding="async" />
+            <canvas aria-hidden="true"></canvas>
+            <span class="sweep" aria-hidden="true"></span>
+            <span class="hud" aria-hidden="true"></span>
+            <p class="replay-bar">
+              <button type="button" aria-label="Pause the replay" hidden></button>
+              <span>Replay <!--replay-date--> <time><!--replay-time--></time></span>
+            </p>
+          </div>
+          </div>
+          <figcaption>
+            Real traffic as the app showed it, sped up 60 times. Positions: OpenSky Network. Map: OpenFreeMap,
+            OpenMapTiles, OpenStreetMap contributors.
+          </figcaption>
         </figure>
-        <!--flyovers-->
-        </div>
         <ul class="facts" aria-label="What the experiment tests">
           <li><strong>One process</strong> REST, WebSocket and pollers in one JVM</li>
           <li><strong>One file</strong> SQLite, append-only history</li>
@@ -136,21 +154,20 @@
         <header class="section-head">
           <p class="label">03 <span aria-hidden="true">·</span> Experiments</p>
           <h2 id="pool-title">Built by agents, then made better.</h2>
-          <p class="lead">The agents built these on their own. Now they take the best ones further, one reviewed task at a time.</p>
+          <p class="lead">The agents built <!--total-count--> small apps, one a night. Now they work round the clock on a few projects instead.</p>
         </header>
 
-        <h3 class="minor">Being improved now</h3>
+        <h3 class="minor">In the workshop now</h3>
         <ul class="featured"><!--featured--></ul>
 
         <h3 class="minor" id="all-title">The pool <span class="count">(<!--pool-count-->)</span></h3>
         <ul class="grid" aria-labelledby="all-title"><!--pool-first--></ul>
         <details class="more-pool">
-          <summary><span class="when-closed">Show all <!--pool-count--></span><span class="when-open">Show fewer</span></summary>
+          <summary><span class="when-closed">Show all <!--pool-count-->, in <!--lang-count--> languages</span><span class="when-open">Show fewer</span></summary>
           <ul class="grid"><!--pool-rest--></ul>
+          <h3 class="minor" id="lang-title"><!--lang-count--> languages tried</h3>
+          <ul class="langs" aria-labelledby="lang-title"><!--langs--></ul>
         </details>
-
-        <h3 class="minor" id="lang-title"><!--lang-count--> languages tried</h3>
-        <ul class="langs" aria-labelledby="lang-title"><!--langs--></ul>
       </section>
 
       <!-- Sign-off -->
@@ -165,7 +182,7 @@
 
     <footer class="site-footer">
       <p class="footer-line">
-        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and one human who reads the pull requests.
+        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and one human who sets the rules.
       </p>
       <nav class="footer-nav" aria-label="Elsewhere">
         <a href="/how-this-was-built/">How this was built</a>
