@@ -1,22 +1,6 @@
 [
-  {
-    "name": "Batou",
-    "role": "Coder",
-    "line": "Takes small, well-defined coding tasks: one deliverable per run, built and tested before the push."
-  },
-  {
-    "name": "Togusa",
-    "role": "QA and UI/UX reviewer",
-    "line": "Builds every agent pull request and uses it on desktop and phone, then gives the verdict the merge waits for."
-  },
-  {
-    "name": "Tachikoma",
-    "role": "Game developer",
-    "line": "Takes the most promising games from the experiment pool further, one reviewed task at a time."
-  },
-  {
-    "name": "Ishikawa",
-    "role": "Researcher and read-only ops",
-    "line": "Researches from primary sources, writes the plan for hard tasks, reviews code, and keeps a read-only watch on the stack."
-  }
+  { "name": "Ishikawa", "role": "Researcher", "room": "research", "line": "Reads the sources, plans the hard tasks, watches the servers." },
+  { "name": "Batou", "role": "Coder", "room": "code", "line": "One small task at a time, built and tested before the push." },
+  { "name": "Tachikoma", "role": "Game developer", "room": "games", "line": "Takes the best of the experiments further, task by task." },
+  { "name": "Togusa", "role": "QA and design review", "room": "qa", "line": "Uses every change on a phone and a desktop before it can merge." }
 ]

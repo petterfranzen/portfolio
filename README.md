@@ -1,36 +1,55 @@
-# Portfolio — Section 9
+# Portfolio
 
-Petter Franzén's portfolio: an engineering manager's lab. One page of plain,
-vertically scrolling sections, each shown a different way, plus a second
-page at `/how-this-was-built/` that explains the crew behind it. No framework.
+Petter Franzén's portfolio, at [marblehouse.tech](https://marblehouse.tech). The
+page is one fall: it opens on his name, cut out of a black plate with the dusk
+behind it. Scrolling flies through a letter, down through the clouds, over the
+map, over the roofs of Stockholm, down through a house floor by floor, and into
+the rock. No framework.
 
-- **Hero** — the name, titles, one line of pitch, LinkedIn, and three numbers
-  that each lead to a section: the page in 30 seconds.
-- **01 Section 9** — the loop as a five-step flow, the crew as a list (from
-  `content/crew.json`) and the rules as a checklist.
-- **02 Flight Tracker** — a simulation over the app's own map, three
-  architecture facts as pills and the link out.
-- **03 Experiments** — the two games in work now (`content/featured.json`), each
-  shown on a desktop and a phone, then the rest of the pool as a thumbnail grid
-  (the liked ones first; "Show all" adds the others and the languages tried).
-- **Sign-off** — one line and LinkedIn.
+- **11 000 m, the name.** What he does, GitHub and LinkedIn, on the first screen.
+- **7 000 m, Flight Tracker.** Its own map, tilted under you, with simulated aircraft.
+- **900 m, the city and the house.** One person, four agents, one loop: a house
+  cut open, with the rules on the roof, an agent on each floor
+  (`content/crew.json`) and the coordinator at the street door.
+- **Under the street, the workshop.** The two games in work now
+  (`content/featured.json`), and smaller things on the bench (`content/bench.json`).
+- **The rock.** Every experiment, the liked ones large.
+- **Bedrock.** The latest merged work, then GitHub and LinkedIn as tall as the window.
 
-Printed, the main page is a one-sheet summary without pictures.
+`/how-this-was-built/` explains the crew behind it. Printed, the main page is a
+one-sheet summary without pictures.
 
-Rewritten 16 Dec 2026: the earlier five-act version pinned sections and
-scrubbed them sideways on scroll, which ground to a halt on real devices.
-No content is pinned now, and the smoke test checks that scroll frames stay
-fast.
+**To change a project,** edit its entry in `content/`: title, line, links.
+`content/bench.json` holds Dinner planner.
 
 ## Motion
 
-Both pages open on a neon Stockholm (`src/build/scene.ts`, inline SVG drawn at
-build time from a fixed seed). Its layers, the specks behind the page, the big
-section numbers and the aircraft over the map move at different rates on
-scroll. All of it is CSS scroll-driven animation of `transform` and `opacity`,
-so it runs off the main thread. `src/scene.ts` adds a slight lean towards the
-mouse. Browsers without scroll timelines and visitors with reduced motion get
-the same page standing still, with nothing hidden.
+Each act has a *stage* and a *body*. The stage is scenery: `aria-hidden`, sticky
+for the length of its act. The body holds the words and only ever scrolls.
+Scrolling is always the browser's own.
+
+Everything moves by CSS scroll-driven animations of `transform` and `opacity`,
+which run off the main thread. Browsers without them get the same keyframes,
+held at the right point by `standIn()` in `src/world.ts`. Loops rest while
+their act is off screen. With reduced motion every act is a still picture.
+
+There is one theme. The page is lit by one sunset, and a light version would
+have been a different page.
+
+## The artwork
+
+Every picture of the world is original and made by code in `scripts/art/`, run by
+hand; the results in `src/world/` are committed, so a build never renders anything.
+
+| Script | Makes | Needs |
+| --- | --- | --- |
+| `sky.mjs` | the dusk and the clouds, ray-marched | Playwright's Chromium |
+| `city.py` | the skyline and the near roofs, path-traced | `pip install bpy` |
+| `house.py` | the rooms, the roof, the workshop, the rock | `pip install bpy` |
+| `letters.py` | the plate's letters and the trimmed fonts | `fonttools`, `brotli`, `skia-pathops` |
+| `pack.py` | `src/world/*.webp` from the renders | `pillow` |
+
+The typefaces are Anybody and Archivo, both under the Open Font License (`src/fonts/`).
 
 ## How the build-time content works
 
@@ -57,12 +76,15 @@ written from the briefs in
 [agent-manager](https://github.com/petterfranzen/agent-manager) (`agents/`).
 
 `vite.config.ts` runs a small plugin at build time that bakes all of it into
-the HTML: the featured games, the pool tiles with their "liked" badges, the
-language chips, the crew list, and every
-count on the page, including the "four" in the Section 9 headline. The browser never calls GitHub, and the page reads with
+the HTML: the projects, the pool tiles, the languages, the house, and every
+count on the page, including the "four" in "four agents". The browser never calls GitHub, and the page reads with
 JavaScript off. No numbers in the copy are hand-maintained.
 
-The copy in the Section 9 and Flight Tracker sections is hand-written, and every claim in it comes from a
+"Latest merged" is `src/merged.generated.json`: the newest merged pull request in
+each public repository, with its date. `npm run merged` rewrites it. A build
+never fetches it, so what ships is what was reviewed.
+
+The copy about the agents and Flight Tracker is hand-written, and every claim in it comes from a
 public repository: agent-manager's `docs/DESIGN.md` and `docs/DECISIONS.md`,
 and flight-tracker's `README.md`. Check it against those when they change.
 
@@ -96,9 +118,10 @@ always writes the same `public/apps/flight-replay.json`. The smoke test checks
 that. Flights that carry a number start with `SIM-`, which no airline uses.
 
 `src/replay.ts` draws that half hour on a canvas, 60 times faster than the
-clock. The file is part of the site, so it works when the app is down and calls
-nothing outside. It is fetched when the map comes near the window, stops when it
-is out of view, has a pause button, and waits for a press under reduced motion.
+clock: map, radar sweep and aircraft in one opaque layer. The file is part of the
+site, so it works when the app is down and calls nothing outside. It is fetched
+when the map comes near the window, stops when it is out of view or the page is
+being scrolled, has a pause button, and waits for a press under reduced motion.
 Before that, and without JavaScript, `flight-still.svg` shows one moment of it.
 
 ## Weight
@@ -109,33 +132,28 @@ scripts.
 
 ## Tech
 
-**Vite + vanilla TypeScript**, no UI framework. Scripts do three
-things: the theme switch (through the View Transitions API where it exists), the
-hero's lean towards the mouse and the simulated flights. The top
-bar is opaque, without a backdrop blur, and off-screen pool tiles use
-`content-visibility: auto`, so scrolling stays cheap. No third-party runtime
-requests.
+**Vite + vanilla TypeScript**, no UI framework. Scripts do four small things: the
+altimeter in the bar, the simulated flights, resting what is off screen, and the
+stand-in for browsers without scroll-driven animations. No third-party requests.
 
 ## Project structure
 
 ```
-index.html                     The portfolio page
-how-this-was-built/index.html  The prose page about the crew
-src/style.css                  All styling, both themes
-src/main.ts                    Entry point: the theme switch
-src/page.ts                    The prose page's entry point
-src/theme.ts                   Theme and view transitions, shared by both pages
-src/experiments.generated.json Generated at build time; do not edit by hand
-scripts/build-experiments.mjs  Builds that list from ghost-in-the-machine
-content/crew.json              The Section 9 agents and their lines
-vite.config.ts                 Bakes content into the HTML at build time
-content/featured.json          The games shown large, one line each
-src/replay.ts                  Plays the simulated flights
-scripts/capture-*.mjs          Retake the pictures
+index.html                     The page
+how-this-was-built/index.html  The second page
+content/                       The crew, the games, the bench
+src/style.css                  All styling and motion
+src/world.ts                   Altimeter, resting, the stand-in
+src/replay.ts                  The simulated flights
+src/build/                     Scenery written into the HTML at build time
+src/world/                     The rendered pictures
+src/*.generated.json           Written by scripts; do not edit by hand
+vite.config.ts                 Bakes the content into the HTML
+scripts/art/                   Renders the pictures
+scripts/build-*.mjs            Read the experiments and the merged work
+scripts/capture-*.mjs          Retake the screenshots
 scripts/make-flights.mjs       Invents the flights over the map
-public/apps/                   Flight Tracker: its map, the simulated flights, the still
-public/games/                  The featured games, mid-game
-tests/smoke.spec.mjs           The visitor journey, including the hard rules
+tests/smoke.spec.mjs           The visitor's journey, including the hard rules
 ```
 
 ## Running locally
@@ -159,16 +177,13 @@ npm run experiments:check  # fail if the committed night list is stale
 The smoke test needs a server: `npm run build && npm run preview`, then in
 another shell `PORTFOLIO_URL=http://localhost:4173 npm run test:lab`.
 
-## Accessibility and motion
+## Accessibility
 
-- Dark and light themes; the toggle is in the top bar and shared between the
-  two pages. Lighthouse figures in [`docs/lighthouse.md`](docs/lighthouse.md)
-  are from the earlier five-act version and need re-running.
-- Keyboard focus is always visible; the skip link goes to the content; phone
-  tap targets are at least 44 px and phone copy at least 16 px.
-- Content is never pinned. `prefers-reduced-motion: reduce` also drops the
-  theme cross-fade and smooth anchor scrolling.
-- With JavaScript off the page reads the same; all content is in the HTML.
+- The scenery is hidden from screen readers; the name is a real heading.
+- Keyboard focus is always visible and on screen; the skip link goes to the
+  content; phone tap targets are at least 44 px and phone copy at least 16 px.
+- Links in the menu land on the words, clear of the bar.
+- With JavaScript off the page says the same.
 
 ## Continuous integration
 

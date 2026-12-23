@@ -1,0 +1,32 @@
+[
+  {
+    "repo": "flight-tracker",
+    "title": "Desktop: drop the icon row, keep Favorites and Legend open",
+    "date": "2026-12-23",
+    "url": "https://github.com/petterfranzen/flight-tracker/pull/355"
+  },
+  {
+    "repo": "dinner-planner",
+    "title": "Import a recipe from a copied page, and explain a failed import",
+    "date": "2026-12-23",
+    "url": "https://github.com/petterfranzen/dinner-planner/pull/31"
+  },
+  {
+    "repo": "agent-manager",
+    "title": "Public apps answer on marblehouse.tech",
+    "date": "2026-12-23",
+    "url": "https://github.com/petterfranzen/agent-manager/pull/168"
+  },
+  {
+    "repo": "portfolio",
+    "title": "Move the site address to marblehouse.tech",
+    "date": "2026-12-23",
+    "url": "https://github.com/petterfranzen/portfolio/pull/66"
+  },
+  {
+    "repo": "ghost-in-the-machine",
+    "title": "Night 2026-12-07: Switchyard, the yard is heard",
+    "date": "2026-12-23",
+    "url": "https://github.com/petterfranzen/ghost-in-the-machine/pull/123"
+  }
+]

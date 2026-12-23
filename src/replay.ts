@@ -62,10 +62,40 @@ function along(at: Float32Array, s: number, axis: 0 | 1): number {
   return a + (b - a) * (clamped - i);
 }
 
-function draw(context: CanvasRenderingContext2D, tracks: Track[], now: number, steps: number): void {
+/** The radar's turning wedge, and the haze the far edge of the map goes up in. */
+function sweep(context: CanvasRenderingContext2D, now: number): void {
+  const { width, height } = context.canvas;
+  const turn = context.createConicGradient(now * 0.7, width / 2, height / 2);
+  turn.addColorStop(0, "transparent");
+  turn.addColorStop(0.82, "transparent");
+  turn.addColorStop(0.996, "rgba(60, 224, 255, 0.2)");
+  turn.addColorStop(1, "rgba(60, 224, 255, 0.6)");
+  context.fillStyle = turn;
+  context.beginPath();
+  context.arc(width / 2, height / 2, height / 2, 0, Math.PI * 2);
+  context.fill();
+}
+
+/** The same colours as .plane::after in style.css, which this replaces. */
+function haze(context: CanvasRenderingContext2D): void {
+  const { width, height } = context.canvas;
+  const fade = context.createLinearGradient(0, 0, 0, height);
+  for (const [at, alpha] of [[0.01, 1], [0.08, 0.88], [0.22, 0.45], [0.42, 0]] as const) fade.addColorStop(at, `rgba(124, 36, 19, ${alpha})`);
+  context.globalAlpha = 1;
+  context.fillStyle = fade;
+  context.fillRect(0, 0, width, height * 0.42);
+}
+
+/**
+ * One frame, map included: a single opaque layer costs a phone far less than a
+ * see-through canvas over a picture under a gradient.
+ */
+function draw(context: CanvasRenderingContext2D, map: HTMLImageElement, tracks: Track[], now: number, steps: number): void {
   const { width, height } = context.canvas;
   const size = Math.max(5.5 * Math.min(2, devicePixelRatio), width / 150);
-  context.clearRect(0, 0, width, height);
+  context.globalAlpha = 1;
+  context.drawImage(map, 0, 0, width, height);
+  sweep(context, now);
   // Back to the start at the end: fade over the join.
   context.globalAlpha = Math.min(1, now * 2, (steps - 1 - now) * 2);
 
@@ -117,15 +147,17 @@ function draw(context: CanvasRenderingContext2D, tracks: Track[], now: number, s
       context.fillText(...label);
     }
   }
+  haze(context);
 }
 
 export function initReplay(): void {
   const stage = document.querySelector<HTMLElement>(".flight-shot");
   const canvas = stage?.querySelector("canvas");
-  const context = canvas?.getContext("2d");
-  const button = stage?.querySelector("button");
-  const clock = stage?.querySelector("time");
-  if (!stage || !canvas || !context || !button || !clock) return;
+  const context = canvas?.getContext("2d", { alpha: false });
+  const map = stage?.querySelector("img");
+  const button = document.querySelector<HTMLButtonElement>(".replay-bar button");
+  const clock = document.querySelector(".replay-bar time");
+  if (!stage || !canvas || !context || !map || !button || !clock) return;
 
   let replay: Replay | null = null;
   let tracks: Track[] = [];
@@ -144,7 +176,7 @@ export function initReplay(): void {
     position += (Math.min(at - last, 100) / 1000) * (SPEED / replay.step);
     if (position >= replay.steps - 1) position = 0;
     last = at;
-    draw(context, tracks, position, replay.steps);
+    draw(context, map, tracks, position, replay.steps);
     const time = local.format(Date.parse(replay.from) + position * replay.step * 1000);
     if (clock.textContent !== time) clock.textContent = time;
   };
@@ -165,11 +197,12 @@ export function initReplay(): void {
   };
 
   const fit = (): void => {
-    const box = stage.getBoundingClientRect();
-    const scale = Math.min(devicePixelRatio, 2, 1600 / Math.max(1, box.width));
+    // The layout size: the map is tilted, so its box on screen says little.
+    const box = { width: stage.offsetWidth, height: stage.offsetHeight };
+    const scale = Math.min(devicePixelRatio, 2, 1500 / Math.max(1, box.width));
     canvas.width = Math.round(box.width * scale);
     canvas.height = Math.round(box.height * scale);
-    if (replay && stage.dataset.replaying) draw(context, tracks, position, replay.steps);
+    if (replay && stage.dataset.replaying) draw(context, map, tracks, position, replay.steps);
   };
 
   const load = async (): Promise<void> => {
@@ -178,6 +211,7 @@ export function initReplay(): void {
       if (!response.ok) throw new Error(String(response.status));
       replay = (await response.json()) as Replay;
       tracks = unpack(replay);
+      await map.decode();
       // Start from the moment the still picture shows.
       position = Math.floor(replay.steps / 2);
       fit();

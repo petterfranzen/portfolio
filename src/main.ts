@@ -1,16 +1,12 @@
 /**
- * The portfolio's entry point. The page is plain, stacked HTML with its
- * content baked in at build time (vite.config.ts). The motion is CSS; what runs
- * here is the theme switch and the hero's drift towards the pointer, both shared
- * with /how-this-was-built, and the Flight Tracker replay.
+ * The page's scripts. Everything it says is already in the HTML and the motion
+ * is CSS; what runs here is the altimeter, the simulated flights, resting what
+ * is off screen, and a stand-in for browsers without scroll-driven animations.
  */
-import "./style.css";
 import { initReplay } from "./replay.js";
-import { initScene } from "./scene.js";
-import { initTheme } from "./theme.js";
+import { initWorld } from "./world.js";
 
-initTheme();
-initScene();
+initWorld();
 initReplay();
 
 /* A readiness flag for tests. */

@@ -1,10 +1,12 @@
 [
   {
     "slug": "switchyard",
-    "line": "Tower defence in five shunting yards: stop the runaway wagons before they smash the sheds."
+    "kind": "Tower defence",
+    "line": "Stop the runaway wagons before they smash the sheds."
   },
   {
     "slug": "sunhouse",
-    "line": "A deck-builder in four glasshouses: three years to grow, trade and stay ahead of the frost."
+    "kind": "Deck-builder",
+    "line": "Three years in the glasshouses. Grow, trade, beat the frost."
   }
 ]

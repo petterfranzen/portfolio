@@ -1,11 +1,5 @@
-/**
- * The second page (/how-this-was-built): the same stylesheet, scene and theme
- * handling as the portfolio.
- */
-import "./style.css";
-import { initScene } from "./scene.js";
-import { initTheme } from "./theme.js";
+/** The second page (/how-this-was-built/): the same sky, nothing else moving. */
+import { initWorld } from "./world.js";
 
-initTheme();
-initScene();
+initWorld();
 document.documentElement.dataset.ready = "true";

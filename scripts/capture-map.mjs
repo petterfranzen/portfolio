@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Photographs the live Flight Tracker's map, without its aircraft and panels:
- *   public/apps/flight-map{-720,-1024,}.webp
+ *   public/apps/flight-map-{1280,2048}.webp
  * The aircraft on the page are invented (scripts/make-flights.mjs).
  *
  *   npm run capture:map
@@ -18,7 +18,7 @@ const APP_URL = process.env.FLIGHT_URL ?? "https://flight.marblehouse.tech";
 
 const browser = await launch();
 try {
-  const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
+  const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1.6 });
   await page.goto(APP_URL, { waitUntil: "load" });
   await page.waitForFunction(() => document.querySelector(".map-container")?._flightMap?.gl.areTilesLoaded(), null, { timeout: 60_000 });
   await page.waitForTimeout(4000);
@@ -32,9 +32,8 @@ try {
   }, VIEW);
   await page.waitForTimeout(6000);
   const map = await page.screenshot({ type: "png" });
-  for (const width of [720, 1024, WIDTH]) {
-    const name = `flight-map${width === WIDTH ? "" : `-${width}`}.webp`;
-    await saveWebp(browser, map, path.join(APPS, name), width, Math.round((width * HEIGHT) / WIDTH), 0.72);
+  for (const width of [1280, 2048]) {
+    await saveWebp(browser, map, path.join(APPS, `flight-map-${width}.webp`), width, Math.round((width * HEIGHT) / WIDTH), 0.55);
   }
 } finally {
   await browser.close();

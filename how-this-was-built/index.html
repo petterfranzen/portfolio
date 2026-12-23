@@ -1,151 +1,116 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#04070a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#05070a" />
     <meta
       name="description"
-      content="How Section 9 works: a small crew of AI agents that build, research, test and review software, a coordinator that merges what passes, and a human who sets the rules."
+      content="How Petter Franzén's portfolio and the projects on it are built: a small crew of AI agents, one loop, and the rules they work under."
     />
-    <title>How this was built — Section 9</title>
-    <script src="/boot.js"></script>
+    <link rel="preload" href="/src/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <title>How this was built — Petter Franzén</title>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <!--backdrop-->
     <a class="skip-link" href="#main">Skip to content</a>
-
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="Section 9 — back to the portfolio">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">Section 9</span>
-      </a>
-      <nav class="topnav" aria-label="Portfolio sections">
-        <a href="/#section9">Agents</a>
-        <a href="/#flight">Flight Tracker</a>
-        <a href="/#pool">Experiments</a>
-      </nav>
-      <a class="toplink" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
-        >LinkedIn <span aria-hidden="true">↗</span></a
-      >
-      <div class="topbar-actions">
-        <button
-          class="chip chip-icon"
-          id="theme-toggle"
-          type="button"
-          aria-label="Switch to light theme"
-          aria-pressed="false"
-        >
-          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8" />
-          </svg>
-          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" />
-          </svg>
-        </button>
-      </div>
-    </header>
+    <!--topbar-->
 
     <main id="main" class="about">
-      <section class="hero hero-short" aria-labelledby="about-title">
-        <!--scene-->
-        <p class="eyebrow">About this site</p>
-        <h1 id="about-title" class="glitch" data-text="How this was built">How this was built</h1>
-        <p class="pitch">
-          A small crew of AI agents works in this lab round the clock. A
-          coordinator, also an AI, reviews their work and built this site. One
-          person sets the rules.
-        </p>
+      <section class="sky-short" id="top" aria-labelledby="about-title">
+        <picture class="far-sky" aria-hidden="true">
+          <source media="(max-aspect-ratio: 4/5)" srcset="/src/world/sky-tall.webp" />
+          <img src="/src/world/sky-wide.webp" width="1920" height="1200" alt="" fetchpriority="high" />
+        </picture>
+        <div>
+          <h1 id="about-title">How this<br />was built</h1>
+          <p class="pitch">By a small crew of AI agents, a coordinator that is also an AI, and one person who sets the rules.</p>
+        </div>
       </section>
 
-      <section class="section split" data-no="01" aria-labelledby="what-title">
-        <header class="section-head">
-          <p class="label">01 <span aria-hidden="true">·</span> The crew</p>
-          <h2 id="what-title">What Section 9 is</h2>
+      <section class="chapter" aria-labelledby="crew-title">
+        <header>
+          <h2 id="crew-title">The crew</h2>
           <p class="lead">
-            <!--Crew-count--> AI agents that build software the way a small team
-            would. Each has one job, and every piece of work passes through more
-            than one of them before it is finished.
+            <!--Crew-count--> agents build software the way a small team would. Each has one job, and every piece of work
+            passes through more than one of them.
           </p>
         </header>
-        <div>
-          <ul class="cards">
-            <li><strong>The coder</strong> takes small, well-defined tasks: one deliverable per run, built and tested before the push.</li>
-            <li><strong>QA</strong> builds every change and drives it like a stranger would, on a desktop and on a phone, before giving the verdict the merge waits for.</li>
-            <li><strong>The researcher</strong> works from primary sources, writes the plan for hard tasks, reviews code when asked, and keeps a read-only watch on the systems.</li>
-            <li><strong>The game developer</strong> takes the most promising games further, one reviewed task at a time.</li>
-          </ul>
-          <p class="aside">
-            A coordinator, itself an AI, writes the tasks, reviews the work and
-            merges what passes. I set the rules it works under, and I read the
-            reports.
+        <ul class="points">
+          <li><strong>The coder</strong> Takes small, well-defined tasks: one deliverable per run, built and tested before the push.</li>
+          <li><strong>QA</strong> Builds every change and uses it like a stranger would, on a desktop and on a phone, then gives the verdict the merge waits for.</li>
+          <li><strong>The researcher</strong> Works from primary sources, writes the plan for hard tasks and keeps a read-only watch on the systems.</li>
+          <li><strong>The game developer</strong> Takes the most promising games further, one reviewed task at a time.</li>
+        </ul>
+        <div class="chapter-room" aria-hidden="true"><img src="/src/world/room-code.webp" width="1380" height="570" alt="" loading="lazy" decoding="async" /></div>
+      </section>
+
+      <section class="chapter" aria-labelledby="loop-title">
+        <header>
+          <h2 id="loop-title">The loop</h2>
+          <p class="lead">Every task starts with a definition of done. From there it is always the same.</p>
+        </header>
+        <ol class="points">
+          <li><strong>Claim</strong> An agent picks the task up, so no one else starts the same thing.</li>
+          <li><strong>Build</strong> It works on its own branch and opens a pull request: the change, the reasoning, and the evidence that it works.</li>
+          <li><strong>Check</strong> A different agent reviews and tests it. Never the author.</li>
+          <li><strong>Merge</strong> The coordinator reads the change, the review and the evidence, then merges it or sends it back.</li>
+        </ol>
+      </section>
+
+      <section class="chapter" aria-labelledby="limits-title">
+        <header>
+          <h2 id="limits-title">The limits</h2>
+          <p class="lead">What the agents may not do.</p>
+        </header>
+        <ul class="points points-no">
+          <li><strong>Merge</strong> Only the coordinator or a person merges, and merging is the step that ships.</li>
+          <li><strong>Push to the live branch</strong> Work reaches it only through a reviewed proposal.</li>
+          <li><strong>Hold the keys that matter</strong> No model keys and no deploy keys: only a token for proposing changes to a few repositories.</li>
+          <li><strong>Approve their own work</strong> Every change gets a second look from someone who did not write it.</li>
+        </ul>
+        <div class="chapter-room" aria-hidden="true"><img src="/src/world/room-door.webp" width="1380" height="570" alt="" loading="lazy" decoding="async" /></div>
+      </section>
+
+      <section class="chapter" aria-labelledby="page-title">
+        <header>
+          <h2 id="page-title">The scenery</h2>
+          <p class="lead">The portfolio is one long fall, from the clouds to the rock.</p>
+        </header>
+        <div class="points">
+          <p>
+            The sky is a small program that follows light through invented clouds. The city, the house and the workshop are
+            3D models, also written as code, and every ray of light in them was traced once, in advance. What your browser
+            gets is a handful of pictures and the instructions for sliding them past each other, which is why it stays
+            smooth on a phone. There is no framework, and nothing is loaded from anyone else.
           </p>
         </div>
       </section>
 
-      <section class="section split" data-no="02" aria-labelledby="loop-title">
-        <header class="section-head">
-          <p class="label">02 <span aria-hidden="true">·</span> The loop</p>
-          <h2 id="loop-title">How a task moves</h2>
-          <p class="lead">Every piece of work starts with a definition of done. From there it is always the same loop.</p>
+      <section class="chapter" aria-labelledby="why-title">
+        <header>
+          <h2 id="why-title">Why do it</h2>
         </header>
-        <ol class="flow flow-tall">
-          <li><span class="flow-step">Claim</span><span class="flow-who">An agent picks the task up and claims it, so no one else starts the same thing.</span></li>
-          <li><span class="flow-step">Build</span><span class="flow-who">It works on its own branch, a copy that cannot affect anything live, and opens a pull request: the change, the reasoning, and the evidence that it works.</span></li>
-          <li><span class="flow-step">Check</span><span class="flow-who">A different agent reviews and tests it. Never the author: that is a hard rule rather than a habit.</span></li>
-          <li><span class="flow-step">Merge</span><span class="flow-who">The coordinator reads the proposal, the review and the evidence, and either merges it or sends it back. Merging is what puts code in front of anyone.</span></li>
-        </ol>
-      </section>
-
-      <section class="section split" data-no="03" aria-labelledby="limits-title">
-        <header class="section-head">
-          <p class="label">03 <span aria-hidden="true">·</span> The limits</p>
-          <h2 id="limits-title">What the agents may not do</h2>
-        </header>
-        <ul class="cards cards-no">
-          <li><strong>Merge.</strong> Only the coordinator or a person merges, and merging is the step that ships.</li>
-          <li><strong>Push to the main branch,</strong> the one that is live. Work reaches it only through a reviewed proposal.</li>
-          <li><strong>Hold the keys that matter.</strong> No model keys and no deploy keys: only a token for proposing changes to a few repositories.</li>
-          <li><strong>Approve their own work.</strong> Every change gets a second look from someone who did not write it.</li>
-        </ul>
-      </section>
-
-      <section class="section signoff" data-no="04" aria-labelledby="why-title">
-        <h2 id="why-title">Why it is worth doing</h2>
-        <p>
-          Not for speed on its own. The tedious parts of building software (the
-          tests, the second read of the documentation, the pass on a phone with
-          the network off) are exactly the parts a person drops when they are
-          tired or in a hurry. An agent does them every single time, and says so
-          when it cannot.
-        </p>
-        <p>
-          What is left for me is the design, the judgement and the rules: the
-          budget, the gates, and what gets measured.
-        </p>
-        <a class="button" href="/"><span aria-hidden="true">←</span> Back to the portfolio</a>
+        <div class="points">
+          <p>
+            Not for speed on its own. The tedious parts of building software (the tests, the second read of the
+            documentation, the pass on a phone with the network off) are exactly what a person drops when tired or in a
+            hurry. An agent does them every single time, and says so when it cannot.
+          </p>
+          <p>What is left for me is the design, the judgement and the rules: the budget, the gates, and what gets measured.</p>
+          <p class="ways">
+            <a class="button button-main" href="https://github.com/petterfranzen/agent-manager" target="_blank" rel="noopener noreferrer"
+              >See the source</a
+            >
+            <a class="button" href="/">Back to the portfolio</a>
+          </p>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="footer-line">
-        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and
-        one human who sets the rules.
-      </p>
-      <nav class="footer-nav" aria-label="Elsewhere">
-        <a href="/how-this-was-built/">How this was built</a>
-        <a
-          href="https://www.linkedin.com/in/petterf/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >LinkedIn <span aria-hidden="true">↗</span></a
-        >
-      </nav>
-    </footer>
-
+    <!--footer-->
     <script type="module" src="/src/page.ts"></script>
   </body>
 </html>
