@@ -165,7 +165,7 @@ h3 {
   height: var(--topbar-h);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: min(1rem, 3vw);
   padding: 0 var(--gutter);
   /* Opaque, no backdrop blur: blur on a sticky bar repaints on every scroll frame. */
   background: var(--bg);
@@ -183,6 +183,7 @@ h3 {
   font-size: 0.78rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .brand-mark {
   width: 0.7rem;
