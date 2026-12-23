@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Section 9 — a five-act, scroll-driven portfolio for Petter Franzén.",
+  "description": "Section 9 — the portfolio of an engineering manager's lab: Petter Franzén.",
   "author": {
     "name": "Petter Franzen",
     "email": ""
@@ -12,6 +12,10 @@
     "dev": "vite",
     "experiments": "node scripts/build-experiments.mjs",
     "capture": "node scripts/capture-nights.mjs",
+    "capture:games": "node scripts/capture-games.mjs",
+    "capture:map": "node scripts/capture-map.mjs",
+    "make:flights": "node scripts/make-flights.mjs",
+    "capture:card": "node scripts/capture-card.mjs",
     "prebuild": "npm run experiments",
     "build": "tsc && vite build",
     "preview": "vite preview",

@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+/**
+ * Fresh pictures of the games the page features, taken from the live games.
+ *
+ *   npm run capture:games                 # both
+ *   npm run capture:games -- switchyard   # one
+ *
+ * It opens each game on GitHub Pages like a player, plays it to a good moment
+ * on a desktop and on a phone, and writes to public/games/:
+ *   <game>-720.webp, <game>-1280.webp     the desktop layout
+ *   <game>-phone.webp                     the phone layout
+ * plus the 640x400 thumbnail in public/nights/. Runs are seeded and the clock is
+ * simulated, so the same version of a game gives the same pictures.
+ *
+ * A game that no longer plays the way this script expects fails with a message
+ * and keeps its old pictures. CHROMIUM_PATH points at a system Chromium, and
+ * GAMES_URL at another copy of the games, such as a local dist/.
+ */
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { launch, saveWebp } from "./lib/browser.mjs";
+
+const BASE = (process.env.GAMES_URL ?? "https://petterfranzen.github.io/ghost-in-the-machine").replace(/\/$/, "");
+const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
+
+const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 };
+const PHONE = { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+
+/** Clicks a control through the page itself, so nothing in flight can cover it. */
+const press = (page, selector, index = 0) =>
+  page.evaluate(
+    ({ selector, index }) => {
+      const control = document.querySelectorAll(selector)[index];
+      control?.click();
+      return Boolean(control);
+    },
+    { selector, index },
+  );
+
+/** Switchyard: build a mixed crew round the flyover and stop in the middle of a crowded wave. */
+async function playSwitchyard(page) {
+  const YARD = "Flyover";
+  const WAVE = 10;
+  const SECONDS_IN = 26;
+  // [machine card, column, row], the squares at the bridge first. Cards: shoe, crane, brake, caps.
+  const CREW = [
+    [0, 2, 3], [1, 4, 3], [0, 4, 1], [3, 2, 1], [2, 5, 3], [0, 4, 5], [1, 1, 4], [3, 2, 5],
+    [2, 1, 7], [0, 2, 7], [1, 5, 5], [0, 1, 3], [3, 1, 5], [0, 5, 4],
+  ];
+  await press(page, "#tour-skip");
+  await press(page, "#yards-btn");
+  const found = await page.evaluate((name) => {
+    const plan = [...document.querySelectorAll("#yards-list .plan")].find((button) => button.textContent.includes(name));
+    plan?.click();
+    return Boolean(plan);
+  }, YARD);
+  if (!found) throw new Error(`there is no ${YARD} yard`);
+  await page.clock.runFor(500);
+
+  const number = (selector) => page.locator(selector).innerText().then(Number);
+  const tapSquare = async (col, row) => {
+    const at = await page.locator("#stage").evaluate(
+      (stage, { col, row }) => {
+        // The yard is 420 x 660 with a 16 px margin, on its side when it is wide.
+        const box = stage.getBoundingClientRect();
+        const wide = box.width > box.height;
+        const [w, h] = wide ? [692, 452] : [452, 692];
+        const scale = Math.min(box.width / w, box.height / h);
+        const [x, y] = wide ? [row, col] : [col, row];
+        const along = (n) => (16 + (n + 0.5) * 60) * scale;
+        return { x: box.left + (box.width - w * scale) / 2 + along(x), y: box.top + (box.height - h * scale) / 2 + along(y) };
+      },
+      { col, row },
+    );
+    await page.mouse.click(at.x, at.y);
+    await page.clock.runFor(60);
+  };
+  const spends = async (move) => {
+    const before = await number("#hud-brass");
+    await move();
+    await page.clock.runFor(60);
+    return (await number("#hud-brass")) < before;
+  };
+  const build = ([card, col, row]) =>
+    spends(async () => {
+      await tapSquare(col, row);
+      await press(page, "#palette button", card);
+    });
+  /** The next mark, or at the choice between two kinds, one of them: the first tap explains, the second buys. */
+  const improve = ([, col, row], turn) =>
+    spends(async () => {
+      await tapSquare(col, row);
+      if (await page.locator("#upgrade").isVisible()) return void (await press(page, "#upgrade:not(:disabled)"));
+      for (let tap = 0; tap < 2; tap++) {
+        await press(page, "#inspect [data-spec]", turn % 2);
+        await page.clock.runFor(60);
+      }
+    });
+
+  let built = 0;
+  const marks = CREW.map(() => 1);
+  for (let wave = 1; wave <= WAVE; wave++) {
+    // Machines first, a few more each wave, then improvements with what is left.
+    while (built < Math.min(CREW.length, 4 + wave / 2) && (await build(CREW[built]))) built += 1;
+    if (wave === 3 && built < 3) throw new Error("could not build: the yard has changed");
+    for (let tries = 0; tries < built; tries++) {
+      const next = marks.indexOf(Math.min(...marks.slice(0, built)));
+      if (marks[next] >= 4 || !(await improve(CREW[next], next))) break;
+      marks[next] += 1;
+    }
+    // Close whatever is open, so the picture shows the machine cards.
+    await press(page, "#inspect:not([hidden]) #inspect-back");
+    await press(page, "#send");
+    if (wave === WAVE) break;
+    for (let s = 0; s < 120 && (await page.locator("#send").isDisabled()); s += 2) await page.clock.runFor(2000);
+    await page.clock.runFor(30_000); // the stragglers
+  }
+  await page.clock.runFor(SECONDS_IN * 1000);
+  if ((await number("#hud-wave")) !== WAVE) throw new Error(`stopped at wave ${await number("#hud-wave")}, not ${WAVE}`);
+  return page.screenshot({ type: "png" });
+}
+
+/** Sunhouse: tend it for two weeks and keep the day with the fullest glasshouse. */
+async function playSunhouse(page) {
+  await press(page, "[data-start]");
+  await press(page, "[data-coach-skip]");
+  let best = { score: -1, png: null };
+  for (let day = 1; day <= 14; day++) {
+    while (await press(page, '[data-choose="0"]'));
+    for (let play = 0; play < 2; play++) {
+      if (!(await page.locator(".bed.is-empty").count())) break;
+      if (!(await press(page, "[data-hand] .card--seed"))) break;
+      await press(page, ".bed.is-target");
+    }
+    await page.clock.runFor(5000); // whatever is still moving, and the message line
+    const score = await page.evaluate(() => {
+      const beds = [...document.querySelectorAll(".bed[data-planter]")];
+      const ripe = beds.filter((bed) => bed.classList.contains("is-ripe")).length;
+      const growing = beds.filter((bed) => !bed.classList.contains("is-empty")).length;
+      return document.querySelector("[role=dialog]") ? -1 : growing * 2 + Math.min(ripe, 2) * 3 + document.querySelectorAll(".held").length;
+    });
+    if (score > best.score) best = { score, png: await page.screenshot({ type: "png" }) };
+    await press(page, ".order.can-fill");
+    if (day % 4 === 0) await press(page, ".held:not(.is-shut)");
+    while (await press(page, ".bed.is-ripe"));
+    await press(page, "[data-end]");
+    await page.clock.runFor(1500);
+  }
+  if (best.score < 8) throw new Error("the glasshouse never filled up: the game has changed");
+  return best.png;
+}
+
+const GAMES = {
+  switchyard: { slug: "2026-12-07-switchyard", play: playSwitchyard },
+  sunhouse: { slug: "2026-12-06-sunhouse", play: playSunhouse },
+};
+
+async function shoot(browser, game, device) {
+  const context = await browser.newContext(device);
+  const page = await context.newPage();
+  try {
+    await page.clock.install({ time: new Date("2026-12-21T12:00:00Z") });
+    const response = await page.goto(`${BASE}/${game.slug}/?seed=portfolio`, { waitUntil: "load" });
+    if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.runFor(1000);
+    return await game.play(page);
+  } finally {
+    await context.close();
+  }
+}
+
+const wanted = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
+const unknown = wanted.filter((name) => !GAMES[name]);
+if (unknown.length) throw new Error(`no such game: ${unknown.join(", ")} (there is ${Object.keys(GAMES).join(" and ")})`);
+
+await mkdir(`${PUBLIC}games`, { recursive: true });
+const browser = await launch();
+for (const [name, game] of Object.entries(GAMES)) {
+  if (wanted.length && !wanted.includes(name)) continue;
+  try {
+    const desktop = await shoot(browser, game, DESKTOP);
+    const phone = await shoot(browser, game, PHONE);
+    const sizes = [
+      await saveWebp(browser, desktop, `${PUBLIC}games/${name}-1280.webp`, 1280, 800, 0.78),
+      await saveWebp(browser, desktop, `${PUBLIC}games/${name}-720.webp`, 720, 450, 0.78),
+      await saveWebp(browser, phone, `${PUBLIC}games/${name}-phone.webp`, 390, 780, 0.74),
+      await saveWebp(browser, desktop, `${PUBLIC}nights/${game.slug}.webp`, 640, 400, 0.78),
+    ];
+    console.log(`capture-games: ${name}: ${sizes.map((bytes) => `${Math.round(bytes / 1024)} kB`).join(", ")}`);
+  } catch (error) {
+    console.error(`capture-games: ${name}: ${error.message}; its old pictures stay`);
+    process.exitCode = 1;
+  }
+}
+await browser.close();

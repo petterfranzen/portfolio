@@ -66,10 +66,14 @@ const spire = (x: number) =>
 const dome = (x: number) =>
   `M${x} ${H}V236H${x + 74}V${H}zM${x + 14} 236V218a23 26 0 0 1 46 0V236zM${x + 32} 194V178H${x + 42}V194zM${x + 36} 178V160H${x + 38}V178z`;
 
-const svg = (skyline: Skyline, extra: string) =>
-  `<svg class="skyline" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" focusable="false"><path class="mass" d="${skyline.body}${extra}"/>` +
+/**
+ * The blocks repeat to both sides, so the picture keeps its height and nothing
+ * is cut off however wide the window is. The landmarks stand once, in front.
+ */
+const svg = (id: string, skyline: Skyline, landmarks: string) =>
+  `<svg class="skyline" viewBox="0 0 ${W} ${H}" focusable="false"><g id="${id}"><path class="mass" d="${skyline.body}"/>` +
   skyline.windows.map((d, i) => `<path class="lit lit-${i}" d="${d}"/>`).join("") +
-  `</svg>`;
+  `</g><use href="#${id}" x="${-W}"/><use href="#${id}" x="${W}"/><path class="mass" d="${landmarks}"/></svg>`;
 
 const plane = `<svg viewBox="0 0 24 24" focusable="false"><path d="M22 12 14 9.6 9.4 3H7.2l2.4 6.4-4.8.3L2.8 7H1.4l1 5-1 5h1.4l2-2.7 4.8.3L7.2 21h2.2l4.6-6.6z"/></svg>`;
 
@@ -80,17 +84,13 @@ const flyer = (name: string, tag: string) =>
 export const scene = (): string =>
   `<div class="scene" aria-hidden="true">` +
   `<div class="layer sun"><span></span></div>` +
-  `<div class="layer far">${svg(blocks(9, 60, 130, 46, 0.1), kaknas(1130) + globe(330))}</div>` +
-  flyer("lane-a", "SAS1427") +
-  flyer("lane-b", "NAX4KP") +
-  `<div class="layer near">${svg(blocks(27, 26, 84, 64, 0.16), cityHall(930) + spire(700) + dome(1290))}</div>` +
+  `<div class="layer far">${svg("far", blocks(9, 60, 130, 46, 0.1), kaknas(1130) + globe(330))}</div>` +
+  flyer("lane-a", "SIM-31") +
+  flyer("lane-b", "SIM-88") +
+  `<div class="layer near">${svg("near", blocks(27, 26, 84, 64, 0.16), cityHall(930) + spire(700) + dome(1290))}</div>` +
   `<div class="water"><span></span></div>` +
   `</div>`;
 
 /** Specks and light trails behind the whole page, at three depths. */
 export const backdrop = (): string =>
   `<div class="backdrop" aria-hidden="true"><i class="depth-2"></i><i class="depth-2 depth-2-b"></i><i class="trail"></i><i class="trail trail-b"></i></div>`;
-
-/** Aircraft that cross in front of the map as it scrolls past. */
-export const flyovers = (): string =>
-  [1, 2, 3].map((n) => `<span class="flyover flyover-${n}" aria-hidden="true">${plane}</span>`).join("");

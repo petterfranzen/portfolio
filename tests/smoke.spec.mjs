@@ -14,6 +14,8 @@
  */
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { makeFlights } from "../scripts/make-flights.mjs";
 
 const BASE = process.env.PORTFOLIO_URL ?? "http://localhost:4173";
 const failures = [];
@@ -217,6 +219,11 @@ await check("everything is visible in print", async () => {
       (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
     );
     assert.equal(faded, 0, `${path}: content is faded out`);
+    assert.equal(await page.locator(".skip-link").isVisible(), false, `${path}: the skip link prints`);
+    if (path === "/") {
+      const pdf = (await page.pdf({ format: "A4" })).toString("latin1");
+      assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, "the summary no longer fits one sheet");
+    }
     await context.close();
   }
 });
@@ -231,6 +238,41 @@ await check("the sun fits on a phone", async () => {
       await context.close();
     }
   }
+});
+
+await check("the hero's words are clear of the sun and the aircraft at every size", async () => {
+  const sizes = [
+    [320, 568], [390, 844], [640, 360], [760, 1024], [768, 1024], [844, 390], [900, 700], [1024, 600], [1024, 768],
+    [1179, 800], [1180, 600], [1180, 820], [1280, 800], [1440, 900], [1799, 1000], [1800, 1000], [1920, 1080], [2560, 1440],
+  ];
+  const { context, page } = await open();
+  for (const path of ["/", "/how-this-was-built/"]) {
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const touching = await page.evaluate(() => {
+        // The words themselves, not the boxes they sit in.
+        const words = [];
+        const walker = document.createTreeWalker(document.querySelector(".hero"), NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!node.data.trim() || node.parentElement.closest(".scene")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const box of range.getClientRects()) words.push([node.data.trim(), box]);
+        }
+        const sun = document.querySelector(".sun span").getBoundingClientRect();
+        // Aircraft cross the whole window, so only their height matters.
+        const lanes = [...document.querySelectorAll(".sky-lane")].map((el) => el.getBoundingClientRect()).filter((box) => box.height);
+        const over = (a, b) => a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left;
+        return words
+          .filter(([, box]) => over(box, sun) || lanes.some((lane) => box.top < lane.bottom && box.bottom > lane.top))
+          .map(([text]) => text);
+      });
+      assert.deepEqual(touching, [], `${path} at ${width}x${height}`);
+    }
+  }
+  await context.close();
 });
 
 await check("the page reads with JavaScript off", async () => {
@@ -254,7 +296,7 @@ await check("phone copy is at least 16px and targets are 44px", async () => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     return {
       sizes: { pitch: px(".pitch"), lead: px(".lead"), rules: px(".rules li"), facts: px(".facts li"), idea: px(".feature-idea"), tile: px(".tile-title") },
-      targets: { brand: box(".brand"), theme: box("#theme-toggle"), showAll: box(".more-pool summary"), button: box(".flight .button") },
+      targets: { brand: box(".brand"), theme: box("#theme-toggle"), showAll: box(".more-pool summary"), button: box(".flight .button"), linkedin: box(".toplink"), pause: box(".replay-bar"), way: box(".hero-stats a") },
     };
   });
   for (const [name, size] of Object.entries(result.sizes)) assert.ok(size >= 16, `${name} copy is ${size}px on a phone`);
@@ -299,10 +341,145 @@ await check("Section 9 shows the loop, a crew baked from the roster and the rule
 
 await check("the Flight Tracker section has its picture, facts and live link", async () => {
   const { context, page } = await open();
-  const img = page.locator(".flight-shot img");
+  const img = page.locator(".flight-shot img").first();
   assert.match((await img.getAttribute("alt")) ?? "", /Flight Tracker/);
   assert.equal(await page.locator(".facts li").count(), 3);
   assert.equal(await page.locator(".flight a.button[href^='https://flight.']").count(), 1);
+  await context.close();
+});
+
+/** Whether the canvas over the map has anything on it, and a fingerprint of what. */
+const drawing = (page) =>
+  page.locator(".flight-shot canvas").evaluate((canvas) => {
+    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    let sum = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]) sum = (sum * 31 + i) % 1e9;
+    return sum;
+  });
+
+const toMap = async (page) => {
+  await page.locator(".flight-shot").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.locator(".replay-bar button").waitFor({ state: "visible" });
+};
+
+await check("the flights over the map are invented, and say so", async () => {
+  const { replay, still } = makeFlights();
+  const committed = (file) => readFileSync(new URL(`../public/apps/${file}`, import.meta.url), "utf8");
+  assert.ok(committed("flight-replay.json") === replay, "flight-replay.json is not what npm run make:flights writes");
+  assert.ok(committed("flight-still.svg") === still, "flight-still.svg is not what npm run make:flights writes");
+  const tags = JSON.parse(replay).tracks.map(([tag]) => tag).filter((tag) => typeof tag === "string");
+  const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
+  for (const tag of [...tags, ...(await page.locator(".flyer i").allInnerTexts())]) assert.match(tag, /^SIM-\d+$/);
+  assert.match(await page.locator(".flight figcaption").innerText(), /simulation.*not real traffic/i);
+  await context.close();
+});
+
+await check("the flight replay moves, stops when paused, and rests out of view", async () => {
+  const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
+  await toMap(page);
+  await page.waitForFunction(() => document.querySelector(".flight-shot").dataset.replaying);
+  await page.waitForTimeout(300);
+  const first = await drawing(page);
+  assert.notEqual(first, 0, "nothing is drawn");
+  await page.waitForTimeout(500);
+  assert.notEqual(await drawing(page), first, "the aircraft do not move");
+  await page.locator(".replay-bar button").click();
+  await page.waitForTimeout(100);
+  const paused = await drawing(page);
+  await page.waitForTimeout(400);
+  assert.equal(await drawing(page), paused, "pausing does not stop it");
+  assert.equal(await page.locator(".replay-bar button").getAttribute("aria-label"), "Play the simulation");
+  await page.locator(".replay-bar button").click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(200);
+  const away = await drawing(page);
+  await page.waitForTimeout(400);
+  assert.equal(await drawing(page), away, "it keeps drawing out of view");
+  await context.close();
+});
+
+await check("the flight replay waits for a press under reduced motion", async () => {
+  const { context, page } = await open({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+  await toMap(page);
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator(".flight-shot").getAttribute("data-replaying"), null, "it started by itself");
+  assert.equal(await page.locator(".still").evaluate((el) => getComputedStyle(el).visibility), "visible");
+  await page.locator(".replay-bar button").click();
+  await page.waitForFunction(() => document.querySelector(".flight-shot").dataset.replaying);
+  await context.close();
+});
+
+await check("without its flights the map keeps the still picture", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/flight-replay.json", (route) => route.abort());
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.locator(".flight-shot").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator(".still").evaluate((el) => el.naturalWidth > 0 && getComputedStyle(el).visibility), "visible");
+  assert.equal(await page.locator(".replay-bar button").isVisible(), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+await check("the first screen says who, how to reach him, and where to go", async () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 2560, height: 1440 }]) {
+    const { context, page } = await open({ viewport });
+    for (const selector of ["h1", ".titles", ".hero .button[href*='linkedin.com/in/petterf']", ".hero-stats li:last-child"]) {
+      const bottom = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
+      assert.ok(bottom <= viewport.height, `${viewport.width}px: ${selector} is below the first screen`);
+    }
+    for (const link of await page.locator(".hero-stats a").all()) {
+      const target = await link.getAttribute("href");
+      assert.equal(await page.locator(`section${target}`).count(), 1, `${target} leads nowhere`);
+    }
+    await context.close();
+  }
+});
+
+/**
+ * What a visit may weigh, in kB as stored in dist/. HTML, CSS, JavaScript, JSON
+ * and SVG are uncompressed here; the network sends about a third of that.
+ */
+const BUDGET = { opening: 180, page: 520, scripts: 8 };
+
+await check(`the page stays within its weight budget (${BUDGET.opening} kB to open, ${BUDGET.page} kB in all)`, async () => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    const sizes = [];
+    page.on("response", (response) => sizes.push(response.body().then((body) => [response.url(), body.length / 1024], () => ["", 0])));
+    const weigh = async (only = /./) =>
+      (await Promise.all(sizes)).filter(([url]) => only.test(url)).reduce((sum, [, size]) => sum + size, 0);
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    const opening = await weigh();
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+    });
+    await page.waitForLoadState("networkidle");
+    const [whole, scripts] = [await weigh(), await weigh(/\.js$/)];
+    console.log(`       ${viewport.width}px: ${opening.toFixed(0)} kB to open, ${whole.toFixed(0)} kB in all, ${scripts.toFixed(1)} kB of scripts`);
+    assert.ok(opening <= BUDGET.opening, `${viewport.width}px: opening weighs ${opening.toFixed(0)} kB`);
+    assert.ok(whole <= BUDGET.page, `${viewport.width}px: the page weighs ${whole.toFixed(0)} kB`);
+    assert.ok(scripts <= BUDGET.scripts, `${viewport.width}px: scripts weigh ${scripts.toFixed(1)} kB`);
+    await context.close();
+  }
+});
+
+await check("a shared link has a title, a line and a picture that exists", async () => {
+  const { context, page } = await open();
+  const meta = (property) => page.locator(`meta[property="${property}"]`).getAttribute("content");
+  assert.match(await meta("og:title"), /Petter Franzén/);
+  assert.ok((await meta("og:description")).length > 20);
+  const image = new URL(await meta("og:image"));
+  assert.equal(image.protocol, "https:");
+  const response = await page.request.get(new URL(image.pathname, BASE).href);
+  assert.match(response.headers()["content-type"], /^image\//, "the preview picture is missing");
   await context.close();
 });
 
@@ -311,7 +488,7 @@ const PAGES_NIGHT = /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\
 await check("the featured projects and every pool tile link to their apps", async () => {
   const { context, page } = await open();
   const featured = await page.locator(".feature-title").allInnerTexts();
-  assert.deepEqual(featured.map((title) => title.replace(/\s*↗.*$/s, "").trim()), ["Switchyard", "Sunhouse"]);
+  assert.deepEqual(featured, ["Switchyard", "Sunhouse"]);
   await page.locator(".more-pool summary").click();
   const links = await page.locator(".feature a, .tile a").evaluateAll((anchors) =>
     anchors.map((a) => ({ href: a.href, target: a.target, rel: a.rel, img: a.querySelector("img")?.getAttribute("src") ?? null })),
@@ -326,7 +503,7 @@ await check("the featured projects and every pool tile link to their apps", asyn
   const shots = links.filter((link) => link.img);
   assert.ok(shots.length > links.length / 2, "most tiles have no screenshot");
   for (const { img } of shots.slice(0, 5)) {
-    assert.match(img, /^\/nights\/[\w-]+\.webp$/);
+    assert.match(img, /^\/(nights|games)\/[\w-]+\.webp$/);
     const response = await page.request.get(new URL(img, BASE).href);
     assert.equal(response.status(), 200, `${img} is ${response.status()}`);
   }

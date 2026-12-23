@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#04070a" />
     <meta
       name="description"
-      content="How Section 9 works: a small crew of AI agents that build, research, test and review software, with a human who reads the pull requests and merges."
+      content="How Section 9 works: a small crew of AI agents that build, research, test and review software, a coordinator that merges what passes, and a human who sets the rules."
     />
     <title>How this was built — Section 9</title>
     <script src="/boot.js"></script>
@@ -27,6 +27,9 @@
         <a href="/#flight">Flight Tracker</a>
         <a href="/#pool">Experiments</a>
       </nav>
+      <a class="toplink" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
+        >LinkedIn <span aria-hidden="true">↗</span></a
+      >
       <div class="topbar-actions">
         <button
           class="chip chip-icon"
@@ -52,8 +55,9 @@
         <p class="eyebrow">About this site</p>
         <h1 id="about-title" class="glitch" data-text="How this was built">How this was built</h1>
         <p class="pitch">
-          A small crew of AI agents makes this portfolio. A coordinator reviews
-          their work, and one person sets the rules.
+          A small crew of AI agents works in this lab round the clock. A
+          coordinator, also an AI, reviews their work and built this site. One
+          person sets the rules.
         </p>
       </section>
 
@@ -72,7 +76,7 @@
             <li><strong>The coder</strong> takes small, well-defined tasks: one deliverable per run, built and tested before the push.</li>
             <li><strong>QA</strong> builds every change and drives it like a stranger would, on a desktop and on a phone, before giving the verdict the merge waits for.</li>
             <li><strong>The researcher</strong> works from primary sources, writes the plan for hard tasks, reviews code when asked, and keeps a read-only watch on the systems.</li>
-            <li><strong>The game developer</strong> takes the most promising games from the experiment pool further, one reviewed task at a time.</li>
+            <li><strong>The game developer</strong> takes the most promising games further, one reviewed task at a time.</li>
           </ul>
           <p class="aside">
             A coordinator, itself an AI, writes the tasks, reviews the work and
@@ -104,7 +108,7 @@
         <ul class="cards cards-no">
           <li><strong>Merge.</strong> Only the coordinator or a person merges, and merging is the step that ships.</li>
           <li><strong>Push to the main branch,</strong> the one that is live. Work reaches it only through a reviewed proposal.</li>
-          <li><strong>Hold secrets.</strong> No credentials, no keys, no deploying: the tools they run with do not have them.</li>
+          <li><strong>Hold the keys that matter.</strong> No model keys and no deploy keys: only a token for proposing changes to a few repositories.</li>
           <li><strong>Approve their own work.</strong> Every change gets a second look from someone who did not write it.</li>
         </ul>
       </section>
@@ -129,7 +133,7 @@
     <footer class="site-footer">
       <p class="footer-line">
         Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and
-        one human who reads the pull requests.
+        one human who sets the rules.
       </p>
       <nav class="footer-nav" aria-label="Elsewhere">
         <a href="/how-this-was-built/">How this was built</a>
