@@ -175,20 +175,22 @@ export function initReplay(): void {
   const load = async (): Promise<void> => {
     try {
       const response = await fetch(stage.dataset.replay ?? "");
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(String(response.status));
       replay = (await response.json()) as Replay;
       tracks = unpack(replay);
       // Start from the moment the still picture shows.
       position = Math.floor(replay.steps / 2);
       fit();
       new ResizeObserver(fit).observe(stage);
-      button.hidden = false;
       update();
     } catch {
-      /* the still picture stays */
+      button.hidden = true; // the still picture stays
     }
   };
 
+  // There from the start, so tabbing through the page cannot pass it by.
+  update();
+  button.hidden = false;
   addEventListener("scroll", () => (scrolled = performance.now()), { passive: true });
   button.addEventListener("click", () => {
     wanted = !wanted;

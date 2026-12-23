@@ -19,6 +19,7 @@
   --cyan-ink: #3dffd0;
   --hot: #ff4d6d;
   --amber: #ffb63c;
+  --amber-ink: #ffb63c;
   --magenta: #ff5ed8;
   --blue: #3ce0ff;
   --mass-far: #0b2529;
@@ -50,6 +51,7 @@ html[data-theme="light"] {
   --cyan-ink: #045a49;
   --hot: #b3163a;
   --amber: #d97706;
+  --amber-ink: #a35200;
   --magenta: #b4238f;
   --blue: #0b7fa3;
   --mass-far: #bfd2cd;
@@ -892,7 +894,7 @@ main {
   color: var(--magenta);
 }
 .hero-stats li:nth-child(2) .stat-value {
-  color: var(--amber);
+  color: var(--amber-ink);
 }
 .hero-stats li:nth-child(3) .stat-value {
   color: var(--magenta);
@@ -947,23 +949,21 @@ main {
 
 /* --- The hero scene: Stockholm, with a sun that sets as you scroll -------- */
 
+/* The band under the words belongs to the scene. The sun stays inside it, and so
+   do the aircraft; only a window wide enough to have the sun beside the words
+   lets it rise higher (below). */
 .hero {
+  --band: clamp(13rem, 32vh, 22rem);
+  --water: clamp(3rem, 9vh, 5.5rem);
+  --sun: min(26vw, var(--band) - var(--water) - 1.5rem);
   isolation: isolate;
   overflow: clip;
-  padding-bottom: clamp(13rem, 32vh, 22rem);
+  padding-bottom: var(--band);
 }
 .hero-short {
-  padding-bottom: clamp(15rem, 40vh, 21rem);
-}
-.hero-short .sun {
-  bottom: calc(var(--water) + 2.5rem);
-}
-.hero-short .sun span {
-  width: clamp(8.5rem, 20vw, 14rem);
-  margin-left: 70%;
+  --band: clamp(15rem, 40vh, 21rem);
 }
 .scene {
-  --water: clamp(3rem, 9vh, 5.5rem);
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -979,11 +979,11 @@ main {
 }
 .sun {
   --nudge: -6px;
-  bottom: calc(var(--water) + clamp(4.5rem, 15vh, 9rem));
+  bottom: calc(var(--band) - var(--sun) - 1.25rem);
 }
 .sun span {
   display: block;
-  width: clamp(10rem, 26vw, 19rem);
+  width: var(--sun);
   aspect-ratio: 1;
   margin-left: 62%;
   border-radius: 50%;
@@ -992,6 +992,14 @@ main {
   -webkit-mask: linear-gradient(#000 48%, transparent 0 50%, #000 0 58%, transparent 0 61%, #000 0 68%, transparent 0 72%, #000 0 79%, transparent 0 84%, #000 0 91%, transparent 0);
   mask: linear-gradient(#000 48%, transparent 0 50%, #000 0 58%, transparent 0 61%, #000 0 68%, transparent 0 72%, #000 0 79%, transparent 0 84%, #000 0 91%, transparent 0);
   opacity: 0.85;
+}
+@media (min-width: 1180px) {
+  .hero:not(.hero-short) {
+    --sun: 19rem;
+  }
+  .hero:not(.hero-short) .sun {
+    bottom: calc(var(--water) + clamp(4.5rem, 15vh, 9rem));
+  }
 }
 .far {
   --nudge: -12px;
@@ -1058,8 +1066,8 @@ main {
   --nudge: -18px;
   color: var(--blue);
 }
-.lane-a { bottom: calc(var(--water) + clamp(13rem, 37vh, 21rem)); }
-.lane-b { bottom: calc(var(--water) + clamp(10rem, 28vh, 16rem)); color: var(--amber); }
+.lane-a { bottom: calc(var(--band) - 2.5rem); }
+.lane-b { bottom: calc(var(--band) - 4.5rem); color: var(--amber); }
 .flyer {
   display: inline-flex;
   align-items: center;
@@ -1448,19 +1456,14 @@ html.theme-swapping::view-transition-new(root) {
   .aside {
     font-size: 1rem;
   }
-  .sun {
-    bottom: calc(var(--water) + 3.5rem);
+  .hero {
+    --sun: min(9.5rem, 36vw, var(--band) - var(--water) - 1.5rem);
   }
   .sun span {
-    width: min(9.5rem, 36vw);
     margin-left: 56%;
   }
   .depth-2 {
     width: var(--gutter);
-  }
-  .hero-short .sun span {
-    width: min(8.5rem, 36vw);
-    margin-left: 56%;
   }
   .section[data-no]::before {
     opacity: 0.45;
@@ -1488,7 +1491,7 @@ html.theme-swapping::view-transition-new(root) {
   .feature-shots .feature-phone {
     width: 24%;
   }
-  /* The words reach the roofs here, so an aircraft would fly through them. */
+  /* Too little sky between the words and the roofs for aircraft. */
   .sky-lane {
     display: none;
   }

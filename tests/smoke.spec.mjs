@@ -238,6 +238,41 @@ await check("the sun fits on a phone", async () => {
   }
 });
 
+await check("the hero's words are clear of the sun and the aircraft at every size", async () => {
+  const sizes = [
+    [320, 568], [390, 844], [640, 360], [760, 1024], [768, 1024], [844, 390], [900, 700], [1024, 600], [1024, 768],
+    [1179, 800], [1180, 600], [1180, 820], [1280, 800], [1440, 900], [1799, 1000], [1800, 1000], [1920, 1080], [2560, 1440],
+  ];
+  const { context, page } = await open();
+  for (const path of ["/", "/how-this-was-built/"]) {
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const touching = await page.evaluate(() => {
+        // The words themselves, not the boxes they sit in.
+        const words = [];
+        const walker = document.createTreeWalker(document.querySelector(".hero"), NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!node.data.trim() || node.parentElement.closest(".scene")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const box of range.getClientRects()) words.push([node.data.trim(), box]);
+        }
+        const sun = document.querySelector(".sun span").getBoundingClientRect();
+        // Aircraft cross the whole window, so only their height matters.
+        const lanes = [...document.querySelectorAll(".sky-lane")].map((el) => el.getBoundingClientRect()).filter((box) => box.height);
+        const over = (a, b) => a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left;
+        return words
+          .filter(([, box]) => over(box, sun) || lanes.some((lane) => box.top < lane.bottom && box.bottom > lane.top))
+          .map(([text]) => text);
+      });
+      assert.deepEqual(touching, [], `${path} at ${width}x${height}`);
+    }
+  }
+  await context.close();
+});
+
 await check("the page reads with JavaScript off", async () => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
