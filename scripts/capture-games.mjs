@@ -37,18 +37,28 @@ const press = (page, selector, index = 0) =>
     { selector, index },
   );
 
-/** Switchyard: build a mixed yard and stop in the middle of a crowded wave. */
+/** Switchyard: build a mixed crew round the flyover and stop in the middle of a crowded wave. */
 async function playSwitchyard(page) {
-  const WAVE = 12;
-  const SECONDS_IN = 17;
+  const YARD = "Flyover";
+  const WAVE = 10;
+  const SECONDS_IN = 26;
+  // [machine card, column, row], the squares at the bridge first. Cards: shoe, crane, brake, caps.
+  const CREW = [
+    [0, 2, 3], [1, 4, 3], [0, 4, 1], [3, 2, 1], [2, 5, 3], [0, 4, 5], [1, 1, 4], [3, 2, 5],
+    [2, 1, 7], [0, 2, 7], [1, 5, 5], [0, 1, 3], [3, 1, 5], [0, 5, 4],
+  ];
   await press(page, "#tour-skip");
-  const number = (selector) => page.locator(selector).innerText().then(Number);
+  await press(page, "#yards-btn");
+  const found = await page.evaluate((name) => {
+    const plan = [...document.querySelectorAll("#yards-list .plan")].find((button) => button.textContent.includes(name));
+    plan?.click();
+    return Boolean(plan);
+  }, YARD);
+  if (!found) throw new Error(`there is no ${YARD} yard`);
+  await page.clock.runFor(500);
 
-  // Ballast squares between the runs of rail, the middle of the yard first.
-  const squares = [];
-  for (const col of [2, 4, 1, 5, 3]) for (const row of [5, 3, 7]) squares.push([col, row]);
-  const kinds = [0, 1, 0, 3, 1, 2, 0, 1, 3, 2, 1, 0]; // chock, magnet, sand, fog
-  const tapSquare = async ([col, row]) => {
+  const number = (selector) => page.locator(selector).innerText().then(Number);
+  const tapSquare = async (col, row) => {
     const at = await page.locator("#stage").evaluate(
       (stage, { col, row }) => {
         // The yard is 420 x 660 with a 16 px margin, on its side when it is wide.
@@ -65,39 +75,45 @@ async function playSwitchyard(page) {
     await page.mouse.click(at.x, at.y);
     await page.clock.runFor(60);
   };
-
-  // A pressed card stays armed for the next squares; pressing it again puts it away.
-  let armed = null;
-  const arm = async (kind) => {
-    if (kind !== armed) await press(page, "#palette button", kind ?? armed);
-    armed = kind;
-  };
   const spends = async (move) => {
     const before = await number("#hud-brass");
     await move();
     await page.clock.runFor(60);
     return (await number("#hud-brass")) < before;
   };
+  const build = ([card, col, row]) =>
+    spends(async () => {
+      await tapSquare(col, row);
+      await press(page, "#palette button", card);
+    });
+  /** The next mark, or at the choice between two kinds, one of them: the first tap explains, the second buys. */
+  const improve = ([, col, row], turn) =>
+    spends(async () => {
+      await tapSquare(col, row);
+      if (await page.locator("#upgrade").isVisible()) return void (await press(page, "#upgrade:not(:disabled)"));
+      for (let tap = 0; tap < 2; tap++) {
+        await press(page, "#inspect [data-spec]", turn % 2);
+        await page.clock.runFor(60);
+      }
+    });
 
   let built = 0;
+  const marks = CREW.map(() => 1);
   for (let wave = 1; wave <= WAVE; wave++) {
-    while (built < kinds.length) {
-      await arm(kinds[built]);
-      if (!(await spends(() => tapSquare(squares[built])))) break; // not enough brass yet
-      built += 1;
-    }
+    // Machines first, a few more each wave, then improvements with what is left.
+    while (built < Math.min(CREW.length, 4 + wave / 2) && (await build(CREW[built]))) built += 1;
     if (wave === 3 && built < 3) throw new Error("could not build: the yard has changed");
-    await arm(null);
-    for (let i = 0; built === kinds.length && i < 4; i++) {
-      await tapSquare(squares[(wave * 4 + i) % built]);
-      await press(page, "#upgrade");
+    for (let tries = 0; tries < built; tries++) {
+      const next = marks.indexOf(Math.min(...marks.slice(0, built)));
+      if (marks[next] >= 4 || !(await improve(CREW[next], next))) break;
+      marks[next] += 1;
     }
-    // Any card, picked and put back, closes the inspect panel.
-    await arm(0);
-    await arm(null);
+    // Close whatever is open, so the picture shows the machine cards.
+    await press(page, "#inspect:not([hidden]) #inspect-back");
     await press(page, "#send");
     if (wave === WAVE) break;
     for (let s = 0; s < 120 && (await page.locator("#send").isDisabled()); s += 2) await page.clock.runFor(2000);
+    await page.clock.runFor(30_000); // the stragglers
   }
   await page.clock.runFor(SECONDS_IN * 1000);
   if ((await number("#hud-wave")) !== WAVE) throw new Error(`stopped at wave ${await number("#hud-wave")}, not ${WAVE}`);
