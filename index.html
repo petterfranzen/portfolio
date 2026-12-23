@@ -1,197 +1,172 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#04070a" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#05070a" />
     <meta
       name="description"
-      content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A lab: a small team of AI agents run like an engineering team, a live flight tracker, and a pool of experiments the agents built."
+      content="Petter Franzén, engineering manager in Stockholm. A lab of AI agents run like a small engineering team, a live flight tracker, and the games and experiments they build."
     />
     <!--social-->
-    <!--prefetch-->
+    <link rel="preload" href="/src/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
     <title>Petter Franzén — Engineering Manager</title>
-    <script src="/boot.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <!--backdrop-->
     <a class="skip-link" href="#main">Skip to content</a>
-
-    <header class="topbar">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">Section 9</span>
-      </a>
-      <nav class="topnav" aria-label="Sections">
-        <a href="#section9">Agents</a>
-        <a href="#flight">Flight Tracker</a>
-        <a href="#pool">Experiments</a>
-      </nav>
-      <a class="toplink" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
-        >LinkedIn <span aria-hidden="true">↗</span></a
-      >
-      <button
-        class="chip chip-icon"
-        id="theme-toggle"
-        type="button"
-        aria-label="Switch to light theme"
-        aria-pressed="false"
-      >
-        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="4.2" />
-          <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8" />
-        </svg>
-        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" />
-        </svg>
-      </button>
-    </header>
+    <!--topbar-->
 
     <main id="main">
-      <!-- Hero: who, how to reach him, and three numbers that lead to the three sections -->
-      <section class="hero" id="top" aria-labelledby="name">
-        <!--scene-->
-        <p class="eyebrow">Stockholm <span aria-hidden="true">·</span> Engineering leadership <span aria-hidden="true">·</span> Applied AI</p>
-        <h1 id="name" class="glitch" data-text="Petter Franzén">Petter Franzén</h1>
-        <p class="titles">Engineering Manager <span aria-hidden="true">·</span> Principal Engineer <span aria-hidden="true">·</span> Solutions Architect</p>
-        <p class="pitch">This is my lab: what happens when you run AI agents like a small engineering team.</p>
-        <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
-          >Connect on LinkedIn <span aria-hidden="true">↗</span></a
-        >
-        <ul class="hero-stats" aria-label="The lab in 30 seconds"><!--hero-stats--></ul>
+      <!-- 11 000 m: the name is a window, and scrolling flies through it -->
+      <section class="act sky" id="top" aria-labelledby="name" data-alt="11000">
+        <div class="stage" aria-hidden="true">
+          <picture class="far-sky">
+            <source media="(max-aspect-ratio: 4/5)" srcset="/src/world/sky-tall.webp" />
+            <img src="/src/world/sky-wide.webp" width="1920" height="1200" alt="" fetchpriority="high" />
+          </picture>
+          <!--traffic-->
+          <!--plates-->
+        </div>
+        <div class="body">
+          <div class="hero">
+            <h1 id="name" class="sr-only">Petter Franzén</h1>
+            <div class="hero-words">
+              <p class="pitch">I run AI agents like a small engineering team.</p>
+              <p class="titles">Engineering Manager, Principal Engineer and Solutions Architect in Stockholm</p>
+            </div>
+            <p class="ways">
+              <a class="button button-main" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer"
+                ><!--github-mark-->GitHub</a
+              >
+              <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </p>
+          </div>
+          <p class="statement"><span>Down there</span> <span>is my lab.</span></p>
+        </div>
       </section>
 
-      <!-- Section 9: a flow, a crew list and a checklist -->
-      <section class="section s9" data-no="01" id="section9" aria-labelledby="s9-title">
-        <header class="section-head">
-          <p class="label">01 <span aria-hidden="true">·</span> Section 9</p>
-          <h2 id="s9-title">One person, <!--crew-count--> agents, one loop.</h2>
-        </header>
-
-        <ol class="flow" aria-label="How a task moves through Section 9">
-          <li><span class="flow-step">Task</span><span class="flow-who">an issue on the board</span></li>
-          <li><span class="flow-step">Build</span><span class="flow-who">an agent, in a sandbox</span></li>
-          <li><span class="flow-step">QA</span><span class="flow-who">another agent, on phone and desktop</span></li>
-          <li><span class="flow-step">Review</span><span class="flow-who">the coordinator reads the diff</span></li>
-          <li><span class="flow-step">Merge</span><span class="flow-who">by the coordinator, once it passes</span></li>
-        </ol>
-
-        <div class="s9-grid">
-          <div>
-            <h3 class="minor" id="crew-title">The crew</h3>
-            <ul class="crew" aria-labelledby="crew-title"><!--crew--></ul>
+      <!-- The map, seen from above: the flight tracker -->
+      <section class="act land" aria-labelledby="flight-title" data-alt="7000">
+        <div class="stage" aria-hidden="true">
+          <div class="ground">
+            <div class="plane flight-shot" data-replay="/apps/flight-replay.json">
+              <img
+                src="/apps/flight-map-2048.webp"
+                srcset="/apps/flight-map-1280.webp 1280w, /apps/flight-map-2048.webp 2048w"
+                sizes="(min-width: 60rem) 190vw, 1280px"
+                width="1440"
+                height="900"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <img class="still" src="/apps/flight-still.svg" width="1440" height="900" alt="" loading="lazy" decoding="async" />
+              <canvas></canvas>
+            </div>
           </div>
-          <div>
-            <h3 class="minor" id="rules-title">The rules</h3>
-            <ul class="rules" aria-labelledby="rules-title">
-              <li>A hard monthly budget, and a cap per agent per day.</li>
-              <li>No agent reviews its own work.</li>
-              <li>Agents never merge, and hold no model or deploy keys.</li>
-              <li>Every run is logged: model, time, outcome, cost.</li>
-            </ul>
-            <p class="more">
-              <a
-                href="https://github.com/petterfranzen/agent-manager/blob/main/docs/DECISIONS.md"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Decision log <span aria-hidden="true">↗</span></a
+          <div class="horizon"></div>
+          <!--flyby-->
+        </div>
+        <!--clouds-->
+        <div class="body">
+          <header class="land-head" id="flight">
+            <h2 id="flight-title">Flight<br />Tracker</h2>
+            <p class="lead">Every aircraft it can hear, live, on a map that looks like this.</p>
+            <p class="ways">
+              <a class="button button-main" href="https://flight.marblehouse.tech" target="_blank" rel="noopener noreferrer"
+                >Open <span class="sr-only">Flight Tracker</span></a
               >
-              <a href="/how-this-was-built/">How this was built</a>
+              <a class="button" href="https://github.com/petterfranzen/flight-tracker" target="_blank" rel="noopener noreferrer"
+                >Source <span class="sr-only">of Flight Tracker</span></a
+              >
+            </p>
+          </header>
+          <ul class="facts" aria-label="How it is built">
+            <li><strong>One process</strong> REST, WebSocket and pollers in a single JVM</li>
+            <li><strong>One file</strong> SQLite, append-only history</li>
+            <li><strong>One map</strong> MapLibre GL, no framework</li>
+          </ul>
+          <div class="replay-note">
+            <p class="replay-bar">
+              <button type="button" aria-label="Pause the simulation" hidden></button>
+              <span>Simulation <time><!--replay-time--></time></span>
+            </p>
+            <p class="credit">
+              These aircraft are a simulation, not real traffic. Map: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.
             </p>
           </div>
         </div>
       </section>
 
-      <!-- Flight Tracker: one big picture and three facts -->
-      <section class="section flight" data-no="02" id="flight" aria-labelledby="flight-title">
-        <header class="section-head">
-          <p class="label">02 <span aria-hidden="true">·</span> <span class="live-dot" aria-hidden="true"></span> Live</p>
-          <h2 id="flight-title">Flight Tracker</h2>
-          <p class="lead">Live aircraft worldwide. How far does a deliberately simple architecture go?</p>
-        </header>
-        <figure class="flight-stage">
-          <div class="flight-frame">
-          <div class="flight-shot" data-replay="/apps/flight-replay.json">
-            <img
-              src="/apps/flight-map.webp"
-              srcset="/apps/flight-map-720.webp 720w, /apps/flight-map-1024.webp 1024w, /apps/flight-map.webp 1440w"
-              sizes="(min-width: 75rem) 66rem, 94vw"
-              width="1440"
-              height="900"
-              alt="Flight Tracker's dark red map of southern Scandinavia and the Baltic, with invented aircraft drawn as small cyan darts."
-              loading="lazy"
-              decoding="async"
-            />
-            <img class="still" src="/apps/flight-still.svg" width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            <canvas aria-hidden="true"></canvas>
-            <span class="sweep" aria-hidden="true"></span>
-            <span class="hud" aria-hidden="true"></span>
-            <p class="replay-bar">
-              <button type="button" aria-label="Pause the simulation" hidden></button>
-              <span>Simulation <time><!--replay-time--></time></span>
-            </p>
-          </div>
-          </div>
-          <figcaption>
-            A simulation in the app's own map style, not real traffic. Map: OpenFreeMap, OpenMapTiles, OpenStreetMap
-            contributors.
-          </figcaption>
-        </figure>
-        <ul class="facts" aria-label="What the experiment tests">
-          <li><strong>One process</strong> REST, WebSocket and pollers in one JVM</li>
-          <li><strong>One file</strong> SQLite, append-only history</li>
-          <li><strong>One map</strong> MapLibre GL, no framework</li>
-        </ul>
-        <a class="button" href="https://flight.marblehouse.tech" target="_blank" rel="noopener noreferrer"
-          >Open the live app <span aria-hidden="true">↗</span></a
-        >
+      <!-- Over the roofs, then down through the house, floor by floor -->
+      <section class="act city" aria-labelledby="agents-title" data-alt="900">
+        <div class="stage" aria-hidden="true">
+          <img class="overcast" src="/src/world/cloud-b.webp" width="1300" height="545" alt="" loading="lazy" decoding="async" />
+          <div class="skyline-far"><img src="/src/world/city-far.webp" width="2000" height="818" alt="" loading="lazy" decoding="async" /></div>
+          <div class="skyline-near"><img src="/src/world/city-near.webp" width="1600" height="553" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+        <!--clouds-dark-->
+        <div class="body">
+          <header class="city-head" id="agents">
+            <h2 id="agents-title">One person,<br /><!--crew-count--> agents,<br />one loop.</h2>
+            <ol class="flow" aria-label="How a task moves through the house">
+              <li>Task</li>
+              <li>Build</li>
+              <li>QA</li>
+              <li>Review</li>
+              <li>Merge</li>
+            </ol>
+          </header>
+          <!--house-->
+        </div>
       </section>
 
-      <!-- Experiments: two featured projects, then a dense grid, then languages -->
-      <section class="section pool" data-no="03" id="pool" aria-labelledby="pool-title">
-        <header class="section-head">
-          <p class="label">03 <span aria-hidden="true">·</span> Experiments</p>
-          <h2 id="pool-title">Built by agents, then made better.</h2>
-          <p class="lead">The agents built <!--total-count--> small apps, one a night. Now they work round the clock on a few projects instead.</p>
+      <!-- Under the street: the two games in work now -->
+      <section class="workshop" aria-labelledby="games" data-alt="-8">
+        <div class="vault" aria-hidden="true"><img src="/src/world/vault.webp" width="1800" height="990" alt="" loading="lazy" decoding="async" /></div>
+        <h2 id="games">The workshop</h2>
+        <p class="lead">Two games the agents are making better, week by week.</p>
+        <!--featured-->
+        <!--bench-->
+      </section>
+
+      <!-- Further down: everything the agents built, one a night -->
+      <section class="pool" id="experiments" aria-labelledby="pool-title" data-alt="-40">
+        <header>
+          <h2 id="pool-title"><span><!--total-count--> nights.</span> <span><!--total-count--> small apps.</span></h2>
+          <p class="lead">
+            The agents built one a night, in <!--lang-count--> languages. The best of them move up to the workshop.
+            <a href="https://github.com/petterfranzen/ghost-in-the-machine" target="_blank" rel="noopener noreferrer"
+              >Source <span class="sr-only">of the experiments</span></a
+            >
+          </p>
         </header>
-
-        <h3 class="minor">In the workshop now</h3>
-        <ul class="featured"><!--featured--></ul>
-
-        <h3 class="minor" id="all-title">The pool <span class="count">(<!--pool-count-->)</span></h3>
-        <ul class="grid" aria-labelledby="all-title"><!--pool-first--></ul>
+        <ul class="grid"><!--pool-first--></ul>
         <details class="more-pool">
-          <summary><span class="when-closed">Show all <!--pool-count-->, in <!--lang-count--> languages</span><span class="when-open">Show fewer</span></summary>
+          <summary><span class="when-closed">Show all <!--pool-count--></span><span class="when-open">Show fewer</span></summary>
           <ul class="grid"><!--pool-rest--></ul>
-          <h3 class="minor" id="lang-title"><!--lang-count--> languages tried</h3>
+          <h3 class="sr-only" id="lang-title">Languages tried</h3>
           <ul class="langs" aria-labelledby="lang-title"><!--langs--></ul>
         </details>
       </section>
 
-      <!-- Sign-off -->
-      <section class="section signoff" aria-labelledby="signoff-title">
-        <h2 id="signoff-title">That's the lab.</h2>
-        <p>Want to compare notes on running agents like a team, or need this kind of engineering leadership?</p>
-        <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
-          >linkedin.com/in/petterf <span aria-hidden="true">↗</span></a
-        >
+      <!-- Bedrock -->
+      <section class="bedrock" aria-labelledby="merged-title" data-alt="-90">
+        <div class="merged">
+          <h2 id="merged-title">Latest merged</h2>
+          <!--merged-->
+        </div>
+        <p class="ends">
+          <a class="end" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="end" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </p>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="footer-line">
-        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and one human who sets the rules.
-      </p>
-      <nav class="footer-nav" aria-label="Elsewhere">
-        <a href="/how-this-was-built/">How this was built</a>
-        <a href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
-          >LinkedIn <span aria-hidden="true">↗</span></a
-        >
-      </nav>
-    </footer>
-
+    <!--footer-->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

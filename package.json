@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Section 9 — the portfolio of an engineering manager's lab: Petter Franzén.",
+  "description": "The portfolio of Petter Franzén, engineering manager in Stockholm: one fall from the sky to the rock.",
   "author": {
     "name": "Petter Franzen",
     "email": ""
@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "vite",
     "experiments": "node scripts/build-experiments.mjs",
+    "merged": "node scripts/build-merged.mjs",
     "capture": "node scripts/capture-nights.mjs",
     "capture:games": "node scripts/capture-games.mjs",
     "capture:map": "node scripts/capture-map.mjs",
