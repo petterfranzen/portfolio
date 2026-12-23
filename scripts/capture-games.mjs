@@ -120,13 +120,24 @@ async function playSwitchyard(page) {
   return page.screenshot({ type: "png" });
 }
 
-/** Sunhouse: tend it for two weeks and keep the day with the fullest glasshouse. */
+/** Sunhouse: tend it through the first year and keep the day with the fullest glasshouse. */
 async function playSunhouse(page) {
+  // A first run shows its parts one by one. Say they have all been met, as a returning player has.
+  await page.evaluate(() =>
+    localStorage.setItem("sunhouse.intro.v5", JSON.stringify(["start", "village", "second", "year", "blight", "stove", "hedge", "gale"])),
+  );
+  await page.reload({ waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.clock.runFor(1000);
   await press(page, "[data-start]");
   await press(page, "[data-coach-skip]");
   let best = { score: -1, png: null };
   for (let day = 1; day <= 14; day++) {
-    while (await press(page, '[data-choose="0"]'));
+    // Two presses close together count as one, so leave a moment between them.
+    for (let i = 0; i < 4; i++) {
+      await page.clock.runFor(600);
+      if (!(await press(page, '[data-choose="0"]'))) break;
+    }
     for (let play = 0; play < 2; play++) {
       if (!(await page.locator(".bed.is-empty").count())) break;
       if (!(await press(page, "[data-hand] .card--seed"))) break;
@@ -140,9 +151,10 @@ async function playSunhouse(page) {
       return document.querySelector("[role=dialog]") ? -1 : growing * 2 + Math.min(ripe, 2) * 3 + document.querySelectorAll(".held").length;
     });
     if (score > best.score) best = { score, png: await page.screenshot({ type: "png" }) };
-    await press(page, ".order.can-fill");
-    if (day % 4 === 0) await press(page, ".held:not(.is-shut)");
-    while (await press(page, ".bed.is-ripe"));
+    for (let i = 0; i < 4; i++) await press(page, ".bed.is-ripe");
+    for (let i = 0; i < 3; i++) await press(page, ".order.can-fill");
+    await press(page, ".held:not(.is-shut)");
+    await page.clock.runFor(600);
     await press(page, "[data-end]");
     await page.clock.runFor(1500);
   }

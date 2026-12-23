@@ -159,6 +159,21 @@ await check("nothing in the content is pinned, and scrolling stays smooth with t
   }
 });
 
+await check("the top bar stays on one line and inside the gutters at 320px", async () => {
+  const { context, page } = await open({ viewport: { width: 320, height: 568 } });
+  for (const path of ["/", "/how-this-was-built/"]) {
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    const { lines, right } = await page.evaluate(() => {
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector(".brand-name"));
+      return { lines: words.getClientRects().length, right: document.querySelector("#theme-toggle").getBoundingClientRect().right };
+    });
+    assert.equal(lines, 1, `${path}: the brand wraps`);
+    assert.ok(right <= 304, `${path}: the theme button ends at ${right}`);
+  }
+  await context.close();
+});
+
 /** The vertical offset an element's transform gives it, in px. */
 const shift = (page, selector) =>
   page.locator(selector).first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
