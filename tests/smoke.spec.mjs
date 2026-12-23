@@ -66,7 +66,7 @@ await check("the page renders its sections and the name", async () => {
 await check("only public, ready apps are linked", async () => {
   const { context, page } = await open();
   const hrefs = await page.locator("a[href^='http']").evaluateAll((links) => links.map((link) => link.href));
-  assert.ok(hrefs.some((href) => href.startsWith("https://flight.pastabake.cloud")));
+  assert.ok(hrefs.some((href) => href.startsWith("https://flight.marblehouse.tech")));
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
   assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|dinner|localhost/i.test(href)));

@@ -1,6 +1,6 @@
 # Where the portfolio runs
 
-Live at https://www.pastabake.cloud, on the Hetzner server next to
+Live at https://marblehouse.tech, on the Hetzner server next to
 flight-tracker.
 
 ```
@@ -16,4 +16,5 @@ within a few minutes. The compose file and the runbook are in
 - `docker-compose.yml` runs the same image anywhere else, for example at home.
   Nothing live uses it.
 - `hetzner/` is the planned replacement: static files on the same server, for
-  the move to sectionnine.dev on 3 January 2027. It is off until then.
+  hosting more apps there. It is off, and its files still use the old plan's
+  sectionnine.dev names and the port this container holds.

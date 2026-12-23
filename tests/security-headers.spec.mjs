@@ -15,7 +15,7 @@
  * headers actually arrive.
  *
  *   npm run test:headers
- *   TARGET_URL=https://www.pastabake.cloud npm run test:headers
+ *   TARGET_URL=https://marblehouse.tech npm run test:headers
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
