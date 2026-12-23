@@ -536,7 +536,7 @@ main {
   width: 100%;
   height: 100%;
 }
-/* The recording replaces the still moment it starts from. */
+/* The canvas replaces the still moment it starts from. */
 .flight-shot[data-replaying] .still {
   visibility: hidden;
 }

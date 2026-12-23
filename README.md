@@ -8,7 +8,7 @@ page at `/how-this-was-built/` that explains the crew behind it. No framework.
   that each lead to a section: the page in 30 seconds.
 - **01 Section 9** — the loop as a five-step flow, the crew as a list (from
   `content/crew.json`) and the rules as a checklist.
-- **02 Flight Tracker** — a replay of real traffic over the app's own map, three
+- **02 Flight Tracker** — a simulation over the app's own map, three
   architecture facts as pills and the link out.
 - **03 Experiments** — the two games in work now (`content/featured.json`), each
   shown on a desktop and a phone, then the rest of the pool as a thumbnail grid
@@ -79,23 +79,27 @@ It takes about three minutes. If a game no longer plays the way the script
 expects, it says so and keeps the old pictures. Look at `public/games/` before
 committing.
 
-- `npm run capture:flight` records a new half hour of Flight Tracker traffic and
-  photographs its map (about half an hour).
+- `npm run capture:map` photographs Flight Tracker's map, without its aircraft.
+- `npm run make:flights` invents the traffic flown over it (see below).
 - `npm run capture:card` retakes `public/card.png`, the picture LinkedIn and
   Slack show for a shared link. Its address comes from `SITE` in
   `vite.config.ts`: change that when the domain moves.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
-## The Flight Tracker replay
+## The simulated flights
 
-`src/replay.ts` draws half an hour of recorded positions on a canvas, 60 times
-faster than they happened. The recording (`public/apps/flight-replay.json`) is
-part of the site, so it works when the app is down and calls nothing outside. It
-is fetched when the map comes near the window, stops when it is out of view, has
-a pause button, and waits for a press under reduced motion. Before that, and
-without JavaScript, `flight-still.svg` shows one moment of it. The file holds
-positions on the picture, not aircraft identities; only a few airline flights
-keep their flight number.
+The aircraft over Flight Tracker's map are invented, and the caption says so:
+nothing on the page comes from a source of flight data. `scripts/make-flights.mjs`
+flies made-up flights between the airports on the map and places beyond its
+edges, with ordinary climb, cruise and descent speeds, from a fixed seed, so it
+always writes the same `public/apps/flight-replay.json`. The smoke test checks
+that. Flights that carry a number start with `SIM-`, which no airline uses.
+
+`src/replay.ts` draws that half hour on a canvas, 60 times faster than the
+clock. The file is part of the site, so it works when the app is down and calls
+nothing outside. It is fetched when the map comes near the window, stops when it
+is out of view, has a pause button, and waits for a press under reduced motion.
+Before that, and without JavaScript, `flight-still.svg` shows one moment of it.
 
 ## Weight
 
@@ -107,7 +111,7 @@ scripts.
 
 **Vite + vanilla TypeScript**, no UI framework. Scripts do three
 things: the theme switch (through the View Transitions API where it exists), the
-hero's lean towards the mouse and the flight replay. The top
+hero's lean towards the mouse and the simulated flights. The top
 bar is opaque, without a backdrop blur, and off-screen pool tiles use
 `content-visibility: auto`, so scrolling stays cheap. No third-party runtime
 requests.
@@ -126,9 +130,10 @@ scripts/build-experiments.mjs  Builds that list from ghost-in-the-machine
 content/crew.json              The Section 9 agents and their lines
 vite.config.ts                 Bakes content into the HTML at build time
 content/featured.json          The games shown large, one line each
-src/replay.ts                  The Flight Tracker replay
-scripts/capture-*.mjs          Retake the pictures and the recording
-public/apps/                   Flight Tracker: its map, the recording, the still
+src/replay.ts                  Plays the simulated flights
+scripts/capture-*.mjs          Retake the pictures
+scripts/make-flights.mjs       Invents the flights over the map
+public/apps/                   Flight Tracker: its map, the simulated flights, the still
 public/games/                  The featured games, mid-game
 tests/smoke.spec.mjs           The visitor journey, including the hard rules
 ```

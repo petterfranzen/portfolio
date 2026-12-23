@@ -14,6 +14,8 @@
  */
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { makeFlights } from "../scripts/make-flights.mjs";
 
 const BASE = process.env.PORTFOLIO_URL ?? "http://localhost:4173";
 const failures = [];
@@ -360,6 +362,18 @@ const toMap = async (page) => {
   await page.locator(".replay-bar button").waitFor({ state: "visible" });
 };
 
+await check("the flights over the map are invented, and say so", async () => {
+  const { replay, still } = makeFlights();
+  const committed = (file) => readFileSync(new URL(`../public/apps/${file}`, import.meta.url), "utf8");
+  assert.ok(committed("flight-replay.json") === replay, "flight-replay.json is not what npm run make:flights writes");
+  assert.ok(committed("flight-still.svg") === still, "flight-still.svg is not what npm run make:flights writes");
+  const tags = JSON.parse(replay).tracks.map(([tag]) => tag).filter((tag) => typeof tag === "string");
+  const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
+  for (const tag of [...tags, ...(await page.locator(".flyer i").allInnerTexts())]) assert.match(tag, /^SIM-\d+$/);
+  assert.match(await page.locator(".flight figcaption").innerText(), /simulation.*not real traffic/i);
+  await context.close();
+});
+
 await check("the flight replay moves, stops when paused, and rests out of view", async () => {
   const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
   await toMap(page);
@@ -374,7 +388,7 @@ await check("the flight replay moves, stops when paused, and rests out of view",
   const paused = await drawing(page);
   await page.waitForTimeout(400);
   assert.equal(await drawing(page), paused, "pausing does not stop it");
-  assert.equal(await page.locator(".replay-bar button").getAttribute("aria-label"), "Play the replay");
+  assert.equal(await page.locator(".replay-bar button").getAttribute("aria-label"), "Play the simulation");
   await page.locator(".replay-bar button").click();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(200);
@@ -395,7 +409,7 @@ await check("the flight replay waits for a press under reduced motion", async ()
   await context.close();
 });
 
-await check("without its recording the map keeps the still picture", async () => {
+await check("without its flights the map keeps the still picture", async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const errors = [];

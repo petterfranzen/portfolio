@@ -161,7 +161,7 @@ function section9Content(): Plugin {
   let crew: Crew[] = [];
   let nights: Night[] = [];
   let featured: Featured[] = [];
-  let recorded = new Date();
+  let stillAt = new Date();
 
   return {
     name: "section9-content",
@@ -170,20 +170,18 @@ function section9Content(): Plugin {
       nights = read<{ experiments: Night[] }>("src/experiments.generated.json").experiments;
       featured = read<Featured[]>("content/featured.json");
       const replay = read<{ from: string; step: number; steps: number }>("public/apps/flight-replay.json");
-      // The moment the still picture shows (scripts/capture-flight.mjs).
-      recorded = new Date(Date.parse(replay.from) + Math.floor(replay.steps / 2) * replay.step * 1000);
+      // The moment the still picture shows (scripts/make-flights.mjs).
+      stillAt = new Date(Date.parse(replay.from) + Math.floor(replay.steps / 2) * replay.step * 1000);
     },
     transformIndexHtml(html) {
       const pool = nights.filter((night) => !featured.some(({ slug }) => night.slug.endsWith(`-${slug}`))).sort(byLiking);
-      const stockholm = (options: Intl.DateTimeFormatOptions) =>
-        new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Europe/Stockholm" }).format(recorded);
+      const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" });
       const families = new Set(nights.map((night) => family(night.language))).size;
       return html
         .replace("<!--scene-->", scene())
         .replace("<!--backdrop-->", backdrop())
         .replace("<!--social-->", social)
-        .replace("<!--replay-date-->", stockholm({ day: "numeric", month: "short" }))
-        .replace("<!--replay-time-->", stockholm({ hour: "2-digit", minute: "2-digit" }))
+        .replace("<!--replay-time-->", clock.format(stillAt))
         .replaceAll("<!--total-count-->", String(nights.length))
         .replace("<!--hero-stats-->", heroStats(crew, nights))
         .replace("<!--crew-->", crewList(crew))

@@ -85,8 +85,8 @@ export const scene = (): string =>
   `<div class="scene" aria-hidden="true">` +
   `<div class="layer sun"><span></span></div>` +
   `<div class="layer far">${svg("far", blocks(9, 60, 130, 46, 0.1), kaknas(1130) + globe(330))}</div>` +
-  flyer("lane-a", "SAS1427") +
-  flyer("lane-b", "NAX4KP") +
+  flyer("lane-a", "SIM-31") +
+  flyer("lane-b", "SIM-88") +
   `<div class="layer near">${svg("near", blocks(27, 26, 84, 64, 0.16), cityHall(930) + spire(700) + dome(1290))}</div>` +
   `<div class="water"><span></span></div>` +
   `</div>`;

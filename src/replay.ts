@@ -1,15 +1,15 @@
 /**
- * Plays a recorded stretch of real traffic over the picture of Flight Tracker's
- * map. The recording ships with the site (scripts/capture-flight.mjs), so
+ * Plays half an hour of invented traffic over the picture of Flight Tracker's
+ * map. The file ships with the site (scripts/make-flights.mjs), so
  * nothing here depends on the live app.
  *
  * It stays out of the way: nothing is fetched until the map is near the
  * window, nothing is drawn while it is out of view or while the page is being
  * scrolled, and the canvas is redrawn 24 times a second at most. Until then,
- * and without JavaScript, the page shows one still moment of the same recording.
+ * and without JavaScript, the page shows one still moment of the same half hour.
  */
 interface Replay {
-  /** When the recording starts, ISO, UTC. */
+  /** When the clock starts, ISO, UTC. */
   from: string;
   /** Seconds between positions. */
   step: number;
@@ -66,7 +66,7 @@ function draw(context: CanvasRenderingContext2D, tracks: Track[], now: number, s
   const { width, height } = context.canvas;
   const size = Math.max(5.5 * Math.min(2, devicePixelRatio), width / 150);
   context.clearRect(0, 0, width, height);
-  // The recording ends where it began: fade over the join.
+  // Back to the start at the end: fade over the join.
   context.globalAlpha = Math.min(1, now * 2, (steps - 1 - now) * 2);
 
   const trails = new Path2D();
@@ -160,7 +160,7 @@ export function initReplay(): void {
       cancelAnimationFrame(frame);
       frame = 0;
     }
-    button.setAttribute("aria-label", wanted ? "Pause the replay" : "Play the replay");
+    button.setAttribute("aria-label", wanted ? "Pause the simulation" : "Play the simulation");
     button.dataset.playing = String(wanted);
   };
 
