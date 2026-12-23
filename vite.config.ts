@@ -44,7 +44,7 @@ interface Featured {
  * Where the site lives. Link previews (LinkedIn, Slack) need absolute addresses;
  * nothing else on the pages does. Change it here when the domain moves.
  */
-const SITE = "https://www.pastabake.cloud";
+const SITE = "https://marblehouse.tech";
 /** Pool tiles shown before "Show all". */
 const POOL_FIRST = 8;
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
