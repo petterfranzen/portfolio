@@ -14,7 +14,7 @@ import { launch, saveWebp } from "./lib/browser.mjs";
 import { HEIGHT, VIEW, WIDTH } from "./lib/flight-view.mjs";
 
 const APPS = fileURLToPath(new URL("../public/apps/", import.meta.url));
-const APP_URL = process.env.FLIGHT_URL ?? "https://flight.pastabake.cloud";
+const APP_URL = process.env.FLIGHT_URL ?? "https://flight.marblehouse.tech";
 
 const browser = await launch();
 try {
