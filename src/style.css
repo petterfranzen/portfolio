@@ -526,6 +526,8 @@ h2 {
   to { transform: translate(150vw, -32vh); }
 }
 .land .body {
+  /* over the clouds: they pass behind the title, not across it */
+  z-index: 4;
   padding-block: 112vh 110vh;
 }
 .land-head h2 {
