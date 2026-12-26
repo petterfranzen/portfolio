@@ -525,9 +525,12 @@ h2 {
   from { transform: translate(-20vw, 24vh); }
   to { transform: translate(150vw, -32vh); }
 }
-.land .body {
-  /* over the clouds: they pass behind the title, not across it */
+/* over the clouds: they pass behind these titles, not across them */
+.land .body,
+.city .body {
   z-index: 4;
+}
+.land .body {
   padding-block: 112vh 110vh;
 }
 .land-head h2 {
