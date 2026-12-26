@@ -177,6 +177,8 @@ export function initReplay(): void {
     if (position >= replay.steps - 1) position = 0;
     last = at;
     draw(context, map, tracks, position, replay.steps);
+    // Only now: before its first frame the opaque canvas is a black map.
+    stage.dataset.replaying ??= "true";
     const time = local.format(Date.parse(replay.from) + position * replay.step * 1000);
     if (clock.textContent !== time) clock.textContent = time;
   };
@@ -187,7 +189,6 @@ export function initReplay(): void {
     if (run && !frame) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
-      stage.dataset.replaying = "true";
     } else if (!run && frame) {
       cancelAnimationFrame(frame);
       frame = 0;

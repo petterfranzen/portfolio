@@ -11,13 +11,20 @@ function restOffScreen(): void {
   for (const act of document.querySelectorAll(".act, .workshop")) seen.observe(act);
 }
 
-/** Once the first screen is above the window its letters are behind the visitor. */
+/**
+ * Once the visitor has flown through the letters there is nothing left to draw.
+ * The flight (`through` in style.css) ends up to a third of a window after the
+ * first screen has left, so the letters stay until then.
+ */
 function dropPlates(): void {
   const hero = document.querySelector(".hero");
   if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  new IntersectionObserver(([entry]) => {
-    hero.closest(".sky")?.classList.toggle("past", !entry?.isIntersecting);
-  }).observe(hero);
+  new IntersectionObserver(
+    ([entry]) => {
+      hero.closest(".sky")?.classList.toggle("past", !entry?.isIntersecting);
+    },
+    { rootMargin: "35% 0px 0px" },
+  ).observe(hero);
 }
 
 /** Runs once per frame at most, while the page is being scrolled. */
