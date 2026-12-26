@@ -133,7 +133,7 @@ h2 {
   gap: clamp(0.5rem, 1.6vw, 1.75rem);
   height: var(--bar);
   padding-inline: var(--gutter);
-  background: linear-gradient(rgb(5 7 10 / 0.94) 70%, rgb(5 7 10 / 0.55) 88%, transparent);
+  background: linear-gradient(rgb(5 7 10 / 0.98) 84%, rgb(5 7 10 / 0.6) 93%, transparent);
   font-weight: 600;
 }
 .topbar a {
@@ -160,6 +160,12 @@ h2 {
 }
 .altitude[hidden] {
   display: none;
+}
+/* without scripts it could only ever read 11 000 m */
+@media (scripting: none) {
+  .altitude {
+    display: none;
+  }
 }
 .topnav {
   display: flex;
@@ -520,13 +526,20 @@ h2 {
   to { transform: translate(150vw, -32vh); }
 }
 .land .body {
-  padding-block: 95vh 110vh;
+  padding-block: 112vh 110vh;
 }
 .land-head h2 {
   font-size: clamp(3.75rem, 14.5vw, 15rem);
 }
 .land-head .lead {
   margin-block: 1.5rem 1.75rem;
+}
+/* over a picture, words get their own dark ground */
+.land-head .lead,
+.workshop > .lead {
+  width: fit-content;
+  padding: 0.35rem 0.75rem;
+  background: rgb(4 7 10 / 0.8);
 }
 .facts {
   display: grid;
@@ -778,7 +791,7 @@ h2 {
   position: relative;
   z-index: 2;
   overflow: clip;
-  padding: 24vh var(--gutter) 18vh;
+  padding: 24vh var(--gutter) 9vh;
   background: linear-gradient(#17100f 0 10px, #050607 10px);
 }
 .vault {
@@ -813,7 +826,6 @@ h2 {
   align-items: center;
   gap: clamp(1.5rem, 4vw, 5rem);
   margin-top: 42vh;
-  perspective: 110rem;
   view-timeline: --feature block;
   view-timeline-inset: 0px;
   --t: --feature;
@@ -827,7 +839,8 @@ h2 {
 }
 .feature-shots {
   position: relative;
-  transform-style: preserve-3d;
+  /* here and not higher up: in one shared 3D space the tilted screen cuts through the phone */
+  perspective: 110rem;
 }
 .feature-screen {
   width: 100%;
@@ -870,7 +883,7 @@ h2 {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.35rem clamp(1.5rem, 4vw, 4rem);
-  margin-top: 26vh;
+  margin-top: 14vh;
   padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem);
   background: #0f1012;
   border-top: 6px solid #4a2413;
@@ -894,7 +907,7 @@ h2 {
 /* ---- the rock ---- */
 .pool {
   position: relative;
-  padding: 16vh var(--gutter) 14vh;
+  padding: 13vh var(--gutter) 14vh;
   background: linear-gradient(#050607, rgb(5 6 7 / 0.45) 30%, rgb(5 6 7 / 0.7)), url("./world/rock.webp") 50% 0 / cover #050607;
 }
 .pool h2 span {
@@ -1113,7 +1126,7 @@ h2 {
   .vault img { --a: vault; --t: --vault; }
   .feature-screen { --a: screen; --lean: 24deg; }
   .feature + .feature .feature-screen { --lean: -24deg; }
-  .feature-phone { --a: phone; }
+  .feature-phone { --a: phone; --travel: 26vh; }
   .murk { animation: none; }
 }
 @keyframes through {
@@ -1178,8 +1191,8 @@ h2 {
   100% { transform: translateY(-4vh) rotateY(calc(var(--lean) * -0.35)) rotateX(-6deg); }
 }
 @keyframes phone {
-  from { transform: translateY(26vh); }
-  to { transform: translateY(-26vh); }
+  from { transform: translateY(var(--travel)); }
+  to { transform: translateY(calc(var(--travel) * -1)); }
 }
 
 /* Standing still: every act is one composed picture, and nothing waits. */
@@ -1281,7 +1294,8 @@ h2 {
   .feature + .feature { display: block; }
   .feature-shots { margin-bottom: 3.5rem; }
   .feature-screen { border-width: 6px; }
-  .feature-phone { width: 30%; bottom: -22%; }
+  /* the title is right below: the phone stays clear of it */
+  .feature-phone { --travel: 5vh; width: 30%; bottom: 4%; }
   .bench { display: block; }
   .bench > * + * { margin-top: 0.5rem; }
   .bench .ways { margin-top: 1.25rem; }

@@ -1,8 +1,8 @@
 [
   {
     "title": "Dinner planner",
-    "status": "New, and still changing",
-    "line": "A household's week of dinners, and the shopping list that comes out of it.",
+    "status": "New, and updates itself",
+    "line": "Your own recipes, a plan for the week, and one shopping list for all of it.",
     "url": "https://dinner.marblehouse.tech",
     "source": "https://github.com/petterfranzen/dinner-planner"
   }

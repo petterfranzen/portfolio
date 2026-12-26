@@ -1,32 +1,32 @@
 [
   {
-    "repo": "flight-tracker",
-    "title": "Desktop: drop the icon row, keep Favorites and Legend open",
-    "date": "2026-12-23",
-    "url": "https://github.com/petterfranzen/flight-tracker/pull/355"
+    "repo": "dinner-planner",
+    "title": "Import many recipes from a file, and check links before saving",
+    "date": "2026-12-26",
+    "url": "https://github.com/petterfranzen/dinner-planner/pull/44"
   },
   {
-    "repo": "dinner-planner",
-    "title": "Import a recipe from a copied page, and explain a failed import",
-    "date": "2026-12-23",
-    "url": "https://github.com/petterfranzen/dinner-planner/pull/31"
+    "repo": "flight-tracker",
+    "title": "Check the sign-in address at startup and replace sessions in one step",
+    "date": "2026-12-24",
+    "url": "https://github.com/petterfranzen/flight-tracker/pull/357"
   },
   {
     "repo": "agent-manager",
-    "title": "Public apps answer on marblehouse.tech",
+    "title": "Docs: Dinner planner in the daily check-in, current addresses",
     "date": "2026-12-23",
-    "url": "https://github.com/petterfranzen/agent-manager/pull/168"
+    "url": "https://github.com/petterfranzen/agent-manager/pull/170"
+  },
+  {
+    "repo": "ghost-in-the-machine",
+    "title": "Switchyard: place a machine once, and pause",
+    "date": "2026-12-23",
+    "url": "https://github.com/petterfranzen/ghost-in-the-machine/pull/125"
   },
   {
     "repo": "portfolio",
     "title": "Move the site address to marblehouse.tech",
     "date": "2026-12-23",
     "url": "https://github.com/petterfranzen/portfolio/pull/66"
-  },
-  {
-    "repo": "ghost-in-the-machine",
-    "title": "Night 2026-12-07: Switchyard, the yard is heard",
-    "date": "2026-12-23",
-    "url": "https://github.com/petterfranzen/ghost-in-the-machine/pull/123"
   }
 ]
