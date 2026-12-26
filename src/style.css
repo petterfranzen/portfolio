@@ -536,7 +536,8 @@ h2 {
 }
 /* over a picture, words get their own dark ground */
 .land-head .lead,
-.workshop > .lead {
+.workshop > .lead,
+.flow {
   width: fit-content;
   padding: 0.35rem 0.75rem;
   background: rgb(4 7 10 / 0.8);
@@ -817,7 +818,8 @@ h2 {
 .workshop > :not(.vault) {
   position: relative;
 }
-.workshop > .lead {
+.workshop > .lead,
+.flow {
   margin-top: 1.25rem;
 }
 .feature {
@@ -1270,8 +1272,8 @@ h2 {
   }
   .jet b { width: 34vw; }
   .city-head h2 { font-size: 13vw; font-stretch: 76%; white-space: nowrap; }
-  .flow { font-size: clamp(0.875rem, 4.2vw, 1.5rem); }
-  .flow li:not(:last-child)::after { margin-inline: 0.35em; }
+  .flow { padding-inline: 0.5rem; font-size: clamp(0.875rem, 4.2vw, 1.5rem); }
+  .flow li:not(:last-child)::after { margin-inline: 0.22em; }
   .end { font-size: 45vw; font-stretch: 50%; background-size: auto 100%; }
   .end + .end { font-size: 33vw; font-stretch: 50%; }
 }
