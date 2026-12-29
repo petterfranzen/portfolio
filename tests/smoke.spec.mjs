@@ -156,6 +156,12 @@ await check("nothing in the content is pinned, and scrolling stays smooth above 
         return position === "sticky" || position === "fixed";
       }).length;
       const height = document.documentElement.scrollHeight;
+      // The runner has no graphics card. The scene notices within about a second
+      // and draws fewer pixels, so give it that before measuring.
+      for (const start = performance.now(); performance.now() - start < 2500; ) {
+        window.scrollTo(0, 40 + ((performance.now() - start) % 200));
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
       let last = performance.now();
       let worst = 0;
       for (let y = 0; y < height; y += 40) {
@@ -168,7 +174,7 @@ await check("nothing in the content is pinned, and scrolling stays smooth above 
       return { sticky, worst };
     });
     assert.equal(result.sticky, 0, `${viewport.width}px: something in main is pinned`);
-    // Generous: a shared CI runner draws the scene without a graphics card.
+    // Generous: a shared CI runner.
     assert.ok(result.worst < 250, `${viewport.width}px: a scroll frame took ${Math.round(result.worst)}ms`);
     await context.close();
   }

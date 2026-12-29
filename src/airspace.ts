@@ -383,22 +383,29 @@ export async function initAirspace(): Promise<boolean> {
     return between(a.view, b.view, ease((y - a.at) / (b.at - a.at)));
   };
 
-  // A phone that cannot keep up gets fewer pixels. One that is held back by
-  // something else (30 pictures a second in low power mode) gets its pixels back.
-  let [slow, counted, was] = [0, 0, 0];
+  // A device that cannot keep up gets fewer pixels, within about a second. One
+  // that is held back by something else (30 pictures a second in low power mode)
+  // gets its pixels back. The middle value, so that one hiccup counts for little.
+  let times: number[] = [];
+  let [spent, was, sharper] = [0, 0, 0];
+  const forget = () => {
+    times = [];
+    spent = 0;
+  };
   const adapt = (ms: number) => {
-    if (sharpness < 0 || ms > 250) return;
-    slow += ms;
-    if (++counted < 40) return;
-    const average = slow / counted;
-    [slow, counted] = [0, 0];
-    if (was && average > was * 0.85) {
-      sharpness = scale * 1.34;
+    if (sharpness < 0) return;
+    times.push(ms);
+    spent += ms;
+    if (times.length < 40 && spent < 1000) return;
+    const typical = times.sort((a, b) => a - b)[times.length >> 1];
+    forget();
+    if (was && typical > was * 0.85) {
+      sharpness = sharper;
       measure();
       sharpness = -1;
-    } else if (average > 21 && scale > 0.8) {
-      was = average;
-      sharpness = scale * 0.75;
+    } else if (typical > 21 && scale > 0.5) {
+      [was, sharper] = [typical, scale];
+      sharpness = Math.max(0.5, scale * (typical > 60 ? 0.5 : 0.75));
       measure();
     } else {
       was = 0;
@@ -419,8 +426,8 @@ export async function initAirspace(): Promise<boolean> {
       frame = requestAnimationFrame(tick);
       return;
     }
-    if (lively && time - painted < 250) adapt(time - painted);
-    else [slow, counted] = [0, 0];
+    if (lively && passed) adapt(passed);
+    else forget();
     painted = time;
     before = time;
     if (!paused) now += (Math.min(passed, 100) / 1000) * STEPS_PER_SECOND;
