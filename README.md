@@ -9,8 +9,9 @@ page at `/how-this-was-built/` that explains the crew behind it. No framework.
 - **01 Section 9** — the loop as a five-step flow, the crew as a list (from
   `content/crew.json`) and the rules as a checklist.
 - **02 Flight Tracker** — a simulation over the app's own map, three
-  architecture facts as pills and the link out.
-- **03 Experiments** — the two games in work now (`content/featured.json`), each
+  architecture facts as pills and the link out, then a line and a link for
+  Dinner planner, the other live app.
+- **03 Experiments** — the two games taken further (`content/featured.json`), each
   shown on a desktop and a phone, then the rest of the pool as a thumbnail grid
   (the liked ones first; "Show all" adds the others and the languages tried).
 - **Sign-off** — one line and LinkedIn.
@@ -52,7 +53,7 @@ lift the anonymous API rate limit. The Docker image build sets `EXPERIMENTS_OFFL
 and skips the reads, so production ships exactly the committed, reviewed list;
 the nightly strip PRs keep it current.
 
-`content/crew.json` holds the agents and one line each about what they do,
+`content/crew.json` holds the agents, retired on 29 December 2026, and one line each about what they did,
 written from the briefs in
 [agent-manager](https://github.com/petterfranzen/agent-manager) (`agents/`).
 

@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#04070a" />
     <meta
       name="description"
-      content="How Section 9 works: a small crew of AI agents that build, research, test and review software, a coordinator that merges what passes, and a human who sets the rules."
+      content="How Section 9 worked: a small crew of AI agents that built, researched, tested and reviewed software, a coordinator that merged what passed, and a human who set the rules."
     />
     <title>How this was built — Section 9</title>
     <script src="/boot.js"></script>
@@ -55,32 +55,33 @@
         <p class="eyebrow">About this site</p>
         <h1 id="about-title" class="glitch" data-text="How this was built">How this was built</h1>
         <p class="pitch">
-          A small crew of AI agents works in this lab round the clock. A
-          coordinator, also an AI, reviews their work and built this site. One
-          person sets the rules.
+          A small crew of AI agents worked in this lab for about two months, to
+          the end of December 2026, and built most of the experiments and parts
+          of both apps. A coordinator, also an AI, reviewed their work and built this site. One
+          person sets the rules. Claude does the work now.
         </p>
       </section>
 
       <section class="section split" data-no="01" aria-labelledby="what-title">
         <header class="section-head">
           <p class="label">01 <span aria-hidden="true">·</span> The crew</p>
-          <h2 id="what-title">What Section 9 is</h2>
+          <h2 id="what-title">What Section&nbsp;9 was</h2>
           <p class="lead">
-            <!--Crew-count--> AI agents that build software the way a small team
-            would. Each has one job, and every piece of work passes through more
-            than one of them before it is finished.
+            <!--Crew-count--> AI agents that built software the way a small team
+            would. Each had one job, and every piece of work passed through more
+            than one of them before it was finished.
           </p>
         </header>
         <div>
           <ul class="cards">
-            <li><strong>The coder</strong> takes small, well-defined tasks: one deliverable per run, built and tested before the push.</li>
-            <li><strong>QA</strong> builds every change and drives it like a stranger would, on a desktop and on a phone, before giving the verdict the merge waits for.</li>
-            <li><strong>The researcher</strong> works from primary sources, writes the plan for hard tasks, reviews code when asked, and keeps a read-only watch on the systems.</li>
-            <li><strong>The game developer</strong> takes the most promising games further, one reviewed task at a time.</li>
+            <li><strong>The coder</strong> took small, well-defined tasks: one deliverable per run, built and tested before the push.</li>
+            <li><strong>QA</strong> built every change and drove it like a stranger would, on a desktop and on a phone, before giving the verdict the merge waited for.</li>
+            <li><strong>The researcher</strong> worked from primary sources, wrote the plan for hard tasks, reviewed code when asked, and kept a read-only watch on the systems.</li>
+            <li><strong>The game developer</strong> took the most promising games further, one reviewed task at a time.</li>
           </ul>
           <p class="aside">
-            A coordinator, itself an AI, writes the tasks, reviews the work and
-            merges what passes. I set the rules it works under, and I read the
+            A coordinator, itself an AI, wrote the tasks, reviewed the work and
+            merged what passed. I set the rules it worked under, and I read the
             reports.
           </p>
         </div>
@@ -89,37 +90,37 @@
       <section class="section split" data-no="02" aria-labelledby="loop-title">
         <header class="section-head">
           <p class="label">02 <span aria-hidden="true">·</span> The loop</p>
-          <h2 id="loop-title">How a task moves</h2>
-          <p class="lead">Every piece of work starts with a definition of done. From there it is always the same loop.</p>
+          <h2 id="loop-title">How a task moved</h2>
+          <p class="lead">Every piece of work started with a definition of done. From there it was always the same loop.</p>
         </header>
         <ol class="flow flow-tall">
-          <li><span class="flow-step">Claim</span><span class="flow-who">An agent picks the task up and claims it, so no one else starts the same thing.</span></li>
-          <li><span class="flow-step">Build</span><span class="flow-who">It works on its own branch, a copy that cannot affect anything live, and opens a pull request: the change, the reasoning, and the evidence that it works.</span></li>
-          <li><span class="flow-step">Check</span><span class="flow-who">A different agent reviews and tests it. Never the author: that is a hard rule rather than a habit.</span></li>
-          <li><span class="flow-step">Merge</span><span class="flow-who">The coordinator reads the proposal, the review and the evidence, and either merges it or sends it back. Merging is what puts code in front of anyone.</span></li>
+          <li><span class="flow-step">Claim</span><span class="flow-who">An agent picked the task up and claimed it, so no one else started the same thing.</span></li>
+          <li><span class="flow-step">Build</span><span class="flow-who">It worked on its own branch, a copy that could not affect anything live, and opened a pull request: the change, the reasoning, and the evidence that it worked.</span></li>
+          <li><span class="flow-step">Check</span><span class="flow-who">A different agent reviewed and tested it. Never the author: that was a hard rule rather than a habit.</span></li>
+          <li><span class="flow-step">Merge</span><span class="flow-who">The coordinator read the proposal, the review and the evidence, and either merged it or sent it back. Merging is what puts code in front of anyone.</span></li>
         </ol>
       </section>
 
       <section class="section split" data-no="03" aria-labelledby="limits-title">
         <header class="section-head">
           <p class="label">03 <span aria-hidden="true">·</span> The limits</p>
-          <h2 id="limits-title">What the agents may not do</h2>
+          <h2 id="limits-title">What the agents could not do</h2>
         </header>
         <ul class="cards cards-no">
-          <li><strong>Merge.</strong> Only the coordinator or a person merges, and merging is the step that ships.</li>
-          <li><strong>Push to the main branch,</strong> the one that is live. Work reaches it only through a reviewed proposal.</li>
+          <li><strong>Merge.</strong> Only the coordinator or a person merged, and merging is the step that ships.</li>
+          <li><strong>Push to the main branch,</strong> the one that is live. Work reached it only through a reviewed proposal.</li>
           <li><strong>Hold the keys that matter.</strong> No model keys and no deploy keys: only a token for proposing changes to a few repositories.</li>
-          <li><strong>Approve their own work.</strong> Every change gets a second look from someone who did not write it.</li>
+          <li><strong>Approve their own work.</strong> Every change got a second look from someone who did not write it.</li>
         </ul>
       </section>
 
       <section class="section signoff" data-no="04" aria-labelledby="why-title">
-        <h2 id="why-title">Why it is worth doing</h2>
+        <h2 id="why-title">Why it was worth doing</h2>
         <p>
           Not for speed on its own. The tedious parts of building software (the
           tests, the second read of the documentation, the pass on a phone with
           the network off) are exactly the parts a person drops when they are
-          tired or in a hurry. An agent does them every single time, and says so
+          tired or in a hurry. An agent does them every time, and says so
           when it cannot.
         </p>
         <p>
@@ -132,8 +133,7 @@
 
     <footer class="site-footer">
       <p class="footer-line">
-        Section 9 <span aria-hidden="true">·</span> a small crew of AI agents, and
-        one human who sets the rules.
+        Section 9 <span aria-hidden="true">·</span> AI agents, and one human who set the rules.
       </p>
       <nav class="footer-nav" aria-label="Elsewhere">
         <a href="/how-this-was-built/">How this was built</a>

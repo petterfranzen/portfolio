@@ -76,9 +76,9 @@ const shot = (night: Night, eager = false) => {
 /** Three numbers, each a way in: what it counts, and the section that shows it. */
 const heroStats = (crew: Crew[], nights: Night[]) =>
   [
-    { value: crew.length, label: "agents", line: "run like a team", href: "#section9" },
-    { value: 1, label: "live app", line: "tracking aircraft worldwide", href: "#flight" },
-    { value: nights.length, label: "experiments", line: "the best get better", href: "#pool" },
+    { value: crew.length, label: "agents", line: "ran like a team", href: "#section9" },
+    { value: 2, label: "live apps", line: "for flights and for dinners", href: "#flight" },
+    { value: nights.length, label: "experiments", line: "two taken further", href: "#pool" },
   ]
     .map(
       ({ value, label, line, href }) =>

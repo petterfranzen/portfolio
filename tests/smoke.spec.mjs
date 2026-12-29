@@ -69,7 +69,8 @@ await check("only public, ready apps are linked", async () => {
   assert.ok(hrefs.some((href) => href.startsWith("https://flight.marblehouse.tech")));
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
-  assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|dinner|localhost/i.test(href)));
+  assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|localhost/i.test(href)));
+  for (const href of hrefs.filter((href) => /dinner/i.test(href))) assert.equal(href, "https://dinner.marblehouse.tech/");
   await context.close();
 });
 
@@ -236,8 +237,10 @@ await check("everything is visible in print", async () => {
     assert.equal(faded, 0, `${path}: content is faded out`);
     assert.equal(await page.locator(".skip-link").isVisible(), false, `${path}: the skip link prints`);
     if (path === "/") {
-      const pdf = (await page.pdf({ format: "A4" })).toString("latin1");
-      assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, "the summary no longer fits one sheet");
+      for (const format of ["A4", "Letter"]) {
+        const pdf = (await page.pdf({ format })).toString("latin1");
+        assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, `the summary no longer fits one ${format} sheet`);
+      }
     }
     await context.close();
   }
@@ -360,6 +363,7 @@ await check("the Flight Tracker section has its picture, facts and live link", a
   assert.match((await img.getAttribute("alt")) ?? "", /Flight Tracker/);
   assert.equal(await page.locator(".facts li").count(), 3);
   assert.equal(await page.locator(".flight a.button[href^='https://flight.']").count(), 1);
+  assert.equal(await page.locator(".flight a.button[href^='https://dinner.']").count(), 1);
   await context.close();
 });
 

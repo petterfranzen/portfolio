@@ -323,6 +323,9 @@ main {
   font-size: clamp(1rem, 2vw, 1.08rem);
   text-wrap: pretty;
 }
+.lead + .button {
+  margin-top: 1.4rem;
+}
 
 .minor {
   margin: 2.5rem 0 1rem;
@@ -1584,20 +1587,20 @@ html.theme-swapping::view-transition-new(root) {
   .hero,
   .hero-short,
   .section {
-    padding: 1.4rem 0;
+    padding: 0.7rem 0;
   }
   .hero h1 {
     font-size: 3.2rem;
   }
   .section-head {
     max-width: none;
-    margin-bottom: 1.4rem;
+    margin-bottom: 0.8rem;
   }
   .section-head h2 {
     font-size: 1.9rem;
   }
   .minor {
-    margin: 1.2rem 0 0.6rem;
+    margin: 0.9rem 0 0.5rem;
   }
   .button {
     min-height: 0;
@@ -1607,6 +1610,9 @@ html.theme-swapping::view-transition-new(root) {
   }
   .hero .button {
     margin-top: 1rem;
+  }
+  .lead + .button {
+    margin-top: 0.4rem;
   }
   .button,
   .facts li,
