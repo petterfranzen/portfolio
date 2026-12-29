@@ -1,37 +1,41 @@
 # Portfolio — Section 9
 
-Petter Franzén's portfolio: an engineering manager's lab. One page of plain,
-vertically scrolling sections, each shown a different way, plus a second
-page at `/how-this-was-built/` that explains the crew behind it. No framework.
+Petter Franzén's portfolio: an engineering manager's lab, seen from the air. The
+page opens over Scandinavia at night with aircraft crossing it, and scrolling
+moves the camera down through the work. A second page at `/how-this-was-built/`
+explains the crew behind it. No framework.
 
-- **Hero** — the name, titles, one line of pitch, LinkedIn, and three numbers
-  that each lead to a section: the page in 30 seconds.
-- **01 Section 9** — the loop as a five-step flow, the crew as a list (from
-  `content/crew.json`) and the rules as a checklist.
-- **02 Flight Tracker** — a simulation over the app's own map, three
-  architecture facts as pills and the link out, then a line and a link for
-  Dinner planner, the other live app.
-- **03 Experiments** — the two games taken further (`content/featured.json`), each
-  shown on a desktop and a phone, then the rest of the pool as a thumbnail grid
-  (the liked ones first; "Show all" adds the others and the languages tried).
-- **Sign-off** — one line and LinkedIn.
+- **Opening** — the name, titles, one line of pitch and both live apps.
+- **Flight tracker** — the camera comes down over the map; three architecture
+  facts and the link out.
+- **Dinner planner** — over the city, with an example week.
+- **Two games** — the ones taken further (`content/featured.json`).
+- **Experiments** — the pool as a thumbnail grid, the liked ones first; "Show
+  all" adds the others.
+- **Section 9** — the loop, the crew (from `content/crew.json`) and the rules.
+- **The strip board** — reviewed pull requests to these projects, as an air
+  traffic controller's flight strips moving from built to review to landed.
+- **Sign-off** — LinkedIn and GitHub.
 
 Printed, the main page is a one-sheet summary without pictures.
 
-Rewritten 16 Dec 2026: the earlier five-act version pinned sections and
-scrubbed them sideways on scroll, which ground to a halt on real devices.
-No content is pinned now, and the smoke test checks that scroll frames stay
-fast.
+## The scene
 
-## Motion
+`src/airspace.ts` draws the map and the aircraft in WebGL 2 on one fixed canvas,
+without a library. Sections marked `data-view` let it show through, and
+`src/views.ts` says where the camera is for each, on a phone and on a wide
+screen. The page itself scrolls normally: nothing is pinned.
 
-Both pages open on a neon Stockholm (`src/build/scene.ts`, inline SVG drawn at
-build time from a fixed seed). Its layers, the specks behind the page, the big
-section numbers and the aircraft over the map move at different rates on
-scroll. All of it is CSS scroll-driven animation of `transform` and `opacity`,
-so it runs off the main thread. `src/scene.ts` adds a slight lean towards the
-mouse. Browsers without scroll timelines and visitors with reduced motion get
-the same page standing still, with nothing hidden.
+- It rests when an opaque section covers it, when the tab is hidden and when the
+  visitor pauses it, and draws at half rate when nobody is scrolling.
+- A device that cannot keep up gets fewer pixels.
+- With reduced motion, without JavaScript, without WebGL 2 or when a file fails
+  to load, the pictures in `public/scene/` stand in.
+- The simulated traffic is described below, and the page says that it is one.
+
+Headings are set in Tektur and text in B612, both under the SIL Open Font
+License and served from this site. `src/fonts/README.md` says how they were
+trimmed and how to change the heading font.
 
 ## How the build-time content works
 
@@ -67,6 +71,13 @@ The copy in the Section 9 and Flight Tracker sections is hand-written, and every
 public repository: agent-manager's `docs/DESIGN.md` and `docs/DECISIONS.md`,
 and flight-tracker's `README.md`. Check it against those when they change.
 
+The strip board shows real pull requests. `content/landed.json` says which;
+`npm run landed` reads their titles and landing days from the public
+repositories' history into `src/landed.generated.json`, which is reviewed and
+committed like any other text. The days are real; the movement from built to
+review to landed is an illustration of the route each took. Setting `BOARD` to
+`false` in `vite.config.ts` leaves the section out.
+
 ## Refreshing the pictures
 
 When Switchyard or Sunhouse has changed, one command plays the live games to a
@@ -80,7 +91,10 @@ It takes about three minutes. If a game no longer plays the way the script
 expects, it says so and keeps the old pictures. Look at `public/games/` before
 committing.
 
-- `npm run capture:map` photographs Flight Tracker's map, without its aircraft.
+- `npm run capture:map` makes the coastline and city lights the scene is drawn
+  from (`public/apps/land.webp`) out of Flight Tracker's map.
+- `npm run capture:scene` retakes the stills in `public/scene/`. Run it after any
+  change to the scene, the camera or the flights.
 - `npm run make:flights` invents the traffic flown over it (see below).
 - `npm run capture:card` retakes `public/card.png`, the picture LinkedIn and
   Slack show for a shared link. Its address comes from `SITE` in
@@ -89,18 +103,15 @@ committing.
 
 ## The simulated flights
 
-The aircraft over Flight Tracker's map are invented, and the caption says so:
+The aircraft are invented, and the page says so:
 nothing on the page comes from a source of flight data. `scripts/make-flights.mjs`
 flies made-up flights between the airports on the map and places beyond its
 edges, with ordinary climb, cruise and descent speeds, from a fixed seed, so it
 always writes the same `public/apps/flight-replay.json`. The smoke test checks
 that. Flights that carry a number start with `SIM-`, which no airline uses.
 
-`src/replay.ts` draws that half hour on a canvas, 60 times faster than the
-clock. The file is part of the site, so it works when the app is down and calls
-nothing outside. It is fetched when the map comes near the window, stops when it
-is out of view, has a pause button, and waits for a press under reduced motion.
-Before that, and without JavaScript, `flight-still.svg` shows one moment of it.
+The file is part of the site, so the scene works when the app is down and calls
+nothing outside.
 
 ## Weight
 
@@ -110,31 +121,36 @@ scripts.
 
 ## Tech
 
-**Vite + vanilla TypeScript**, no UI framework. Scripts do three
-things: the theme switch (through the View Transitions API where it exists), the
-hero's lean towards the mouse and the simulated flights. The top
-bar is opaque, without a backdrop blur, and off-screen pool tiles use
-`content-visibility: auto`, so scrolling stays cheap. No third-party runtime
-requests.
+**Vite + vanilla TypeScript**, no UI framework. Scripts do two things: the scene
+and the strip board's movement. Off-screen pool tiles use
+`content-visibility: auto`. No third-party runtime requests.
 
 ## Project structure
 
 ```
 index.html                     The portfolio page
 how-this-was-built/index.html  The prose page about the crew
-src/style.css                  All styling, both themes
-src/main.ts                    Entry point: the theme switch
+src/style.css                  All styling, and the one-sheet print version
+src/main.ts                    Entry point
 src/page.ts                    The prose page's entry point
-src/theme.ts                   Theme and view transitions, shared by both pages
+src/airspace.ts                The scene: loading, camera, drawing, resting
+src/shaders.ts                 Its WebGL programs
+src/views.ts                   Where the camera is for each section
+src/board.ts                   Moves the strips
+src/fonts/                     The two typefaces and their licences
+public/boot.js                 Marks the page before first paint
 src/experiments.generated.json Generated at build time; do not edit by hand
 scripts/build-experiments.mjs  Builds that list from ghost-in-the-machine
 content/crew.json              The Section 9 agents and their lines
 vite.config.ts                 Bakes content into the HTML at build time
 content/featured.json          The games shown large, one line each
-src/replay.ts                  Plays the simulated flights
+content/board.html             The strip board section
+content/landed.json            The pull requests on it
+scripts/build-landed.mjs       Reads their titles and landing days
 scripts/capture-*.mjs          Retake the pictures
 scripts/make-flights.mjs       Invents the flights over the map
-public/apps/                   Flight Tracker: its map, the simulated flights, the still
+public/apps/                   The map, the simulated flights, Dinner planner's drawings
+public/scene/                  Stills of the scene
 public/games/                  The featured games, mid-game
 tests/smoke.spec.mjs           The visitor journey, including the hard rules
 ```
@@ -162,13 +178,13 @@ another shell `PORTFOLIO_URL=http://localhost:4173 npm run test:lab`.
 
 ## Accessibility and motion
 
-- Dark and light themes; the toggle is in the top bar and shared between the
-  two pages. Lighthouse figures in [`docs/lighthouse.md`](docs/lighthouse.md)
-  are from the earlier five-act version and need re-running.
+- The page is dark only; print is black on white. Lighthouse figures in
+  [`docs/lighthouse.md`](docs/lighthouse.md) are from the earlier five-act
+  version and need re-running.
 - Keyboard focus is always visible; the skip link goes to the content; phone
   tap targets are at least 44 px and phone copy at least 16 px.
-- Content is never pinned. `prefers-reduced-motion: reduce` also drops the
-  theme cross-fade and smooth anchor scrolling.
+- Content is never pinned. `prefers-reduced-motion: reduce` gives stills and drops
+  smooth anchor scrolling. The moving scene has a pause button.
 - With JavaScript off the page reads the same; all content is in the HTML.
 
 ## Continuous integration

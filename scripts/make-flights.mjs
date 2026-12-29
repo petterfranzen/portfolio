@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Invents the air traffic the page flies over Flight Tracker's map. None of it
+ * Invents the air traffic the page flies over the map (src/airspace.ts). None of it
  * is real: no flight, time or number comes from any source of flight data. The
  * airports are real places, and the speeds are ordinary ones.
  *
@@ -8,7 +8,6 @@
  *
  * Writes, the same every time (the randomness has a fixed seed):
  *   public/apps/flight-replay.json   where the aircraft are, minute by minute
- *   public/apps/flight-still.svg     one moment of that, as a still picture
  */
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -118,7 +117,7 @@ function fly(points, cruise) {
   return track;
 }
 
-/** The whole made-up half hour: the file the page plays, and its still picture. */
+/** The whole made-up half hour: the file the page plays. */
 export function makeFlights() {
   const random = randomFrom(SEED);
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -183,28 +182,12 @@ export function makeFlights() {
   // `from` only sets the clock on the page, to a morning that never was.
   const replay = { from: "2000-01-01T07:00Z", step: STEP_S, steps: STEPS, grid: GRID, tracks: tracks.map(pack) };
 
-  const moment = Math.floor(STEPS / 2);
-  let darts = "";
-  for (const { start, run } of tracks) {
-    const [at, ahead] = [run[moment - start], run[moment - start + 1]];
-    if (!at || !ahead) continue;
-    const scale = ([x, y]) => [(x / GRID) * WIDTH, (y / GRID) * HEIGHT];
-    const [[x, y], [nx, ny]] = [scale(at), scale(ahead)];
-    const length = Math.hypot(nx - x, ny - y) || 1;
-    const [ux, uy] = [((nx - x) / length) * 10, ((ny - y) / length) * 10];
-    const point = (along, across) => `${Math.round(x + ux * along - uy * across)} ${Math.round(y + uy * along + ux * across)}`;
-    darts += `M${point(1, 0)}L${point(-0.85, 0.7)} ${point(-0.45, 0)} ${point(-0.85, -0.7)}z`;
-  }
-  return {
-    replay: `${JSON.stringify(replay)}\n`,
-    still: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}"><path fill="#3ce0ff" stroke="#04070a" stroke-width="2.5" paint-order="stroke" d="${darts}"/></svg>\n`,
-  };
+  return `${JSON.stringify(replay)}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const apps = new URL("../public/apps/", import.meta.url);
-  const { replay, still } = makeFlights();
+  const replay = makeFlights();
   await writeFile(new URL("flight-replay.json", apps), replay);
-  await writeFile(new URL("flight-still.svg", apps), still);
   console.log(`make-flights: ${JSON.parse(replay).tracks.length} invented flights -> public/apps/flight-replay.json`);
 }

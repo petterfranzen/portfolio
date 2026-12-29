@@ -1,17 +1,18 @@
 /**
- * The portfolio's entry point. The page is plain, stacked HTML with its
- * content baked in at build time (vite.config.ts). The motion is CSS; what runs
- * here is the theme switch and the hero's drift towards the pointer, both shared
- * with /how-this-was-built, and the Flight Tracker replay.
+ * The portfolio's entry point. The page is plain, stacked HTML with its content
+ * baked in at build time (vite.config.ts); what runs here is the airspace
+ * behind it and the strip board's replay.
  */
 import "./style.css";
-import { initReplay } from "./replay.js";
-import { initScene } from "./scene.js";
-import { initTheme } from "./theme.js";
+import { initAirspace } from "./airspace.js";
+import { initBoard } from "./board.js";
 
-initTheme();
-initScene();
-initReplay();
-
-/* A readiness flag for tests. */
-document.documentElement.dataset.ready = "true";
+initBoard();
+void initAirspace()
+  .catch(() => false)
+  .then((flying) => {
+    const root = document.documentElement;
+    if (!flying) root.classList.add("still");
+    /* A readiness flag for tests. */
+    root.dataset.ready = "true";
+  });

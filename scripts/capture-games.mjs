@@ -6,10 +6,8 @@
  *   npm run capture:games -- switchyard   # one
  *
  * It opens each game on GitHub Pages like a player, plays it to a good moment
- * on a desktop and on a phone, and writes to public/games/:
- *   <game>-720.webp, <game>-1280.webp     the desktop layout
- *   <game>-phone.webp                     the phone layout
- * plus the 640x400 thumbnail in public/nights/. Runs are seeded and the clock is
+ * on a desktop, and writes to public/games/ <game>-720.webp and <game>-1280.webp,
+ * and the 640x400 thumbnail in public/nights/. Runs are seeded and the clock is
  * simulated, so the same version of a game gives the same pictures.
  *
  * A game that no longer plays the way this script expects fails with a message
@@ -24,7 +22,6 @@ const BASE = (process.env.GAMES_URL ?? "https://petterfranzen.github.io/ghost-in
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 
 const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 };
-const PHONE = { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 /** Clicks a control through the page itself, so nothing in flight can cover it. */
 const press = (page, selector, index = 0) =>
@@ -192,11 +189,9 @@ for (const [name, game] of Object.entries(GAMES)) {
   if (wanted.length && !wanted.includes(name)) continue;
   try {
     const desktop = await shoot(browser, game, DESKTOP);
-    const phone = await shoot(browser, game, PHONE);
     const sizes = [
       await saveWebp(browser, desktop, `${PUBLIC}games/${name}-1280.webp`, 1280, 800, 0.78),
       await saveWebp(browser, desktop, `${PUBLIC}games/${name}-720.webp`, 720, 450, 0.78),
-      await saveWebp(browser, phone, `${PUBLIC}games/${name}-phone.webp`, 390, 780, 0.74),
       await saveWebp(browser, desktop, `${PUBLIC}nights/${game.slug}.webp`, 640, 400, 0.78),
     ];
     console.log(`capture-games: ${name}: ${sizes.map((bytes) => `${Math.round(bytes / 1024)} kB`).join(", ")}`);
