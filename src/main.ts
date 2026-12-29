@@ -1,10 +1,19 @@
 /**
  * The portfolio's entry point. The page is plain, stacked HTML with its content
  * baked in at build time (vite.config.ts); what runs here is the airspace
- * behind it.
+ * behind it, and the lock on the pictures in front.
  */
 import "./style.css";
 import { initAirspace } from "./airspace.js";
+
+// The corners close around a picture as it comes into view.
+const sight = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle("locked", isIntersecting);
+  },
+  { threshold: 0.55 },
+);
+document.querySelectorAll(".frame").forEach((frame) => sight.observe(frame));
 
 void initAirspace()
   .catch(() => false)

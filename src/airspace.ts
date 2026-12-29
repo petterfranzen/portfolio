@@ -3,9 +3,13 @@
  * traffic above it. Scrolling moves the camera from one section's view to the
  * next (src/views.ts); nothing in the page itself is pinned.
  *
+ * A violet lock follows one aircraft at a time and draws where it goes next. It
+ * is the machine's hand on the page: the pictures further down wear the same
+ * corners (style.css), and pointing at an aircraft moves the lock there.
+ *
  * It spares the battery: at most 30 pictures a second unless the page is being
- * scrolled, none at all while the tab is hidden, while only opaque sections are
- * on screen, or while the traffic is paused. Without WebGL 2, without
+ * scrolled, none at all while the tab is hidden, while a game's picture has the
+ * screen, or while the traffic is paused. Without WebGL 2, without
  * JavaScript or with reduced motion, the pictures in the HTML stay instead.
  */
 import { GROUND_VERTEX, groundFragment, MARK_VERTEX, markFragment, TRAIL_FRAGMENT, TRAIL_VERTEX } from "./shaders.js";
@@ -33,6 +37,18 @@ const GAP = 8;
 const FINE = 3;
 const IDLE_MS = 1000 / 31;
 const MAX_PIXELS = 3.4e6;
+
+const VIOLET = [0.647, 0.58, 1];
+/** Half the lock's width in CSS pixels, and how long it takes to close, in ms. */
+const LOCK = 23;
+const LOCK_MS = 380;
+/** The way ahead: how many dashes, and the steps from one to the next. */
+const DASHES = 26;
+const DASH = 0.3;
+/** How often the lock looks for its aircraft's neighbours, in ms. */
+const LOOK_MS = 2400;
+/** How near an aircraft a pointer has to be, in CSS pixels. */
+const REACH = 70;
 
 /** Longitude and latitude to the map's own coordinates (Mercator). */
 const mercator = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
@@ -155,7 +171,24 @@ const MARK = 11;
 const LABEL_WIDE = 40;
 const LABEL_HIGH = 16;
 
-type Painter = { draw(view: View, now: number, width: number, height: number, scale: number): void };
+interface Pointer {
+  x: number;
+  y: number;
+}
+interface Picture {
+  view: View;
+  /** The traffic's clock in steps, and the visitor's in ms. */
+  now: number;
+  time: number;
+  width: number;
+  height: number;
+  scale: number;
+  /** An aircraft the visitor pointed at. */
+  wish: Pointer | null;
+  /** Nothing else will move, so the lock is drawn closed. */
+  settled: boolean;
+}
+type Painter = { draw(picture: Picture): void };
 
 function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Track[]): Painter | null {
   const ground = program(gl, GROUND_VERTEX, groundFragment(CITIES.length / 3));
@@ -206,7 +239,7 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
   gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
   attributes([3, 3, 3, 4], false);
 
-  const marks = new Float32Array((tracks.length * 4 + AIRPORTS.length * 2) * MARK);
+  const marks = new Float32Array((tracks.length * 4 + AIRPORTS.length * 2 + DASHES + 4) * MARK);
   const markArray = gl.createVertexArray();
   const markBuffer = gl.createBuffer();
   gl.bindVertexArray(markArray);
@@ -218,8 +251,13 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+  /** The aircraft the lock is on, since when, and those it is linked to. */
+  let [held, since, links, looked]: [number, number, number[], number] = [-1, 0, [], 0];
+  /** The visitor chose it: then it may wander over the whole screen. */
+  let chosen = false;
+
   return {
-    draw(view, now, width, height, scale) {
+    draw({ view, now, time, width, height, scale, wish, settled }) {
       const [sin, cos] = [Math.sin(view.tilt), Math.cos(view.tilt)];
       const f = view.f * height;
       const [cx, cy] = [view.cx * width, view.cy * height];
@@ -254,8 +292,8 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
       let count = 0;
       const add = (x: number, y: number, a: number, b: number, ux: number, uy: number, kind: number, rgb: readonly number[], alpha: number) =>
         marks.set([x, y, a, b, ux, uy, kind, rgb[0], rgb[1], rgb[2], alpha], MARK * count++);
-      const planes: { at: Point; ahead: Point; below: Point; rgb: number[]; seen: number }[] = [];
-      for (const { points, phase } of tracks) {
+      const planes: { id: number; flown: number; left: number; at: Point; ahead: Point; below: Point; rgb: number[]; seen: number }[] = [];
+      for (const [id, { points, phase }] of tracks.entries()) {
         const length = points.length - 1;
         const loop = length + GAP;
         const flown = (((now + phase) % loop) + loop) % loop;
@@ -268,7 +306,7 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
         const below = project(here[0], here[1], 0);
         if (!at || !below || !from || !to || at[0] < -40 || at[0] > width + 40) continue;
         const seen = Math.min(1, flown / 0.8, (length - flown) / 0.8);
-        planes.push({ at, below, rgb: heightColour(here[2]), seen, ahead: [to[0] - from[0], to[1] - from[1], 0] });
+        planes.push({ id, flown, left: length - flown, at, below, rgb: heightColour(here[2]), seen, ahead: [to[0] - from[0], to[1] - from[1], 0] });
       }
       planes.sort((a, b) => b.at[2] - a.at[2]);
       for (const { at, below, rgb, seen } of planes) {
@@ -281,6 +319,67 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
         const r = Math.min(26, 9 / at[2]);
         add(at[0], at[1], r, r, 1, 0, 0, rgb, 0.42 * seen);
       }
+
+      // The lock. It keeps its aircraft for as long as that is in the clear.
+      const [fx, fy] = [view.fx * width, view.fy * height];
+      const off = ({ at }: { at: Point }) => Math.hypot((at[0] - fx) / width, ((at[1] - fy) / height) * 1.6);
+      const inside = ({ at }: { at: Point }) => at[0] > 0 && at[0] < width && at[1] > 0 && at[1] < height;
+      const nearest = (list: typeof planes, far: (plane: (typeof planes)[number]) => number) =>
+        list.reduce<(typeof planes)[number] | undefined>((best, plane) => (best && far(best) <= far(plane) ? best : plane), undefined);
+      const take = (id: number) => {
+        [held, since, looked] = [id, time, 0];
+      };
+      const shown = ease(view.lock * 2 - 1);
+      let target = planes.find(({ id }) => id === held);
+      if (!shown) {
+        held = -1;
+        target = undefined;
+      } else {
+        if (wish) {
+          const far = ({ at }: { at: Point }) => Math.hypot(at[0] - wish.x, at[1] - wish.y);
+          const wished = nearest(planes.filter((plane) => plane.left > 0.8 && far(plane) < REACH), far);
+          if (wished && wished.id !== held) {
+            take(wished.id);
+            chosen = true;
+            target = wished;
+          }
+        }
+        if (!target || target.left < 0.6 || !inside(target) || (!chosen && off(target) > 0.38)) {
+          const free = planes.filter((plane) => plane.left > 4 && plane.flown > 1 && inside(plane) && off(plane) < 0.3);
+          // Rather a near one than a far one.
+          target = nearest(free, (plane) => off(plane) + plane.at[2] * 0.25);
+          take(target?.id ?? -1);
+          chosen = false;
+        }
+      }
+      if (target) {
+        const { at, flown, left } = target;
+        const closed = settled ? 1 : ease((time - since) / LOCK_MS);
+        const line = (a: Point, b: Point, wide: number, alpha: number) => {
+          const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (long > 0.5) add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, long / 2, wide, (b[0] - a[0]) / long, (b[1] - a[1]) / long, 6, VIOLET, alpha * shown * closed);
+        };
+        // Where it goes next. The dashes lie still and the aircraft flies over them.
+        const { points } = tracks[target.id];
+        const first = Math.ceil(flown / DASH);
+        for (let i = 0; i < DASHES * closed; i++) {
+          const step = (first + i) * DASH;
+          if (step + DASH / 2 > flown + left) break;
+          const [a, b] = [project(...along(points, step)), project(...along(points, step + DASH / 2))];
+          if (a && b && Math.hypot(a[0] - at[0], a[1] - at[1]) > LOCK) line(a, b, 1.4, 1 - i / DASHES);
+        }
+        // The traffic it has to keep clear of.
+        if (!looked || time - looked > LOOK_MS) {
+          looked = time || 1;
+          const far = (plane: (typeof planes)[number]) => Math.hypot(plane.at[0] - at[0], plane.at[1] - at[1]);
+          links = planes.filter((plane) => plane !== target && far(plane) > LOCK * 2 && far(plane) < height * 0.4)
+            .sort((a, b) => far(a) - far(b)).slice(0, 3).map(({ id }) => id);
+        }
+        for (const other of planes) if (links.includes(other.id)) line(at, other.at, 0.6, 0.6 * other.seen);
+        const r = LOCK * mix(3.2, 1, closed);
+        add(at[0], at[1], r, r, 1, 0, 5, VIOLET, shown * closed);
+        target.rgb = [1, 1, 1];
+      }
       for (const { at, ahead, rgb, seen } of planes) {
         const l = Math.hypot(ahead[0], ahead[1]) || 1;
         const r = Math.max(2.4, Math.min(11, 3.6 / at[2]));
@@ -292,7 +391,7 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
         const p = project(x, y, 0);
         if (!name || !named || !p || p[0] > width - 34 || p[0] < 4) continue;
         add(p[0], p[1], 5, 5 * mix(0.45, 1, Math.max(0, sin) ** 2), 1, 0, 4, [1, 1, 1], named);
-        add(p[0] + 10 + LABEL_WIDE / 2, p[1], LABEL_WIDE / 2, LABEL_HIGH / 2, 1, 0, 5 + NAMES.indexOf(name), [1, 1, 1], named);
+        add(p[0] + 10 + LABEL_WIDE / 2, p[1], LABEL_WIDE / 2, LABEL_HIGH / 2, 1, 0, 7 + NAMES.indexOf(name), [1, 1, 1], named);
       }
 
       mark.use();
@@ -318,6 +417,9 @@ const between = (a: View, b: View, t: number): View => ({
   cy: mix(a.cy, b.cy, t),
   haze: mix(a.haze, b.haze, t),
   city: mix(a.city, b.city, t),
+  fx: mix(a.fx, b.fx, t),
+  fy: mix(a.fy, b.fy, t),
+  lock: mix(a.lock, b.lock, t),
 });
 
 async function load(canvas: HTMLCanvasElement) {
@@ -353,11 +455,11 @@ export async function initAirspace(): Promise<boolean> {
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-view]")];
   const buttons = [...document.querySelectorAll<HTMLButtonElement>(".pause")];
-  const onScreen = new Set<Element>();
-  let stops: { at: number; view: View }[] = [];
+  let stops: { at: number; view: View; rests: boolean }[] = [];
   let [width, height, sharpness, scale] = [0, 0, Infinity, 1];
   let [now, camera, moving, before, painted] = [OPENING, NaN, 0, 0, 0];
   let paused = false;
+  let wish: Pointer | null = null;
   let frame = 0;
 
   const measure = () => {
@@ -372,7 +474,7 @@ export async function initAirspace(): Promise<boolean> {
     stops = sections.map((section) => {
       const box = section.getBoundingClientRect();
       const at = box.top + scrollY + box.height / 2 - middle;
-      return { at: Math.max(0, Math.min(last, at)), view: VIEWS[section.dataset.view!][wide] };
+      return { at: Math.max(0, Math.min(last, at)), rests: section.matches(".game"), view: VIEWS[section.dataset.view!][wide] };
     });
   };
   const viewAt = (y: number) => {
@@ -381,6 +483,14 @@ export async function initAirspace(): Promise<boolean> {
     if (i < 0) return stops[stops.length - 1].view;
     const [a, b] = [stops[i - 1], stops[i]];
     return between(a.view, b.view, ease((y - a.at) / (b.at - a.at)));
+  };
+
+  /** A game's framed picture has the screen: the traffic behind it can wait. */
+  const resting = () =>
+    stops.reduce((a, b) => (Math.abs(b.at - scrollY) < Math.abs(a.at - scrollY) ? b : a)).rests;
+  const show = (time: number, settled: boolean) => {
+    paint?.draw({ view: viewAt(camera), now, time, width, height, scale, wish, settled });
+    wish = null;
   };
 
   // A device that cannot keep up gets fewer pixels, within about a second. One
@@ -414,7 +524,7 @@ export async function initAirspace(): Promise<boolean> {
 
   const tick = (time: number) => {
     frame = 0;
-    if (!paint || document.hidden || !onScreen.size) {
+    if (!paint || document.hidden) {
       before = 0;
       return;
     }
@@ -432,9 +542,10 @@ export async function initAirspace(): Promise<boolean> {
     before = time;
     if (!paused) now += (Math.min(passed, 100) / 1000) * STEPS_PER_SECOND;
     camera = steering && passed ? mix(camera, scrollY, 1 - Math.exp(-Math.min(passed, 100) / 70)) : scrollY;
-    paint.draw(viewAt(camera), now, width, height, scale);
+    const still = !lively && (paused || resting());
+    show(time, still);
     root.dataset.frames = String(Number(root.dataset.frames ?? 0) + 1);
-    if (!paused || lively) frame = requestAnimationFrame(tick);
+    if (!still) frame = requestAnimationFrame(tick);
     else before = 0;
   };
   const wake = () => {
@@ -443,18 +554,18 @@ export async function initAirspace(): Promise<boolean> {
   /** Draws at once: resizing a canvas empties it, and a pause must not leave it so. */
   const refit = () => {
     measure();
-    if (paint) paint.draw(viewAt(scrollY), now, width, height, scale);
+    camera = scrollY;
+    show(performance.now(), paused);
     wake();
   };
 
-  const watch = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) onScreen[isIntersecting ? "add" : "delete"](target);
-    // Coming back from an opaque section, the camera is already there.
-    if (!frame) camera = NaN;
+  // Pointing at an aircraft, or tapping it, puts the lock on it.
+  const point = ({ clientX, clientY }: PointerEvent) => {
+    wish = { x: clientX, y: clientY };
     wake();
-    // A pixel in from the edges: a section that only touches the screen is not on it.
-  }, { rootMargin: "-1px" });
-  sections.forEach((section) => watch.observe(section));
+  };
+  addEventListener("pointermove", (event) => event.pointerType === "mouse" && point(event), { passive: true });
+  addEventListener("pointerdown", point, { passive: true });
 
   for (const button of buttons) {
     button.hidden = false;

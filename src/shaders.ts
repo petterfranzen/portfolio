@@ -46,7 +46,7 @@ void main() {
     float inside = smoothstep(0., .012, p.y) * smoothstep(0., .02, p.x) * smoothstep(1., .98, p.x) * smoothstep(.625, .605, p.y);
     float l = land(p, lod);
     float isLand = smoothstep(.46, .54, l) * inside;
-    c = mix(mix(vec3(6., 10., 17.), vec3(4., 17., 25.), inside), vec3(74., 9., 24.), isLand);
+    c = mix(mix(vec3(6., 10., 17.), vec3(4., 17., 25.), inside), vec3(46., 8., 23.), isLand);
     if (inside > 0.) {
       float q = max(px * 1.6, .0002);
       float edge = min(1., length(vec2(land(p + vec2(q, 0.), lod) - land(p - vec2(q, 0.), lod),
@@ -179,9 +179,17 @@ void main() {
   } else if (vKind < 4.5) {  // an airport, a ring
     float ring = cover(.75 - abs(r - .85) * vHalf.y) * vColour.a;
     colour = vec4(vec3(ring), ring);
+  } else if (vKind < 5.5) {  // the lock: four corners
+    vec2 p = abs(vAt);
+    float side = max(p.x - vHalf.x, p.y - vHalf.y);
+    float a = cover(1.1 - abs(side + 1.5)) * step(vHalf.x * .45, min(p.x, p.y)) * vColour.a;
+    colour = vec4(vColour.rgb * a, a);
+  } else if (vKind < 6.5) {  // a straight line
+    float a = clamp(vHalf.y + .5 - abs(vAt.y), 0., 1.) * step(abs(unit.x), 1.) * vColour.a;
+    colour = vec4(vColour.rgb * a, a);
   } else {                   // its name
     vec2 uv = unit * .5 + .5;
-    float a = texture(uText, vec2(uv.x, (uv.y + vKind - 5.) / ${labels}.)).a * vColour.a * step(r, 9.);
+    float a = texture(uText, vec2(uv.x, (uv.y + vKind - 7.) / ${labels}.)).a * vColour.a * step(r, 9.);
     a *= step(abs(unit.x), 1.) * step(abs(unit.y), 1.);
     colour = vec4(vec3(a), a);
   }

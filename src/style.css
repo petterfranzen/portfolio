@@ -1,6 +1,7 @@
 /*
  * One dark page above a dark map. The scene is a fixed canvas behind the
- * content; `.view` sections let it through, `.solid` ones cover it.
+ * content. Violet belongs to the machine: its lock on the traffic, and the same
+ * four corners around the pictures.
  */
 
 /* The heading face. Swap the file and nothing else changes. */
@@ -117,7 +118,7 @@ h1 {
   letter-spacing: -0.035em;
 }
 h2 {
-  font-size: clamp(2.5rem, 11.5vw, 5rem);
+  font-size: clamp(2.75rem, 14vw, 5.5rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -173,8 +174,7 @@ h3 {
   display: none;
 }
 
-.view,
-.solid {
+.view {
   position: relative;
   padding: 80px var(--pad);
 }
@@ -184,12 +184,9 @@ h3 {
   min-height: 100vh;
   min-height: 100svh;
 }
-.solid {
-  background: var(--bg);
-}
 /* Clear air between the sections: here the camera flies. */
 .view + .view {
-  margin-top: 45vh;
+  margin-top: 22vh;
 }
 .still .view + .view,
 html:not(.js) .view + .view {
@@ -274,10 +271,9 @@ html:not(.js) .view + .view {
 }
 .button {
   display: grid;
-  flex: 1 1 auto;
   place-items: center;
   min-height: 52px;
-  padding: 0 16px;
+  padding: 0 24px;
   background: var(--cyan);
   clip-path: var(--cut);
   color: #0a0f14;
@@ -286,9 +282,28 @@ html:not(.js) .view + .view {
   text-decoration: none;
   white-space: nowrap;
 }
+/* Outlined: the project buttons are the ones that shine. */
+.ghost {
+  position: relative;
+  min-height: 48px;
+  background: var(--cyan);
+  color: var(--text);
+}
+.ghost::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: #071019;
+  clip-path: var(--cut);
+}
 .button:hover {
   background: #fff;
   color: #000;
+}
+.ghost:hover::before,
+.ghost:focus-visible::before {
+  display: none;
 }
 /* An outline would be cut off with the corners. */
 .button:focus-visible {
@@ -332,79 +347,93 @@ html:not(.js) .view + .view {
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* Dinner planner, over Stockholm at night. */
-.dinner {
+/* Pictures the machine has its eye on: Dinner planner over Stockholm, the games. */
+.dinner,
+.game {
   --shade: linear-gradient(rgb(5 6 11 / 0.35), rgb(5 6 11 / 0.8) 70%);
+  gap: 34px;
+  padding-block: 40px;
+}
+.dinner {
   --cyan: var(--amber);
-  padding-bottom: 40px;
 }
 .dinner h2 {
   color: var(--amber);
 }
-.tonight {
-  flex: 1 1 0;
-  width: calc(100% + 2 * var(--pad) - 8px);
-  max-width: none;
-  min-height: 0;
-  margin: 0 calc(4px - var(--pad));
-  object-fit: contain;
-}
-
-/* The games: the playing field, and the words on the game's own colour. */
-.game {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding-block: 0 40px;
-}
 .switchyard {
-  --bg: #13242c;
   --cyan: #f4b83a;
 }
 .sunhouse {
-  --bg: #2c1b17;
   --cyan: #f79a3e;
 }
-.field {
+.dinner .words,
+.game .words {
+  margin-top: 0;
+}
+.frame {
   position: relative;
   flex: 1 1 0;
-  min-height: 15rem;
-  margin: 0 calc(-1 * var(--pad));
-  overflow: hidden;
+  min-height: 14rem;
 }
-.field img {
+.frame img {
   position: absolute;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+}
+.field img {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
   object-fit: cover;
 }
 .sunhouse .field img {
   object-position: 50% 100%;
 }
-.game .words {
-  margin-top: 0;
+/* The lock: four corners, two strokes each. */
+.frame::after {
+  --stroke: linear-gradient(var(--violet), var(--violet));
+  content: "";
+  position: absolute;
+  inset: -11px;
+  background:
+    var(--stroke) 0 0 / 30px 2px, var(--stroke) 0 0 / 2px 30px,
+    var(--stroke) 100% 0 / 30px 2px, var(--stroke) 100% 0 / 2px 30px,
+    var(--stroke) 0 100% / 30px 2px, var(--stroke) 0 100% / 2px 30px,
+    var(--stroke) 100% 100% / 30px 2px, var(--stroke) 100% 100% / 2px 30px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .frame::after {
+    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+  }
+  .js .frame:not(.locked)::after {
+    opacity: 0;
+    transform: scale(0.3);
+  }
 }
 
 /* The rest of the lab: pictures, and two lines. */
-.more {
-  padding-block: 0 72px;
-  text-wrap: balance;
-}
 .strip {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 0 calc(-1 * var(--pad)) 28px;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 calc(-1 * var(--pad)) 20px;
 }
 .strip img {
   width: 100%;
+}
+.strip img:nth-child(n + 4) {
+  display: none;
+}
+.more {
+  display: grid;
+  justify-items: start;
 }
 .more a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font-size: 1.125rem;
+  text-decoration-color: var(--violet);
 }
 
 /* Lists of steps, on /how-this-was-built/. */
@@ -444,12 +473,15 @@ html:not(.js) .view + .view {
   color: var(--muted);
 }
 .signoff {
-  justify-content: flex-end;
-  --shade: linear-gradient(var(--bg), transparent 24%);
+  --shade: linear-gradient(rgb(5 6 11 / 0.8), rgb(5 6 11 / 0.7) 34%, transparent 48%);
+  padding-block: 0 calc(28px + env(safe-area-inset-bottom));
+}
+.signoff > .actions {
+  margin-top: auto;
 }
 .signoff::before {
-  inset: 0;
-  mask-image: none;
+  bottom: 0;
+  mask-image: linear-gradient(transparent, #000 18vh);
 }
 .site-footer {
   position: relative;
@@ -570,9 +602,6 @@ html:not(.js) .view + .view {
   .view .foot {
     padding-top: 14px;
   }
-  .button {
-    flex: none;
-  }
   .dinner,
   .game {
     flex-direction: row-reverse;
@@ -580,7 +609,7 @@ html:not(.js) .view + .view {
     gap: 5vw;
     padding-block: 0;
   }
-  .game {
+  .switchyard {
     flex-direction: row;
   }
   .game h2 {
@@ -591,17 +620,15 @@ html:not(.js) .view + .view {
     width: auto;
     margin: 0;
   }
-  .tonight {
-    width: 0;
-    max-height: 90vh;
-    margin: 0;
-  }
-  .game .field {
+  .frame {
     align-self: stretch;
-    margin-right: 0;
+    margin-block: 28px;
   }
   .strip {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .strip img:nth-child(n) {
+    display: block;
   }
 }
 
@@ -610,15 +637,11 @@ html:not(.js) .view + .view {
     --pad: clamp(48px, 7vw, 120px);
     font-size: 17px;
   }
-  .view,
-  .solid {
+  .view {
     padding-block: 112px;
   }
-  .game {
-    padding-block: 0 48px;
-  }
-  .more {
-    padding-block: 0 96px;
+  .signoff {
+    padding-block: 0 64px;
   }
   .hero {
     padding-block: 26px 22px;
@@ -634,7 +657,6 @@ html:not(.js) .view + .view {
     font-size: 1.125rem;
   }
   .button {
-    flex: none;
     padding: 0 28px;
     font-size: 1.125rem;
   }
@@ -647,43 +669,27 @@ html:not(.js) .view + .view {
   .words {
     width: auto;
   }
-  .dinner {
+  .dinner,
+  .game {
     flex-direction: row-reverse;
     align-items: center;
-    gap: 4vw;
+    gap: 6vw;
     padding-block: 40px;
-    --shade: linear-gradient(90deg, rgb(5 6 11 / 0.76), rgb(5 6 11 / 0.3));
-  }
-  .dinner .words {
-    margin: 0;
-  }
-  .tonight {
-    width: 0;
-    max-height: 84vh;
-    margin: 0 -3vw 0 0;
+    --shade: linear-gradient(90deg, rgb(5 6 11 / 0.8), rgb(5 6 11 / 0.4));
   }
   .switchyard {
     flex-direction: row;
-    align-items: center;
-    gap: 5vw;
-    padding-block: 0;
   }
-  .switchyard .field {
-    align-self: stretch;
-    margin-right: 0;
-  }
-  .sunhouse .words {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-  .sunhouse .actions {
-    grid-area: 1 / 2 / 3 / 3;
-    margin: 0;
+  .frame {
+    aspect-ratio: 3 / 2;
+    max-height: 76vh;
   }
   .strip {
     grid-template-columns: repeat(6, 1fr);
-    margin-bottom: 48px;
+    margin-bottom: 32px;
+  }
+  .strip img:nth-child(n) {
+    display: block;
   }
   .more a {
     font-size: 1.375rem;
@@ -768,15 +774,13 @@ html:not(.js) .view + .view {
   .topnav,
   .skip-link,
   .credit,
-  .field,
-  .tonight,
+  .frame,
   .strip,
   .signoff,
   .site-footer {
     display: none !important;
   }
   .view,
-  .solid,
   .about,
   .about section {
     display: block;

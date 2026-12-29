@@ -55,7 +55,7 @@ await check("the page renders its sections and the name", async () => {
   const { context, page } = await open();
   assert.match(await page.title(), /Petter Franzén/);
   assert.equal((await page.locator("h1").innerText()).replace(/\s+/g, " ").trim(), "Petter Franzén");
-  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "more", "contact"]) {
+  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "contact"]) {
     assert.equal(await page.locator(`#${id}`).count(), 1, `missing #${id}`);
   }
   const text = await page.locator("body").innerText();
@@ -209,7 +209,7 @@ const show = async (page, selector) => {
   await page.waitForTimeout(400);
 };
 
-await check("the aircraft fly, stop when paused, and rest when covered or hidden", async () => {
+await check("the aircraft fly, stop when paused, and rest behind a game or in a hidden tab", async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const { context, page } = await open({ viewport });
     assert.equal(await page.locator("html.flying").count(), 1, "the scene did not start");
@@ -221,9 +221,9 @@ await check("the aircraft fly, stop when paused, and rest when covered or hidden
     assert.equal(await pause.getAttribute("aria-label"), "Play the traffic");
     await pause.click();
     assert.ok(await draws(page), "playing does not start it again");
-    await page.locator("#switchyard").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    await show(page, "#switchyard");
     await page.waitForTimeout(600);
-    assert.equal(await draws(page), false, "it keeps drawing behind an opaque section");
+    assert.equal(await draws(page), false, "it keeps drawing while a game has the screen");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(300);
     assert.ok(await draws(page), "it does not wake up again");
@@ -236,6 +236,31 @@ await check("the aircraft fly, stop when paused, and rest when covered or hidden
     assert.equal(await draws(page), false, "it keeps drawing in a hidden tab");
     await context.close();
   }
+});
+
+await check("the corners close around a project's picture, and are there without motion", async () => {
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const { context, page } = await open({ reducedMotion, viewport: { width: 390, height: 844 } });
+    for (const id of ["dinner", "switchyard", "sunhouse"]) {
+      await show(page, `#${id} .frame`);
+      await page.waitForTimeout(400);
+      const corners = await page.locator(`#${id} .frame`).evaluate((el) => {
+        const { opacity, transform } = getComputedStyle(el, "::after");
+        return `${opacity} ${transform.replace("matrix(1, 0, 0, 1, 0, 0)", "none")}`;
+      });
+      assert.equal(corners, "1 none", `#${id}, ${reducedMotion}`);
+    }
+    await context.close();
+  }
+});
+
+await check("project names fit a narrow phone", async () => {
+  const { context, page } = await open({ viewport: { width: 320, height: 568 } });
+  for (const h2 of await page.locator("main h2").all()) {
+    const [wide, room] = await h2.evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    assert.ok(wide <= room, `${await h2.innerText()} is ${wide}px in ${room}px`);
+  }
+  await context.close();
 });
 
 await check("reduced motion gets a still page with everything visible", async () => {
@@ -373,9 +398,9 @@ await check("the page is short: at most 120 words, credits aside", async () => {
 await check("the other experiments are counted from the data, and the agents' story is linked", async () => {
   const { experiments } = JSON.parse(readFileSync(new URL("../src/experiments.generated.json", import.meta.url), "utf8"));
   const { context, page } = await open();
-  const pool = page.locator("#more a[href='https://petterfranzen.github.io/ghost-in-the-machine/']");
+  const pool = page.locator("#contact a[href='https://petterfranzen.github.io/ghost-in-the-machine/']");
   assert.equal(await pool.innerText(), `${experiments.length - 2} smaller experiments`);
-  assert.equal(await page.locator("#more a[href='/how-this-was-built/']").count(), 1);
+  assert.equal(await page.locator("#contact a[href='/how-this-was-built/']").count(), 1);
   await context.close();
 });
 

@@ -20,7 +20,7 @@
     <canvas class="airspace" data-land="/apps/land.webp" data-tracks="/apps/flight-replay.json" aria-hidden="true"></canvas>
 
     <main id="main">
-      <!-- The opening: who, and the two live apps, above Scandinavia -->
+      <!-- The opening: who, above Scandinavia -->
       <section class="hero view" id="top" data-view="top" aria-labelledby="name">
         <picture class="poster" aria-hidden="true">
           <source media="(orientation: portrait)" srcset="/scene/top-phone.webp" width="780" height="1688" />
@@ -31,8 +31,8 @@
         <p class="pitch">A few things from my lab.</p>
         <div class="foot">
           <p class="actions">
-            <a class="button" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="button ghost" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="button ghost" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </p>
           <p class="note credit">
             <button class="pause" type="button" aria-label="Pause the traffic" hidden></button>
@@ -64,7 +64,9 @@
           <source media="(orientation: portrait)" srcset="/scene/dinner-phone.webp" width="780" height="1688" />
           <img src="/scene/dinner.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
         </picture>
-        <img class="tonight" src="/apps/dinner-tonight.webp" width="900" height="680" loading="lazy" decoding="async" alt="Drawings of noodles, shrimp, pak choi, lime and chilli." />
+        <div class="frame">
+          <img class="tonight" src="/apps/dinner-tonight.webp" width="900" height="680" loading="lazy" decoding="async" alt="Drawings of noodles, shrimp, pak choi, lime and chilli." />
+        </div>
         <div class="words">
           <h2 id="dinner-title">Dinner <br />planner</h2>
           <p class="line">The week's dinners, and one shopping list.</p>
@@ -74,11 +76,13 @@
         </div>
       </section>
 
-      <section class="solid game switchyard" id="switchyard" aria-labelledby="switchyard-title">
-        <picture class="field">
-          <source media="(orientation: portrait)" srcset="/games/switchyard-phone.webp" width="786" height="1200" />
-          <img src="/games/switchyard.webp" width="1600" height="1045" loading="lazy" decoding="async" alt="A rail yard mid-game: runaway wagons on the track, cranes and brakes beside it." />
-        </picture>
+      <section class="view game switchyard" id="switchyard" data-view="switchyard" aria-labelledby="switchyard-title">
+        <div class="frame">
+          <picture class="field">
+            <source media="(orientation: portrait)" srcset="/games/switchyard-phone.webp" width="786" height="1200" />
+            <img src="/games/switchyard.webp" width="1600" height="1045" loading="lazy" decoding="async" alt="A rail yard mid-game: runaway wagons on the track, cranes and brakes beside it." />
+          </picture>
+        </div>
         <div class="words">
           <h2 id="switchyard-title">Switchyard</h2>
           <p class="line">Tower defence in a rail yard.</p>
@@ -88,11 +92,13 @@
         </div>
       </section>
 
-      <section class="solid game sunhouse" id="sunhouse" aria-labelledby="sunhouse-title">
-        <picture class="field">
-          <source media="(orientation: portrait)" srcset="/games/sunhouse-phone.webp" width="900" height="1200" />
-          <img src="/games/sunhouse.webp" width="1600" height="687" loading="lazy" decoding="async" alt="Marigolds and wheat growing in a glasshouse in the sun." />
-        </picture>
+      <section class="view game sunhouse" id="sunhouse" data-view="sunhouse" aria-labelledby="sunhouse-title">
+        <div class="frame">
+          <picture class="field">
+            <source media="(orientation: portrait)" srcset="/games/sunhouse-phone.webp" width="900" height="1200" />
+            <img src="/games/sunhouse.webp" width="1600" height="687" loading="lazy" decoding="async" alt="Marigolds and wheat growing in a glasshouse in the sun." />
+          </picture>
+        </div>
         <div class="words">
           <h2 id="sunhouse-title">Sunhouse</h2>
           <p class="line">A deck-builder in a glasshouse.</p>
@@ -102,7 +108,11 @@
         </div>
       </section>
 
-      <section class="solid more" id="more" aria-label="More from the lab">
+      <section class="view signoff" id="contact" data-view="signoff" aria-label="More, and contact">
+        <picture class="poster" aria-hidden="true">
+          <source media="(orientation: portrait)" srcset="/scene/signoff-phone.webp" width="780" height="1688" />
+          <img src="/scene/signoff.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+        </picture>
         <div class="strip" aria-hidden="true">
           <img src="/nights/2026-11-15-hot-spring.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
           <img src="/nights/2026-11-10-snow-garden.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
@@ -111,18 +121,13 @@
           <img src="/nights/2026-11-16-fairy-ring.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
           <img src="/nights/2026-11-09-low-tide.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
         </div>
-        <p><a href="https://petterfranzen.github.io/ghost-in-the-machine/" target="_blank" rel="noopener noreferrer"><!--more-count--> smaller experiments</a></p>
-        <p><a href="/how-this-was-built/">The lab ran AI agents as a small team</a></p>
-      </section>
-
-      <section class="view signoff" id="contact" data-view="signoff" aria-label="Contact">
-        <picture class="poster" aria-hidden="true">
-          <source media="(orientation: portrait)" srcset="/scene/signoff-phone.webp" width="780" height="1688" />
-          <img src="/scene/signoff.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
-        </picture>
+        <p class="more">
+          <a href="https://petterfranzen.github.io/ghost-in-the-machine/" target="_blank" rel="noopener noreferrer"><!--more-count--> smaller experiments</a>
+          <a href="/how-this-was-built/">The lab ran AI agents as a small team</a>
+        </p>
         <p class="actions">
-          <a class="button" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="button ghost" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="button ghost" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </p>
       </section>
     </main>

@@ -8,9 +8,8 @@ explains the crew behind it. No framework.
 - **Opening** — the name, titles, GitHub and LinkedIn.
 - **Flight tracker, Dinner planner, Switchyard, Sunhouse** — one screen each: a
   picture, the name, one line and one button.
-- **More from the lab** — a strip of pictures, a link to the other experiments
-  and one to the story of the agents.
-- **Sign-off** — GitHub and LinkedIn.
+- **Sign-off** — a strip of pictures, a link to the other experiments, one to the
+  story of the agents, GitHub and LinkedIn.
 
 The page is meant to be short: the smoke test fails above 120 words, credits
 aside.
@@ -20,11 +19,14 @@ Printed, the main page is a one-sheet summary without pictures.
 ## The scene
 
 `src/airspace.ts` draws the map and the aircraft in WebGL 2 on one fixed canvas,
-without a library. Sections marked `data-view` let it show through, and
+without a library. Every section lets it show through, and
 `src/views.ts` says where the camera is for each, on a phone and on a wide
 screen. The page itself scrolls normally: nothing is pinned.
 
-- It rests when an opaque section covers it, when the tab is hidden and when the
+- Violet belongs to the machine. Its lock follows one aircraft at a time, shows
+  where that one goes next, and moves to another that a visitor points at or
+  taps. The same four corners close around the project pictures (`.frame`).
+- It rests while a game has the screen, when the tab is hidden and when the
   visitor pauses it, and draws at half rate when nobody is scrolling.
 - A device that cannot keep up gets fewer pixels.
 - With reduced motion, without JavaScript, without WebGL 2 or when a file fails
@@ -102,7 +104,7 @@ scripts.
 
 ## Tech
 
-**Vite + vanilla TypeScript**, no UI framework. The only script is the scene. No third-party runtime requests.
+**Vite + vanilla TypeScript**, no UI framework. The only script is the scene and the corners. No third-party runtime requests.
 
 ## Project structure
 
