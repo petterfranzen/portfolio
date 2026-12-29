@@ -69,7 +69,8 @@ await check("only public, ready apps are linked", async () => {
   assert.ok(hrefs.some((href) => href.startsWith("https://flight.marblehouse.tech")));
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
-  assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|dinner|localhost/i.test(href)));
+  assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|localhost/i.test(href)));
+  for (const href of hrefs.filter((href) => /dinner/i.test(href))) assert.equal(href, "https://dinner.marblehouse.tech/");
   await context.close();
 });
 
@@ -360,6 +361,7 @@ await check("the Flight Tracker section has its picture, facts and live link", a
   assert.match((await img.getAttribute("alt")) ?? "", /Flight Tracker/);
   assert.equal(await page.locator(".facts li").count(), 3);
   assert.equal(await page.locator(".flight a.button[href^='https://flight.']").count(), 1);
+  assert.equal(await page.locator(".flight a.button[href^='https://dinner.']").count(), 1);
   await context.close();
 });
 
