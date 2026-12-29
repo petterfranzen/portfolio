@@ -55,7 +55,7 @@ await check("the page renders its sections and the name", async () => {
   const { context, page } = await open();
   assert.match(await page.title(), /Petter Franzén/);
   assert.equal((await page.locator("h1").innerText()).replace(/\s+/g, " ").trim(), "Petter Franzén");
-  for (const id of ["top", "flight", "dinner", "games", "experiments", "section9", "contact"]) {
+  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "more", "contact"]) {
     assert.equal(await page.locator(`#${id}`).count(), 1, `missing #${id}`);
   }
   const text = await page.locator("body").innerText();
@@ -77,8 +77,6 @@ await check("only public, ready apps are linked", async () => {
     /^https:\/\/www\.linkedin\.com\/in\/petterf\/$/,
     /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\//,
     /^https:\/\/github\.com\/petterfranzen$/,
-    /^https:\/\/github\.com\/petterfranzen\/agent-manager\/blob\/main\/docs\/DECISIONS\.md$/,
-    /^https:\/\/github\.com\/petterfranzen\/(portfolio|flight-tracker|dinner-planner|ghost-in-the-machine)\/pull\/\d+$/,
   ];
   for (const href of hrefs) assert.ok(allowed.some((rule) => rule.test(href)), `unexpected link: ${href}`);
   await context.close();
@@ -182,18 +180,17 @@ await check("nothing in the content is pinned, and scrolling stays smooth above 
 
 await check("the links at the top stay on one line and inside the gutters at 320px", async () => {
   const { context, page } = await open({ viewport: { width: 320, height: 568 } });
-  for (const path of ["/", "/how-this-was-built/"]) {
-    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-    const boxes = await page.locator(".topnav a").evaluateAll((links) =>
-      links.map((link) => {
-        const { left, right, height } = link.getBoundingClientRect();
-        return { left, right, height };
-      }),
-    );
-    for (const { left, right, height } of boxes) {
-      assert.ok(left >= 15.5 && right <= 304.5, `${path}: a link runs from ${left} to ${right}`);
-      assert.ok(height >= 44 && height < 46, `${path}: a link is ${height}px tall`);
-    }
+  const path = "/how-this-was-built/";
+  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  const boxes = await page.locator(".topnav a").evaluateAll((links) =>
+    links.map((link) => {
+      const { left, right, height } = link.getBoundingClientRect();
+      return { left, right, height };
+    }),
+  );
+  for (const { left, right, height } of boxes) {
+    assert.ok(left >= 15.5 && right <= 304.5, `${path}: a link runs from ${left} to ${right}`);
+    assert.ok(height >= 44 && height < 46, `${path}: a link is ${height}px tall`);
   }
   await context.close();
 });
@@ -224,7 +221,7 @@ await check("the aircraft fly, stop when paused, and rest when covered or hidden
     assert.equal(await pause.getAttribute("aria-label"), "Play the traffic");
     await pause.click();
     assert.ok(await draws(page), "playing does not start it again");
-    await page.locator("#section9 h2").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+    await page.locator("#switchyard").evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
     await page.waitForTimeout(600);
     assert.equal(await draws(page), false, "it keeps drawing behind an opaque section");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -247,9 +244,8 @@ await check("reduced motion gets a still page with everything visible", async ()
   assert.equal(await page.locator("html.flying").count(), 0);
   assert.equal(await draws(page), false, "the scene draws");
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0, "animations are running");
-  assert.equal(await page.locator(".pause:visible, .replay:visible").count(), 0, "a button for motion that is not there");
-  assert.equal(await page.locator(".strip[data-stage]").count(), 0, "the board moves");
-  for (const id of ["top", "flight", "contact"]) {
+  assert.equal(await page.locator(".pause:visible").count(), 0, "a button for motion that is not there");
+  for (const id of ["top", "flight", "dinner", "contact"]) {
     await show(page, `#${id}`);
     const img = page.locator(`#${id} .poster img`);
     assert.ok(await img.isVisible(), `#${id} has no still picture`);
@@ -281,7 +277,7 @@ await check("everything is visible in print", async () => {
     const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
     await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
     await page.emulateMedia({ media: "print" });
-    const faded = await page.locator("h2, .flow li, .feature, .crew li, .rules li, .facts li, .cards li").evaluateAll(
+    const faded = await page.locator("h2, .line, .flow li, .cards li").evaluateAll(
       (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
     );
     assert.equal(faded, 0, `${path}: content is faded out`);
@@ -301,14 +297,11 @@ await check("the page reads with JavaScript off", async () => {
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   const text = await page.locator("body").innerText();
-  for (const phrase of [/Petter\s+Franzén/, /This is my lab/, /Flight\s+tracker/, /Dinner\s+planner/, /The crew/i, /The rules/i, /Switchyard/, /Sunhouse/]) {
+  for (const phrase of [/Petter\s+Franzén/, /Flight\s+tracker/, /Dinner\s+planner/, /Switchyard/, /Sunhouse/]) {
     assert.match(text, phrase);
   }
-  assert.ok((await page.locator(".crew li").count()) > 0, "no crew without JavaScript");
-  assert.ok((await page.locator(".tile img").count()) > 0, "no screenshots without JavaScript");
-  assert.ok((await page.locator(".langs li").count()) > 0, "no languages without JavaScript");
   assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture without JavaScript");
-  assert.equal(await page.locator(".pause:visible, .replay:visible").count(), 0, "a dead button without JavaScript");
+  assert.equal(await page.locator(".pause:visible").count(), 0, "a dead button without JavaScript");
   await context.close();
 });
 
@@ -318,8 +311,8 @@ await check("phone copy is at least 16px and targets are 44px", async () => {
     const px = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     return {
-      sizes: { pitch: px(".pitch"), lead: px(".lead"), rules: px(".rules li"), facts: px(".facts li"), idea: px(".feature-idea"), tile: px(".tile-title"), strip: px(".strip-title") },
-      targets: { nav: box(".topnav a"), showAll: box(".more-pool summary"), button: box(".flight .button"), pause: box(".pause"), strip: box(".strip a"), more: box(".more a"), footer: box("footer a") },
+      sizes: { role: px(".role"), pitch: px(".pitch"), line: px(".line"), button: px(".button"), more: px(".more a") },
+      targets: { button: box(".flight .button"), pause: box(".pause"), more: box(".more a"), contact: box(".signoff .button") },
     };
   });
   for (const [name, size] of Object.entries(result.sizes)) assert.ok(size >= 16, `${name} copy is ${size}px on a phone`);
@@ -341,24 +334,48 @@ await check("keyboard only: the skip link reaches the content", async () => {
   await context.close();
 });
 
-await check("Section 9 shows the loop, a crew baked from the roster and the rules", async () => {
+await check("four projects, each with its name, one line, one button and a picture", async () => {
   const { context, page } = await open();
-  assert.equal(await page.locator(".flow li").count(), 5);
-  const crew = await page.locator(".crew-name").allInnerTexts();
-  assert.deepEqual(crew, ["Batou", "Togusa", "Tachikoma", "Ishikawa"]);
-  assert.match(await page.locator("#s9-title").innerText(), /four agents/);
-  assert.ok((await page.locator(".rules li").count()) >= 3);
+  const projects = {
+    flight: "https://flight.marblehouse.tech/",
+    dinner: "https://dinner.marblehouse.tech/",
+    switchyard: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-07-switchyard/",
+    sunhouse: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/",
+  };
+  for (const [id, href] of Object.entries(projects)) {
+    const section = page.locator(`#${id}`);
+    assert.equal(await section.locator("h2").count(), 1, `#${id} has no name`);
+    assert.equal(await section.locator(".line").count(), 1, `#${id} needs one line`);
+    const links = await section.locator("a").evaluateAll((all) => all.map((a) => [a.href, a.target, a.rel]));
+    assert.deepEqual(links, [[href, "_blank", "noopener noreferrer"]]);
+  }
+  for (const img of await page.locator("main img").all()) {
+    await img.evaluate((el) => ((el.loading = "eager"), el.decode()));
+  }
+  for (const img of await page.locator(".tonight, .field img").all()) {
+    assert.ok(((await img.getAttribute("alt")) ?? "").length > 20, "a project picture is not described");
+  }
   await context.close();
 });
 
-await check("the two apps have their words and live links", async () => {
+await check("the page is short: at most 120 words, credits aside", async () => {
   const { context, page } = await open();
-  assert.equal(await page.locator(".facts li").count(), 3);
-  assert.equal(await page.locator("#flight a.button[href^='https://flight.']").count(), 1);
-  assert.equal(await page.locator("#dinner a.button[href^='https://dinner.']").count(), 1);
-  assert.match((await page.locator(".tonight").getAttribute("alt")) ?? "", /noodles/);
-  assert.equal(await page.locator(".days li").count(), 6);
-  assert.match(await page.locator("#dinner figcaption").innerText(), /example/i);
+  const words = await page.locator("main").evaluate((main) => {
+    const copy = main.cloneNode(true);
+    for (const el of copy.querySelectorAll(".credit")) el.remove();
+    return copy.textContent.split(/\s+/).filter(Boolean).length;
+  });
+  console.log(`       ${words} words`);
+  assert.ok(words <= 120, `${words} words`);
+  await context.close();
+});
+
+await check("the other experiments are counted from the data, and the agents' story is linked", async () => {
+  const { experiments } = JSON.parse(readFileSync(new URL("../src/experiments.generated.json", import.meta.url), "utf8"));
+  const { context, page } = await open();
+  const pool = page.locator("#more a[href='https://petterfranzen.github.io/ghost-in-the-machine/']");
+  assert.equal(await pool.innerText(), `${experiments.length - 2} smaller experiments`);
+  assert.equal(await page.locator("#more a[href='/how-this-was-built/']").count(), 1);
   await context.close();
 });
 
@@ -368,43 +385,20 @@ await check("the flights are invented, and the page says so", async () => {
   for (const [tag] of JSON.parse(committed).tracks) if (typeof tag === "string") assert.match(tag, /^SIM-\d+$/);
   const { context, page } = await open();
   assert.match(await page.locator(".hero .credit").innerText(), /Simulated traffic.*OpenStreetMap/);
-  assert.match(await page.locator("#flight .credit").innerText(), /simulation, not real flights/);
+  assert.match(await page.locator("#flight .credit").innerText(), /Simulated traffic/);
   await context.close();
 });
 
-const landed = JSON.parse(readFileSync(new URL("../src/landed.generated.json", import.meta.url), "utf8"));
-
-// The board can be left out (BOARD in vite.config.ts); then there is nothing to check.
-await check("the strip board shows the reviewed pull requests, all landed once it has played", async () => {
-  const { context, page } = await open({ viewport: { width: 390, height: 844 } });
-  const strips = page.locator(".strip");
-  if (await strips.count()) {
-    assert.equal(await strips.count(), landed.length);
-    const text = await page.locator("#board").innerText();
-    assert.match(text, /replay, not live/);
-    await show(page, ".strip:nth-child(3)");
-    assert.ok((await page.locator(".strip[data-stage]").count()) > 0, "the board does not play");
-    await page.waitForFunction(() => !document.querySelector(".strip[data-stage]"), null, { timeout: 8000 });
-    await page.locator(".replay").click();
-    assert.ok((await page.locator(".strip[data-stage]").count()) > 0, "Replay does nothing");
-  }
-  await context.close();
-});
-
-await check("the first screen says who, and leads to both apps, LinkedIn and GitHub", async () => {
+await check("the first screen says who, and links to LinkedIn and GitHub", async () => {
   const sizes = [[390, 844], [360, 640], [320, 568], [844, 390], [768, 1024], [1280, 800], [2560, 1440]];
   for (const [width, height] of sizes) {
     const { context, page } = await open({ viewport: { width, height } });
-    const wanted = ["h1", ".topnav a[href*='linkedin.com/in/petterf']", ".topnav a[href='https://github.com/petterfranzen']"];
-    // A phone on its side has room for the name and the links only.
-    if (height > 400) wanted.push(".role", ".pitch", ".hero .button[href*='flight.']", ".hero .button[href*='dinner.']", ".hero .credit");
+    const wanted = ["h1", ".hero a[href*='linkedin.com/in/petterf']", ".hero a[href='https://github.com/petterfranzen']"];
+    // A phone on its side has room for the name and the links.
+    if (height > 400) wanted.push(".role", ".pitch", ".hero .credit");
     for (const selector of wanted) {
       const bottom = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
       assert.ok(bottom <= height, `${width}x${height}: ${selector} ends at ${Math.round(bottom)}`);
-    }
-    for (const link of await page.locator(".topnav a[href^='#']").all()) {
-      const target = await link.getAttribute("href");
-      assert.equal(await page.locator(`section${target}`).count(), 1, `${target} leads nowhere`);
     }
     await context.close();
   }
@@ -451,44 +445,6 @@ await check("a shared link has a title, a line and a picture that exists", async
   assert.equal(image.protocol, "https:");
   const response = await page.request.get(new URL(image.pathname, BASE).href);
   assert.match(response.headers()["content-type"], /^image\//, "the preview picture is missing");
-  await context.close();
-});
-
-const PAGES_NIGHT = /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/;
-
-await check("the featured projects and every pool tile link to their apps", async () => {
-  const { context, page } = await open();
-  const featured = await page.locator(".feature-title").allInnerTexts();
-  assert.deepEqual(featured, ["Switchyard", "Sunhouse"]);
-  await page.locator(".more-pool summary").click();
-  const links = await page.locator(".feature a, .tile a").evaluateAll((anchors) =>
-    anchors.map((a) => ({ href: a.href, target: a.target, rel: a.rel, img: a.querySelector("img")?.getAttribute("src") ?? null })),
-  );
-  const count = Number((await page.locator("#experiments .lead").innerText()).match(/\d+/)[0]);
-  assert.equal(links.length, count, "a tile is missing");
-  for (const link of links) {
-    assert.match(link.href, PAGES_NIGHT, `${link.href} is not a Pages app`);
-    assert.equal(link.target, "_blank");
-    assert.match(link.rel, /\bnoopener\b/);
-  }
-  const shots = links.filter((link) => link.img);
-  assert.ok(shots.length > links.length / 2, "most tiles have no screenshot");
-  for (const { img } of shots.slice(0, 5)) {
-    assert.match(img, /^\/(nights|games)\/[\w-]+\.webp$/);
-    const response = await page.request.get(new URL(img, BASE).href);
-    assert.equal(response.status(), 200, `${img} is ${response.status()}`);
-  }
-  await context.close();
-});
-
-await check("the footer links to a working How this was built page", async () => {
-  const { context, page } = await open();
-  const link = page.locator("footer a[href='/how-this-was-built/']");
-  assert.equal(await link.count(), 1, "the footer does not link to /how-this-was-built/");
-  const text = await link.innerText();
-  assert.match(text, /How this was built/);
-  const footer = await page.locator("footer").evaluate((el) => el.tagName.toLowerCase());
-  assert.equal(footer, "footer");
   await context.close();
 });
 

@@ -8,7 +8,7 @@ export const launch = () =>
     args: ["--hide-scrollbars", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   });
 
-/** Scales a PNG to width x height, encodes it as WebP and writes it in one step. */
+/** Scales a PNG to width x height (null for one of them keeps its shape), encodes it as WebP and writes it in one step. */
 export async function saveWebp(browser, png, file, width, height, quality) {
   const page = await browser.newPage();
   try {
@@ -17,6 +17,8 @@ export async function saveWebp(browser, png, file, width, height, quality) {
         const image = new Image();
         image.src = src;
         await image.decode();
+        width ??= Math.round((height * image.naturalWidth) / image.naturalHeight);
+        height ??= Math.round((width * image.naturalHeight) / image.naturalWidth);
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;

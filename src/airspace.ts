@@ -452,7 +452,8 @@ export async function initAirspace(): Promise<boolean> {
     // Coming back from an opaque section, the camera is already there.
     if (!frame) camera = NaN;
     wake();
-  });
+    // A pixel in from the edges: a section that only touches the screen is not on it.
+  }, { rootMargin: "-1px" });
   sections.forEach((section) => watch.observe(section));
 
   for (const button of buttons) {

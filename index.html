@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#05060b" />
     <meta
       name="description"
-      content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A lab: AI agents that ran like a small engineering team, two live apps, and a pool of experiments."
+      content="Petter Franzén — Engineering Manager, Principal Engineer and Solutions Architect in Stockholm. A few things from the lab: Flight tracker, Dinner planner, Switchyard and Sunhouse."
     />
     <!--social-->
     <!--prefetch-->
@@ -26,19 +26,13 @@
           <source media="(orientation: portrait)" srcset="/scene/top-phone.webp" width="780" height="1688" />
           <img src="/scene/top.webp" width="1600" height="1000" alt="" fetchpriority="high" />
         </picture>
-        <nav class="topnav" aria-label="Main">
-          <a href="#games">Games</a>
-          <a href="#experiments">Experiments</a>
-          <a href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </nav>
         <h1 id="name">Petter <br />Franzén</h1>
         <p class="role">Engineering Manager, Principal Engineer and Solutions Architect in Stockholm</p>
-        <p class="pitch">This is my lab: what happens when you run AI agents like a small engineering team.</p>
+        <p class="pitch">A few things from my lab.</p>
         <div class="foot">
           <p class="actions">
-            <a class="button" href="https://flight.marblehouse.tech" target="_blank" rel="noopener noreferrer">Flight tracker</a>
-            <a class="button amber" href="https://dinner.marblehouse.tech" target="_blank" rel="noopener noreferrer">Dinner planner</a>
+            <a class="button" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </p>
           <p class="note credit">
             <button class="pause" type="button" aria-label="Pause the traffic" hidden></button>
@@ -52,116 +46,86 @@
           <source media="(orientation: portrait)" srcset="/scene/flight-phone.webp" width="780" height="1688" />
           <img src="/scene/flight.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
         </picture>
-        <h2 id="flight-title">Flight <br />tracker</h2>
-        <p class="lead">Live aircraft worldwide. How far does a deliberately simple architecture go?</p>
-        <div class="foot">
-          <ul class="facts" aria-label="What the experiment tests">
-            <li><strong>One process</strong> REST, WebSocket and pollers in one JVM</li>
-            <li><strong>One file</strong> SQLite, append-only history</li>
-            <li><strong>One map</strong> MapLibre GL, no framework</li>
-          </ul>
+        <div class="words">
+          <h2 id="flight-title">Flight <br />tracker</h2>
+          <p class="line">Live aircraft, worldwide.</p>
           <p class="actions">
             <a class="button" href="https://flight.marblehouse.tech" target="_blank" rel="noopener noreferrer">Open Flight tracker</a>
           </p>
           <p class="note credit">
             <button class="pause" type="button" aria-label="Pause the traffic" hidden></button>
-            <span>The traffic behind this page is a simulation, not real flights.</span>
+            <span>Simulated traffic.</span>
           </p>
         </div>
       </section>
 
       <section class="view dinner" id="dinner" data-view="dinner" aria-labelledby="dinner-title">
-        <div class="dinner-words">
+        <picture class="poster" aria-hidden="true">
+          <source media="(orientation: portrait)" srcset="/scene/dinner-phone.webp" width="780" height="1688" />
+          <img src="/scene/dinner.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
+        </picture>
+        <img class="tonight" src="/apps/dinner-tonight.webp" width="900" height="680" loading="lazy" decoding="async" alt="Drawings of noodles, shrimp, pak choi, lime and chilli." />
+        <div class="words">
           <h2 id="dinner-title">Dinner <br />planner</h2>
-          <p class="lead">Plan the week's dinners, cook from your own recipes and shop from one list.</p>
+          <p class="line">The week's dinners, and one shopping list.</p>
           <p class="actions">
-            <a class="button amber" href="https://dinner.marblehouse.tech" target="_blank" rel="noopener noreferrer">Open Dinner planner</a>
+            <a class="button" href="https://dinner.marblehouse.tech" target="_blank" rel="noopener noreferrer">Open Dinner planner</a>
           </p>
         </div>
-        <figure class="week">
-          <img class="tonight" src="/apps/dinner-tonight.webp" width="900" height="680" loading="lazy" decoding="async" alt="Drawings of noodles, shrimp, pak choi, lime and chilli." />
-          <p class="tonight-name"><span>Monday</span> Shrimp noodles with pak choi</p>
-          <ol class="days">
-            <li><i aria-hidden="true"></i><span>Tuesday</span> Tomato soup</li>
-            <li><i aria-hidden="true"></i><span>Wednesday</span> Paneer curry</li>
-            <li><i aria-hidden="true"></i><span>Thursday</span> Baked aubergine</li>
-            <li><i aria-hidden="true"></i><span>Friday</span> Tacos</li>
-            <li><i aria-hidden="true"></i><span>Saturday</span> Mushroom risotto</li>
-            <li><i aria-hidden="true"></i><span>Sunday</span> Roast carrots</li>
-          </ol>
-          <figcaption class="note">An example week.</figcaption>
-        </figure>
       </section>
 
-      <section class="view games" id="games" data-view="games" aria-labelledby="games-title">
-        <h2 id="games-title">Two games</h2>
-        <p class="lead">They began as one-night experiments and were taken further.</p>
-        <ul class="posters"><!--featured--></ul>
-      </section>
-
-      <section class="solid pool" id="experiments" aria-labelledby="pool-title">
-        <h2 id="pool-title">Built by agents, then made better</h2>
-        <p class="lead"><!--total-count--> small apps, most of them built by the agents, one a night.</p>
-        <ul class="grid" aria-labelledby="pool-title"><!--pool-first--></ul>
-        <details class="more-pool">
-          <summary class="quiet"><span class="when-closed">Show all <!--pool-count-->, in <!--lang-count--> languages</span><span class="when-open">Show fewer</span></summary>
-          <ul class="grid"><!--pool-rest--></ul>
-          <h3 id="lang-title"><!--lang-count--> languages tried</h3>
-          <ul class="langs" aria-labelledby="lang-title"><!--langs--></ul>
-        </details>
-      </section>
-
-      <section class="solid s9" id="section9" aria-labelledby="s9-title">
-        <h2 id="s9-title">One person, <!--crew-count--> agents, one loop</h2>
-        <p class="lead">They ran for about two months, to the end of December 2026, and built most of the experiments and parts of both apps. Claude does the work now.</p>
-        <ol class="flow" aria-label="How a task moved through Section 9">
-          <li><strong>Task</strong> <span>an issue on the board</span></li>
-          <li><strong>Build</strong> <span>an agent, in a sandbox</span></li>
-          <li><strong>QA</strong> <span>another agent, on phone and desktop</span></li>
-          <li><strong>Review</strong> <span>the coordinator read the diff</span></li>
-          <li><strong>Merge</strong> <span>by the coordinator, once it passed</span></li>
-        </ol>
-        <div class="pair">
-          <div>
-            <h3 id="crew-title">The crew</h3>
-            <ul class="crew" aria-labelledby="crew-title"><!--crew--></ul>
-          </div>
-          <div>
-            <h3 id="rules-title">The rules</h3>
-            <ul class="rules" aria-labelledby="rules-title">
-              <li>A hard monthly budget, and a cap per agent per day.</li>
-              <li>No agent reviewed its own work.</li>
-              <li>Agents never merged, and held no model or deploy keys.</li>
-              <li>Every run was logged: model, time, outcome, cost.</li>
-            </ul>
-          </div>
+      <section class="solid game switchyard" id="switchyard" aria-labelledby="switchyard-title">
+        <picture class="field">
+          <source media="(orientation: portrait)" srcset="/games/switchyard-phone.webp" width="786" height="1200" />
+          <img src="/games/switchyard.webp" width="1600" height="1045" loading="lazy" decoding="async" alt="A rail yard mid-game: runaway wagons on the track, cranes and brakes beside it." />
+        </picture>
+        <div class="words">
+          <h2 id="switchyard-title">Switchyard</h2>
+          <p class="line">Tower defence in a rail yard.</p>
+          <p class="actions">
+            <a class="button" href="https://petterfranzen.github.io/ghost-in-the-machine/2026-12-07-switchyard/" target="_blank" rel="noopener noreferrer">Play Switchyard</a>
+          </p>
         </div>
-        <p class="more">
-          <a href="/how-this-was-built/">How this was built</a>
-          <a href="https://github.com/petterfranzen/agent-manager/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener noreferrer">Decision log</a>
-        </p>
       </section>
 
-      <!--board-->
+      <section class="solid game sunhouse" id="sunhouse" aria-labelledby="sunhouse-title">
+        <picture class="field">
+          <source media="(orientation: portrait)" srcset="/games/sunhouse-phone.webp" width="900" height="1200" />
+          <img src="/games/sunhouse.webp" width="1600" height="687" loading="lazy" decoding="async" alt="Marigolds and wheat growing in a glasshouse in the sun." />
+        </picture>
+        <div class="words">
+          <h2 id="sunhouse-title">Sunhouse</h2>
+          <p class="line">A deck-builder in a glasshouse.</p>
+          <p class="actions">
+            <a class="button" href="https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/" target="_blank" rel="noopener noreferrer">Play Sunhouse</a>
+          </p>
+        </div>
+      </section>
 
-      <section class="view signoff" id="contact" data-view="signoff" aria-labelledby="signoff-title">
+      <section class="solid more" id="more" aria-label="More from the lab">
+        <div class="strip" aria-hidden="true">
+          <img src="/nights/2026-11-15-hot-spring.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
+          <img src="/nights/2026-11-10-snow-garden.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
+          <img src="/nights/2026-10-31-koi-drift.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
+          <img src="/nights/2026-11-13-mosslight-pond.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
+          <img src="/nights/2026-11-16-fairy-ring.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
+          <img src="/nights/2026-11-09-low-tide.webp" width="640" height="400" loading="lazy" decoding="async" alt="" />
+        </div>
+        <p><a href="https://petterfranzen.github.io/ghost-in-the-machine/" target="_blank" rel="noopener noreferrer"><!--more-count--> smaller experiments</a></p>
+        <p><a href="/how-this-was-built/">The lab ran AI agents as a small team</a></p>
+      </section>
+
+      <section class="view signoff" id="contact" data-view="signoff" aria-label="Contact">
         <picture class="poster" aria-hidden="true">
           <source media="(orientation: portrait)" srcset="/scene/signoff-phone.webp" width="780" height="1688" />
           <img src="/scene/signoff.webp" width="1600" height="1000" alt="" loading="lazy" decoding="async" />
         </picture>
-        <h2 id="signoff-title">That's the lab.</h2>
-        <p class="lead">Want to compare notes on running agents like a team, or need this kind of engineering leadership?</p>
         <p class="actions">
+          <a class="button" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a class="button" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a class="button line" href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
         </p>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <p>Section 9: AI agents, and one human who set the rules.</p>
-      <a href="/how-this-was-built/">How this was built</a>
-    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

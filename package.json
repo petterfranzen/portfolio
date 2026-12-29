@@ -11,7 +11,6 @@
   "scripts": {
     "dev": "vite",
     "experiments": "node scripts/build-experiments.mjs",
-    "landed": "node scripts/build-landed.mjs",
     "capture": "node scripts/capture-nights.mjs",
     "capture:games": "node scripts/capture-games.mjs",
     "capture:map": "node scripts/capture-map.mjs",

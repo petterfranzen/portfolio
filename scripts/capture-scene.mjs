@@ -27,7 +27,7 @@ try {
     await page.locator("html.flying").waitFor();
     // Only the canvas: the page puts its own words and shade on top.
     await page.addStyleTag({ content: "html { scroll-behavior: auto !important } body > :not(canvas) { opacity: 0 !important }" });
-    for (const view of ["top", "flight", "signoff"]) {
+    for (const view of ["top", "flight", "dinner", "signoff"]) {
       await page.locator(`[data-view=${view}]`).evaluate((el) => {
         const box = el.getBoundingClientRect();
         scrollTo(0, box.top + scrollY + box.height / 2 - innerHeight / 2);

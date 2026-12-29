@@ -1,21 +1,19 @@
-# Portfolio — Section 9
+# Portfolio
 
 Petter Franzén's portfolio: an engineering manager's lab, seen from the air. The
 page opens over Scandinavia at night with aircraft crossing it, and scrolling
 moves the camera down through the work. A second page at `/how-this-was-built/`
 explains the crew behind it. No framework.
 
-- **Opening** — the name, titles, one line of pitch and both live apps.
-- **Flight tracker** — the camera comes down over the map; three architecture
-  facts and the link out.
-- **Dinner planner** — over the city, with an example week.
-- **Two games** — the ones taken further (`content/featured.json`).
-- **Experiments** — the pool as a thumbnail grid, the liked ones first; "Show
-  all" adds the others.
-- **Section 9** — the loop, the crew (from `content/crew.json`) and the rules.
-- **The strip board** — reviewed pull requests to these projects, as an air
-  traffic controller's flight strips moving from built to review to landed.
-- **Sign-off** — LinkedIn and GitHub.
+- **Opening** — the name, titles, GitHub and LinkedIn.
+- **Flight tracker, Dinner planner, Switchyard, Sunhouse** — one screen each: a
+  picture, the name, one line and one button.
+- **More from the lab** — a strip of pictures, a link to the other experiments
+  and one to the story of the agents.
+- **Sign-off** — GitHub and LinkedIn.
+
+The page is meant to be short: the smoke test fails above 120 words, credits
+aside.
 
 Printed, the main page is a one-sheet summary without pictures.
 
@@ -39,8 +37,8 @@ trimmed and how to change the heading font.
 
 ## How the build-time content works
 
-Two things must not go stale by hand: the experiments and the numbers on the
-page. Both come from data, not from typing in this repo.
+The number of experiments on the page comes from data, not from typing in this
+repo.
 
 `scripts/build-experiments.mjs` runs as `prebuild`. It makes public reads of
 [ghost-in-the-machine](https://github.com/petterfranzen/ghost-in-the-machine):
@@ -49,7 +47,8 @@ the `nights/` directory listing (which nights exist) and each night's
 `night.json` falls back to its row in the older `LOG.md` table. Each night also
 gets a `standing` — liked, reviewed or pending — read off its verdict — and a
 `thumbnail` when a screenshot is committed at `public/nights/<folder>.webp`
-(640×400 WebP, served from this site; a night without one gets a text tile).
+(640×400 WebP). The page shows a few of those, named in
+`index.html`.
 The result is `src/experiments.generated.json`. That file is committed, so an
 offline build still ships a list; if the reads fail the script keeps the
 committed copy and warns rather than failing the build. Set `GITHUB_TOKEN` to
@@ -57,26 +56,8 @@ lift the anonymous API rate limit. The Docker image build sets `EXPERIMENTS_OFFL
 and skips the reads, so production ships exactly the committed, reviewed list;
 the nightly strip PRs keep it current.
 
-`content/crew.json` holds the agents, retired on 29 December 2026, and one line each about what they did,
-written from the briefs in
-[agent-manager](https://github.com/petterfranzen/agent-manager) (`agents/`).
-
-`vite.config.ts` runs a small plugin at build time that bakes all of it into
-the HTML: the featured games, the pool tiles with their "liked" badges, the
-language chips, the crew list, and every
-count on the page, including the "four" in the Section 9 headline. The browser never calls GitHub, and the page reads with
-JavaScript off. No numbers in the copy are hand-maintained.
-
-The copy in the Section 9 and Flight Tracker sections is hand-written, and every claim in it comes from a
-public repository: agent-manager's `docs/DESIGN.md` and `docs/DECISIONS.md`,
-and flight-tracker's `README.md`. Check it against those when they change.
-
-The strip board shows real pull requests. `content/landed.json` says which;
-`npm run landed` reads their titles and landing days from the public
-repositories' history into `src/landed.generated.json`, which is reviewed and
-committed like any other text. The days are real; the movement from built to
-review to landed is an illustration of the route each took. Setting `BOARD` to
-`false` in `vite.config.ts` leaves the section out.
+`vite.config.ts` writes the count into the HTML at build time, leaving out the
+two games shown large. The browser never calls GitHub.
 
 ## Refreshing the pictures
 
@@ -87,7 +68,7 @@ good moment and retakes every picture of them:
 npm run capture:games                 # or: npm run capture:games -- switchyard
 ```
 
-It takes about three minutes. If a game no longer plays the way the script
+It takes about a minute. If a game no longer plays the way the script
 expects, it says so and keeps the old pictures. Look at `public/games/` before
 committing.
 
@@ -121,9 +102,7 @@ scripts.
 
 ## Tech
 
-**Vite + vanilla TypeScript**, no UI framework. Scripts do two things: the scene
-and the strip board's movement. Off-screen pool tiles use
-`content-visibility: auto`. No third-party runtime requests.
+**Vite + vanilla TypeScript**, no UI framework. The only script is the scene. No third-party runtime requests.
 
 ## Project structure
 
@@ -136,17 +115,11 @@ src/page.ts                    The prose page's entry point
 src/airspace.ts                The scene: loading, camera, drawing, resting
 src/shaders.ts                 Its WebGL programs
 src/views.ts                   Where the camera is for each section
-src/board.ts                   Moves the strips
 src/fonts/                     The two typefaces and their licences
 public/boot.js                 Marks the page before first paint
 src/experiments.generated.json Generated at build time; do not edit by hand
 scripts/build-experiments.mjs  Builds that list from ghost-in-the-machine
-content/crew.json              The Section 9 agents and their lines
-vite.config.ts                 Bakes content into the HTML at build time
-content/featured.json          The games shown large, one line each
-content/board.html             The strip board section
-content/landed.json            The pull requests on it
-scripts/build-landed.mjs       Reads their titles and landing days
+vite.config.ts                 Writes the count and preview tags into the HTML at build time
 scripts/capture-*.mjs          Retake the pictures
 scripts/make-flights.mjs       Invents the flights over the map
 public/apps/                   The map, the simulated flights, Dinner planner's drawings
