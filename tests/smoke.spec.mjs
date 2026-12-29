@@ -298,6 +298,27 @@ await check("without WebGL or without its flights the page shows the stills", as
   }
 });
 
+await check("a lost scene leaves the page where it was, with the stills behind it", async () => {
+  const { context, page } = await open({ viewport: { width: 390, height: 844 } });
+  await show(page, "#switchyard");
+  const place = () => page.evaluate(() => [scrollY, document.documentElement.scrollHeight]);
+  const before = await place();
+  await page.evaluate(() => {
+    const gl = document.querySelector("canvas.airspace").getContext("webgl2");
+    window.scene = gl.getExtension("WEBGL_lose_context");
+    window.scene.loseContext();
+  });
+  await page.waitForSelector("html.still");
+  assert.deepEqual(await place(), before, "the page moved when the scene was lost");
+  assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture took over");
+  assert.equal(await page.locator(".pause:visible").count(), 0, "a pause button with nothing to pause");
+  await page.waitForTimeout(100);
+  await page.evaluate(() => window.scene.restoreContext());
+  await page.waitForSelector("html.flying");
+  assert.deepEqual(await place(), before, "the page moved when the scene came back");
+  await context.close();
+});
+
 await check("everything is visible in print", async () => {
   for (const path of ["/", "/how-this-was-built/"]) {
     const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
@@ -309,6 +330,8 @@ await check("everything is visible in print", async () => {
     assert.equal(faded, 0, `${path}: content is faded out`);
     assert.equal(await page.locator(".skip-link").isVisible(), false, `${path}: the skip link prints`);
     if (path === "/") {
+      const plate = await page.locator(".ghost").first().evaluate((el) => getComputedStyle(el, "::before").display);
+      assert.equal(plate, "none", "GitHub and LinkedIn are blacked out when backgrounds print");
       for (const format of ["A4", "Letter"]) {
         const pdf = (await page.pdf({ format })).toString("latin1");
         assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, `the summary no longer fits one ${format} sheet`);

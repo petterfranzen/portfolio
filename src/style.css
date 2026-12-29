@@ -188,9 +188,14 @@ h3 {
 .view + .view {
   margin-top: 22vh;
 }
-.still .view + .view,
+.still:not(.lost) .view + .view,
 html:not(.js) .view + .view {
   margin-top: 0;
+}
+/* The scene was lost mid-visit: the page keeps its height, the stills fill the air. */
+.lost .view + .view .poster img {
+  top: -22vh;
+  height: calc(100% + 22vh);
 }
 .foot {
   margin-top: auto;
@@ -333,6 +338,11 @@ html:not(.js) .view + .view {
   color: var(--text);
   cursor: pointer;
 }
+/* Nothing left to pause, but its place stays. */
+.lost .pause {
+  visibility: hidden;
+}
+
 .pause::before {
   content: "";
   position: absolute;
@@ -495,7 +505,7 @@ html:not(.js) .view + .view {
   color: var(--muted);
 }
 .signoff {
-  --shade: linear-gradient(rgb(5 6 11 / 0.8), rgb(5 6 11 / 0.7) 34%, transparent 48%);
+  --shade: linear-gradient(rgb(5 6 11 / 0.84), rgb(5 6 11 / 0.78) 34%, transparent 48%);
   padding-block: 0 calc(28px + env(safe-area-inset-bottom));
 }
 .signoff > .actions {
@@ -652,6 +662,10 @@ html:not(.js) .view + .view {
   .strip img:nth-child(n) {
     display: block;
   }
+  /* The links reach further down here, over the horizon. */
+  .signoff {
+    --shade: linear-gradient(rgb(5 6 11 / 0.84) 62%, transparent 88%);
+  }
 }
 
 @media (min-width: 60rem) {
@@ -791,6 +805,7 @@ html:not(.js) .view + .view {
     font-size: 10px;
   }
   .view::before,
+  .ghost::before,
   .airspace,
   .poster,
   .topnav,

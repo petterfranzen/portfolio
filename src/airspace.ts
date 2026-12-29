@@ -585,11 +585,13 @@ export async function initAirspace(): Promise<boolean> {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     paint = null;
-    root.classList.replace("flying", "still");
+    root.classList.remove("flying");
+    root.classList.add("still", "lost");
   });
   canvas.addEventListener("webglcontextrestored", () => {
     paint = painter(gl, assets.land, assets.tracks);
-    root.classList.replace("still", "flying");
+    root.classList.remove("still", "lost");
+    root.classList.add("flying");
     refit();
   });
 
