@@ -2,21 +2,21 @@
   {
     "name": "Batou",
     "role": "Coder",
-    "line": "Takes small, well-defined coding tasks: one deliverable per run, built and tested before the push."
+    "line": "Took small, well-defined coding tasks: one deliverable per run, built and tested before the push."
   },
   {
     "name": "Togusa",
     "role": "QA and UI/UX reviewer",
-    "line": "Builds every agent pull request and uses it on desktop and phone, then gives the verdict the merge waits for."
+    "line": "Built every agent pull request and used it on desktop and phone, then gave the verdict the merge waited for."
   },
   {
     "name": "Tachikoma",
     "role": "Game developer",
-    "line": "Takes the most promising games from the experiment pool further, one reviewed task at a time."
+    "line": "Took the most promising games from the experiment pool further, one reviewed task at a time."
   },
   {
     "name": "Ishikawa",
     "role": "Researcher and read-only ops",
-    "line": "Researches from primary sources, writes the plan for hard tasks, reviews code, and keeps a read-only watch on the stack."
+    "line": "Researched from primary sources, wrote the plan for hard tasks, reviewed code, and kept a read-only watch on the stack."
   }
 ]

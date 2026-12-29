@@ -237,8 +237,10 @@ await check("everything is visible in print", async () => {
     assert.equal(faded, 0, `${path}: content is faded out`);
     assert.equal(await page.locator(".skip-link").isVisible(), false, `${path}: the skip link prints`);
     if (path === "/") {
-      const pdf = (await page.pdf({ format: "A4" })).toString("latin1");
-      assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, "the summary no longer fits one sheet");
+      for (const format of ["A4", "Letter"]) {
+        const pdf = (await page.pdf({ format })).toString("latin1");
+        assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, `the summary no longer fits one ${format} sheet`);
+      }
     }
     await context.close();
   }
