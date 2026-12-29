@@ -6,12 +6,12 @@
 import "./style.css";
 import { initAirspace } from "./airspace.js";
 
-// The corners close around a picture as it comes into view.
+// The corners close around a picture once it has risen into view.
 const sight = new IntersectionObserver(
   (entries) => {
     for (const { target, isIntersecting } of entries) target.classList.toggle("locked", isIntersecting);
   },
-  { threshold: 0.55 },
+  { threshold: 0.8 },
 );
 document.querySelectorAll(".frame").forEach((frame) => sight.observe(frame));
 

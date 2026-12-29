@@ -381,8 +381,16 @@ html:not(.js) .view + .view {
   height: 100%;
   object-fit: contain;
 }
+/* Dinner planner's drawings, on a lit panel like the games'. */
+.tonight {
+  padding: 6%;
+  background: radial-gradient(closest-side, rgb(255 176 46 / 0.3), rgb(60 20 34 / 0.5) 75%, rgb(12 12 28 / 0.6));
+}
+.tonight,
 .field img {
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.field img {
   object-fit: cover;
 }
 .sunhouse .field img {
@@ -409,6 +417,20 @@ html:not(.js) .view + .view {
   .js .frame:not(.locked)::after {
     opacity: 0;
     transform: scale(0.3);
+  }
+  /* The pictures lie on the ground below and rise to meet the camera. */
+  @supports (animation-timeline: view()) {
+    .frame img {
+      transform-origin: 50% 100%;
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    transform: perspective(900px) rotateX(64deg) scale(0.86);
   }
 }
 

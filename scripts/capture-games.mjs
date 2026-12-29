@@ -8,6 +8,7 @@
  * It opens each game on GitHub Pages like a player, plays it to a good moment
  * and takes the playing field alone, without the panels round it: <game>.webp
  * for wide screens and <game>-phone.webp for upright ones, in public/games/.
+ * The page is a night flight, so the pictures are graded to night (lib/night.mjs).
  * Runs are seeded and the clock is simulated, so the same version of a game
  * gives the same pictures.
  *
@@ -18,6 +19,7 @@
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { launch, saveWebp } from "./lib/browser.mjs";
+import { atNight } from "./lib/night.mjs";
 
 const BASE = (process.env.GAMES_URL ?? "https://petterfranzen.github.io/ghost-in-the-machine").replace(/\/$/, "");
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
@@ -205,8 +207,8 @@ for (const [name, game] of Object.entries(GAMES)) {
   try {
     const { wide, upright } = await game.shoot((play, device) => visit(browser, game.slug, play, device));
     const sizes = [
-      await saveWebp(browser, wide, `${PUBLIC}games/${name}.webp`, 1600, null, 0.8),
-      await saveWebp(browser, upright, `${PUBLIC}games/${name}-phone.webp`, null, 1200, 0.8),
+      await saveWebp(browser, await atNight(browser, wide), `${PUBLIC}games/${name}.webp`, 1600, null, 0.8),
+      await saveWebp(browser, await atNight(browser, upright), `${PUBLIC}games/${name}-phone.webp`, null, 1200, 0.8),
     ];
     console.log(`capture-games: ${name}: ${sizes.map((bytes) => `${Math.round(bytes / 1024)} kB`).join(", ")}`);
   } catch (error) {

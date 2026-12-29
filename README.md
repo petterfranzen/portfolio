@@ -25,7 +25,9 @@ screen. The page itself scrolls normally: nothing is pinned.
 
 - Violet belongs to the machine. Its lock follows one aircraft at a time, shows
   where that one goes next, and moves to another that a visitor points at or
-  taps. The same four corners close around the project pictures (`.frame`).
+  taps. The same four corners close around the project pictures (`.frame`),
+  which rise off the ground as they are scrolled to, where the browser has
+  scroll-driven animations.
 - It rests while a game has the screen, when the tab is hidden and when the
   visitor pauses it, and draws at half rate when nobody is scrolling.
 - A device that cannot keep up gets fewer pixels.
@@ -71,7 +73,8 @@ npm run capture:games                 # or: npm run capture:games -- switchyard
 ```
 
 It takes about a minute. If a game no longer plays the way the script
-expects, it says so and keeps the old pictures. Look at `public/games/` before
+expects, it says so and keeps the old pictures. The pictures are graded to
+night, to sit in the scene; `scripts/lib/night.mjs` does it. Look at `public/games/` before
 committing.
 
 - `npm run capture:map` makes the coastline and city lights the scene is drawn
