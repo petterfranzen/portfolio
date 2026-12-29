@@ -222,8 +222,9 @@ await check("the aircraft fly, stop when paused, and rest behind a game or in a 
     await pause.click();
     assert.ok(await draws(page), "playing does not start it again");
     await show(page, "#switchyard");
-    await page.waitForTimeout(600);
-    assert.equal(await draws(page), false, "it keeps drawing while a game has the screen");
+    // The camera first flies there, in about ten pictures: a second or more without a graphics chip.
+    for (let tries = 0; tries < 8 && (await draws(page)); tries++);
+    assert.equal(await draws(page, 1500), false, "it keeps drawing while a game has the screen");
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(300);
     assert.ok(await draws(page), "it does not wake up again");
