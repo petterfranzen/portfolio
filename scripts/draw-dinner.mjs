@@ -6,11 +6,12 @@
  *
  *   npm run draw:dinner
  *
- * Everything is drawn here, as shapes, for a wide and an upright frame:
- * public/apps/dinner-house.webp and dinner-house-phone.webp.
+ * Everything is drawn here, as shapes, for a wide, a square and a tall frame,
+ * each in the widths that screens need: public/apps/dinner-house-*.webp.
  */
 import { fileURLToPath } from "node:url";
 import { launch, saveWebp } from "./lib/browser.mjs";
+import { HOUSES } from "./lib/dinner-house.mjs";
 
 const APPS = fileURLToPath(new URL("../public/apps/", import.meta.url));
 
@@ -64,12 +65,14 @@ function shoppingList() {
 
 const SILL = "#46568a";
 const FRAME = "#33416d";
+/** Dinner's size in a window: it leaves room for the lamp, and tonight's for the steam. */
+const helping = (w, h) => Math.min(w / 215, h / 235, 1.28);
 
 /** One kitchen window: x, y, width, height, the dinner in it and what hangs on its wall. */
 function kitchen([x, y, w, h, dish, hung, curtain], tonight) {
   const colours = tonight ? LIT : DIM;
   const middle = x + w / 2;
-  const scale = Math.min(w / 215, 1.28);
+  const scale = helping(w, h);
   const bar = y + h * 0.32;
   const curtains = curtain
     ? each([0, 1], (side) => `<path transform="translate(${side ? x + w : x} ${y}) scale(${side ? -1 : 1} 1)" d="M0 0H${w * 0.24}Q${w * 0.2} ${h * 0.4} 0 ${h * 0.62}Z" fill="${colours.lamp}" opacity="0.75"/>`)
@@ -90,7 +93,7 @@ function house({ width, height, windows, door, list, creeper }) {
   const [x, y, w, h] = windows[0];
   const [cx, cy, foot] = [x + w / 2, y + h / 2, y + h + 28];
   const boards = (colour, thick) => `<path d="${each(count(Math.ceil(height / 28)), (i) => `M0 ${i * 28 + 1}H${width}`)}" stroke="${colour}" stroke-width="${thick}"/>`;
-  const steam = `<g transform="translate(${cx - 14} ${y + h - 112 * 1.28}) scale(1.1)" fill="none" stroke="#fff3d6" stroke-width="10" stroke-linecap="round" opacity="0.75" filter="url(#soft)">
+  const steam = `<g transform="translate(${cx - 14} ${y + h - 112 * helping(w, h)}) scale(${helping(w, h) * 0.86})" fill="none" stroke="#fff3d6" stroke-width="10" stroke-linecap="round" opacity="0.75" filter="url(#soft)">
     <path d="M-34 0c-22 -30 20 -42 0 -74s12 -26 4 -40M0 -4c-22 -32 20 -46 0 -80s16 -30 2 -50M32 0c-20 -30 20 -42 0 -72"/></g>`;
   const leaves = each(count(creeper.leaves), (i) => {
     const down = creeper.y + (i * creeper.height) / creeper.leaves;
@@ -120,45 +123,15 @@ function house({ width, height, windows, door, list, creeper }) {
 }
 
 const browser = await launch();
-for (const [name, frame] of Object.entries({
-  "dinner-house": {
-    width: 1500,
-    height: 1000,
-    // Tonight's first. It and the list stay in the picture when a frame cuts it.
-    windows: [
-      [1130, 88, 290, 320, "noodles", "shelf"],
-      [90, 88, 290, 320, "salad", "pans"],
-      [437, 88, 290, 320, "stew", "clock", true],
-      [783, 88, 290, 320, "fish", "picture"],
-      [90, 545, 290, 320, "tacos", "shelf", true],
-      [437, 545, 290, 320, "chicken", "picture"],
-      [783, 545, 290, 320, "pizza", "pans", true],
-    ],
-    door: { x: 1172, y: 540, width: 206 },
-    list: { x: 1214, y: 580, width: 126 },
-    creeper: { x: 1454, y: 0, height: 1000, leaves: 44 },
-  },
-  "dinner-house-phone": {
-    width: 800,
-    height: 1125,
-    windows: [
-      [60, 400, 325, 286, "noodles", "shelf"],
-      [60, 52, 200, 262, "salad", "pans"],
-      [300, 52, 200, 262, "stew", "", true],
-      [540, 52, 200, 262, "fish", "picture"],
-      [445, 400, 295, 286, "tacos", "clock", true],
-      [60, 782, 200, 262, "chicken", ""],
-      [300, 782, 200, 262, "pizza", "", true],
-    ],
-    door: { x: 560, y: 758, width: 162 },
-    list: { x: 592, y: 778, width: 98 },
-    creeper: { x: 776, y: 0, height: 1125, leaves: 50 },
-  },
-})) {
-  const page = await browser.newPage({ viewport: { width: frame.width, height: frame.height } });
-  await page.setContent(`<style>body { margin: 0; } svg { display: block; }</style>${house(frame)}`);
-  const bytes = await saveWebp(browser, await page.screenshot(), `${APPS}${name}.webp`, frame.width, frame.height, 0.82);
-  await page.close();
-  console.log(`draw-dinner: ${name}: ${Math.round(bytes / 1024)} kB`);
+for (const [name, frame] of Object.entries(HOUSES)) {
+  for (const [width, quality] of frame.files) {
+    const scale = width / frame.width;
+    const page = await browser.newPage({ viewport: { width: frame.width, height: frame.height }, deviceScaleFactor: Math.max(1, scale) });
+    await page.setContent(`<style>body { margin: 0; } svg { display: block; }</style>${house(frame)}`);
+    const file = `dinner-house-${name}-${width}.webp`;
+    const bytes = await saveWebp(browser, await page.screenshot(), `${APPS}${file}`, width, Math.round(frame.height * scale), quality);
+    await page.close();
+    console.log(`draw-dinner: ${file}: ${Math.round(bytes / 1024)} kB`);
+  }
 }
 await browser.close();

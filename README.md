@@ -86,7 +86,7 @@ committing.
   Slack show for a shared link. Its address comes from `SITE` in
   `vite.config.ts`: change that when the domain moves.
 - `npm run draw:dinner` draws Dinner planner's picture, a house with the
-  week in its windows, for wide and upright screens.
+  week in its windows, for wide, square and tall frames.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
 ## The simulated flights

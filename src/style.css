@@ -347,6 +347,9 @@ html:not(.js) .view + .view {
 }
 .frame {
   position: relative;
+}
+.view > .frame,
+.fit {
   flex: 1 1 0;
   min-height: 14rem;
 }
@@ -357,13 +360,50 @@ html:not(.js) .view + .view {
   object-fit: cover;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
-/* Where the frame cuts the picture, the lit window and the list stay whole. */
-.dinner .field img {
-  object-position: 100% 25%;
+/*
+ * All seven windows and the list stay whole: the frame takes the space there is
+ * only between the narrowest and the widest shape that cuts bare wall alone.
+ * Which drawing it holds is chosen in index.html, by the same media queries.
+ */
+.fit {
+  display: grid;
+  place-items: center;
+  container-type: size;
 }
-@media (orientation: portrait) {
-  .dinner .field img {
-    object-position: 50% 65%;
+.fit .frame {
+  --narrowest: 1.5;
+  --widest: 1.78;
+  width: 100%;
+  width: min(100cqw, 100cqh * var(--widest));
+  height: 100%;
+  height: min(100cqh, 100cqw / var(--narrowest));
+  min-height: 0;
+}
+.fit img {
+  object-position: 50% 38%;
+}
+/* Beside the picture the line takes two rows, so that the house gets the room. */
+@media (min-width: 60rem), (max-height: 500px) and (orientation: landscape) {
+  .dinner .line {
+    max-width: 11em;
+  }
+}
+@media (max-width: 59.99em) and (max-aspect-ratio: 4/5), (max-width: 59.99em) and (max-height: 500px) and (orientation: landscape) {
+  .fit .frame {
+    --narrowest: 0.96;
+    --widest: 1.1;
+  }
+  .fit img {
+    object-position: 20% 60%;
+  }
+}
+@media (max-width: 59.99em) and (max-aspect-ratio: 12/25) {
+  .fit .frame {
+    --narrowest: 0.64;
+    --widest: 0.74;
+  }
+  .fit img {
+    object-position: 50% 50%;
   }
 }
 .sunhouse .field img {
@@ -615,7 +655,8 @@ html:not(.js) .view + .view {
     width: auto;
     margin: 0;
   }
-  .frame {
+  .view > .frame,
+  .fit {
     align-self: stretch;
     margin-block: 28px;
   }
@@ -679,7 +720,8 @@ html:not(.js) .view + .view {
   .switchyard {
     flex-direction: row;
   }
-  .frame {
+  .view > .frame,
+  .fit {
     aspect-ratio: 3 / 2;
     max-height: 76vh;
   }

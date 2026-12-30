@@ -15,6 +15,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { HOUSES, wholeParts } from "../scripts/lib/dinner-house.mjs";
 import { makeFlights } from "../scripts/make-flights.mjs";
 
 const BASE = process.env.PORTFOLIO_URL ?? "http://localhost:4173";
@@ -392,6 +393,42 @@ await check("four projects, each with its name, one line, one button and a pictu
   }
   for (const img of await page.locator(".field img").all()) {
     assert.ok(((await img.getAttribute("alt")) ?? "").length > 20, "a project picture is not described");
+  }
+  await context.close();
+});
+
+await check("Dinner planner shows all seven windows and the list, whole, on every screen", async () => {
+  const sizes = [
+    [320, 568], [360, 640], [390, 844], [430, 932], [667, 375], [844, 390],
+    [768, 1024], [1024, 1366], [1280, 800], [2560, 1080],
+    // As phone browsers show them, with their bars; the squarer ones; and where the drawing changes.
+    [390, 664], [412, 780], [932, 430], [600, 600], [540, 720], [800, 600], [360, 750], [959, 1200], [1024, 420],
+  ];
+  const { context, page } = await open({ reducedMotion: "reduce" });
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.locator("#dinner").scrollIntoViewIfNeeded();
+    const seen = await page.locator(".fit img").evaluate(async (img) => {
+      img.loading = "eager";
+      // A picture picks its file after the resize, not during it.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      await img.decode();
+      const [x, y] = getComputedStyle(img).objectPosition.split(" ").map((part) => parseFloat(part) / 100);
+      return { file: img.currentSrc, width: img.clientWidth, height: img.clientHeight, x, y };
+    });
+    const house = HOUSES[seen.file.match(/dinner-house-(\w+)-\d+\.webp$/)?.[1]];
+    assert.ok(house, `${width}x${height}: ${seen.file} is not a house`);
+    const scale = Math.max(seen.width / house.width, seen.height / house.height);
+    const left = (house.width * scale - seen.width) * seen.x;
+    const top = (house.height * scale - seen.height) * seen.y;
+    const parts = wholeParts(house);
+    assert.equal(parts.length, 8);
+    for (const [x1, y1, x2, y2] of parts) {
+      const gap = { left: x1 * scale - left, top: y1 * scale - top, right: left + seen.width - x2 * scale, bottom: top + seen.height - y2 * scale };
+      // Two of the frame's corners are cut off, 18px each way.
+      const inside = Math.min(...Object.values(gap)) >= 0 && gap.top + gap.right >= 18 && gap.bottom + gap.left >= 18;
+      assert.ok(inside, `${width}x${height}: the frame cuts the part at ${x1},${y1} of ${seen.file}`);
+    }
   }
   await context.close();
 });
