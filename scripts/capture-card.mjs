@@ -6,9 +6,10 @@
  *   npm run build && node tests/serve-dist.mjs &
  *   npm run capture:card              # CARD_URL points at another address
  *
- * A quarter of the size with a palette, and it looks the same:
- *   convert public/card.png -dither FloydSteinberg -colors 256 PNG8:public/card.png
+ * ImageMagick's convert has to be installed: it gives the picture a dithered
+ * palette, about a fifth of the size and the same to look at.
  */
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { launch } from "./lib/browser.mjs";
 
@@ -23,5 +24,7 @@ await page.addStyleTag({
     .role { font-size: 24px; } .pitch { display: none; }`,
 });
 await page.waitForTimeout(1500);
-await page.screenshot({ path: fileURLToPath(new URL("../public/card.png", import.meta.url)) });
+const picture = await page.screenshot();
+const card = fileURLToPath(new URL("../public/card.png", import.meta.url));
+execFileSync("convert", ["png:-", "-dither", "FloydSteinberg", "-colors", "200", `PNG8:${card}`], { input: picture });
 await browser.close();
