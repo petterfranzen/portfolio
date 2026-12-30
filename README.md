@@ -121,6 +121,7 @@ src/page.ts                    The prose page's entry point
 src/airspace.ts                The scene: loading, camera, drawing, resting
 src/shaders.ts                 Its WebGL programs
 src/views.ts                   Where the camera is for each section
+src/steady.ts                  The height the page keeps while a phone's bars slide
 src/fonts/                     The two typefaces and their licences
 public/boot.js                 Marks the page before first paint
 src/experiments.generated.json Generated at build time; do not edit by hand
