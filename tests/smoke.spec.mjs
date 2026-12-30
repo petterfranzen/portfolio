@@ -37,8 +37,9 @@ const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
-async function open(options = {}) {
+async function open(options = {}, before) {
   const context = await browser.newContext(options);
+  if (before) await context.addInitScript(before);
   const page = await context.newPage();
   const errors = [];
   page.on("console", (message) => {
@@ -249,16 +250,22 @@ const moved = (before, after) => [
 
 // Some phone browsers (Vivaldi on iPhone) resize the page when their bars slide
 // away. Chromium hides part of what that does by anchoring the scroll; WebKit does not.
+const iPad = () => {
+  const supports = CSS.supports.bind(CSS);
+  CSS.supports = (...asked) => asked[0] === "-webkit-touch-callout" || supports(...asked);
+};
+
 await check("nothing moves when a phone's bars slide away and come back", async () => {
   const out = [];
-  for (const [width, height] of [[440, 770], [390, 664], [360, 560], [740, 330]]) {
-    const { context, page } = await open({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true });
+  for (const [width, height, trackpad] of [[440, 770], [390, 664], [360, 560], [740, 330], [820, 1000, true]]) {
+    // An iPad with a trackpad has a desktop's pointer, and is told apart by a property only its browsers know.
+    const { context, page } = await open({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: !trackpad }, trackpad && iPad);
     await page.addStyleTag({ content: "* { overflow-anchor: none !important; scroll-behavior: auto !important }" });
     // Lazy pictures arrive first: they are not what is tested here.
     await page.evaluate(() => Promise.all([...document.images].map((img) => ((img.loading = "eager"), img.decode()))));
     const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    // Not the last 200px: there a taller screen shows the end of the page, and it has to move.
-    for (const y of [0, 0.12, 0.23, 0.31, 0.44, 0.58, 0.71, 0.86, 1].map((share) => Math.round(share * (end - 200)))) {
+    // Not the last 240px: there a taller screen shows the end of the page, and it has to move.
+    for (const y of [0, 0.12, 0.23, 0.31, 0.44, 0.58, 0.71, 0.86, 1].map((share) => Math.round(share * (end - 240)))) {
       await page.evaluate(async (to) => {
         scrollTo(0, to);
         // Until the camera has arrived.
@@ -268,7 +275,7 @@ await check("nothing moves when a phone's bars slide away and come back", async 
         }
       }, y);
       const before = await layout(page);
-      for (const bars of [60, 120, 200, 0]) {
+      for (const bars of [60, 120, 160, 240, 0]) {
         await page.setViewportSize({ width, height: height + bars });
         out.push(...moved(before, await layout(page)).map((what) => `${width}x${height} at ${y}, bars ${bars}: ${what}`));
       }
@@ -293,6 +300,12 @@ await check("the page takes a new height on a rotation, a keyboard, a split view
   const { context, page } = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
   await page.setViewportSize({ width: 390, height: 664 });
   assert.equal((await fits(page)).hero, 0, "bars that arrive just after the page opened");
+  await page.setViewportSize({ width: 390, height: 780 });
+  await show(page, "#switchyard");
+  await page.setViewportSize({ width: 390, height: 600 });
+  assert.equal((await fits(page)).hero, 64, "bars that arrive further down wait");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  assert.equal((await fits(page)).hero, 0, "back at the top the opening fits between the bars");
   await context.close();
   for (const [what, touch, ...sizes] of [
     ["rotation", true, [390, 664], [750, 340], [390, 664]],
@@ -300,6 +313,8 @@ await check("the page takes a new height on a rotation, a keyboard, a split view
     ["split view", true, [1180, 740], [580, 740], [1180, 740]],
     ["stage manager", true, [1000, 1100], [1000, 700]],
     ["desktop", false, [1280, 800], [1280, 740], [1280, 900]],
+    ["narrow desktop", false, [900, 900], [900, 700], [900, 900]],
+    ["small desktop", false, [720, 950], [720, 760], [720, 800]],
   ]) {
     const [first, ...rest] = sizes.map(([width, height]) => ({ width, height }));
     const { context, page } = await open({ viewport: first, hasTouch: touch, isMobile: touch });

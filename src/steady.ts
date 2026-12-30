@@ -9,16 +9,14 @@
  * view), or more height than bars take. Without JavaScript it is 100svh.
  */
 
-/** More than the bars of any phone browser, in CSS pixels. */
-const BARS = 200;
+/** More than the bars of any phone browser, in CSS pixels: Vivaldi's take about 160 on an iPhone. */
+const BARS = 240;
 
 /** `height` is what the page is laid out for; the scene draws `spare` more below it, for when the bars are gone. */
 export const steady = { width: 0, height: 0, spare: 0 };
 
 const root = document.documentElement;
 const held: { media: string; hold(media: string): void }[] = [];
-
-let scrolled = false;
 
 function find(sheet: CSSStyleSheet) {
   let rules: CSSRuleList;
@@ -48,10 +46,11 @@ function look() {
   const width = innerWidth;
   // 100svh in pixels (style.css): the height with the bars out, where the browser knows it.
   const height = parseFloat(getComputedStyle(root).minHeight) || innerHeight;
-  // A window on a desk has no bars that slide, and follows the mouse.
-  const desktop = matchMedia("(min-width: 60rem) and (hover: hover)").matches;
-  // Bars that were not in place yet when the page opened.
-  const late = !scrolled && height < steady.height;
+  // A window on a desk has no bars that slide, and follows the mouse, however narrow it is.
+  // An iPad with a trackpad has the same pointer, but still the browsers of a phone: only those know a touch callout.
+  const desktop = matchMedia("(hover: hover) and (pointer: fine)").matches && !CSS.supports("-webkit-touch-callout", "none");
+  // The page opened without the bars. At its top nothing is above the reader, so there it can make room for them.
+  const late = scrollY <= 0 && height < steady.height;
   if (width === steady.width && (height === steady.height || (!desktop && !late && Math.abs(height - steady.height) <= BARS))) return;
   if (width !== steady.width) return take(width, height, desktop);
 
@@ -71,5 +70,5 @@ export function holdSteady() {
   held.splice(0, held.length, ...held.filter(({ media }) => /height|aspect|orientation/.test(media)));
   look();
   addEventListener("resize", look);
-  addEventListener("scroll", () => (scrolled = true), { once: true, passive: true });
+  addEventListener("scroll", () => scrollY <= 0 && look(), { passive: true });
 }
