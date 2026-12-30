@@ -85,8 +85,8 @@ committing.
 - `npm run capture:card` retakes `public/card.png`, the picture LinkedIn and
   Slack show for a shared link. Its address comes from `SITE` in
   `vite.config.ts`: change that when the domain moves.
-- `npm run draw:dinner` draws Dinner planner's picture, a table laid for the
-  week, for wide and upright screens.
+- `npm run draw:dinner` draws Dinner planner's picture, a house with the
+  week in its windows, for wide and upright screens.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
 ## The simulated flights

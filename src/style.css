@@ -357,9 +357,14 @@ html:not(.js) .view + .view {
   object-fit: cover;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
-/* Where the frame is squarer than the picture, tonight's dinner stays in it. */
+/* Where the frame cuts the picture, the lit window and the list stay whole. */
 .dinner .field img {
-  object-position: 80% 50%;
+  object-position: 100% 25%;
+}
+@media (orientation: portrait) {
+  .dinner .field img {
+    object-position: 50% 65%;
+  }
 }
 .sunhouse .field img {
   object-position: 50% 100%;
