@@ -209,18 +209,11 @@ const show = async (page, selector) => {
   await page.waitForTimeout(400);
 };
 
-await check("the aircraft fly, stop when paused, and rest behind a game or in a hidden tab", async () => {
+await check("the aircraft fly, and rest behind a game or in a hidden tab", async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const { context, page } = await open({ viewport });
     assert.equal(await page.locator("html.flying").count(), 1, "the scene did not start");
     assert.ok(await draws(page), "nothing moves");
-    const pause = page.locator(".hero .pause");
-    await pause.click();
-    await page.waitForTimeout(300);
-    assert.equal(await draws(page), false, "pausing does not stop it");
-    assert.equal(await pause.getAttribute("aria-label"), "Play the traffic");
-    await pause.click();
-    assert.ok(await draws(page), "playing does not start it again");
     await show(page, "#switchyard");
     // The camera first flies there, in about ten pictures: a second or more without a graphics chip.
     for (let tries = 0; tries < 8 && (await draws(page)); tries++);
@@ -270,7 +263,6 @@ await check("reduced motion gets a still page with everything visible", async ()
   assert.equal(await page.locator("html.flying").count(), 0);
   assert.equal(await draws(page), false, "the scene draws");
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0, "animations are running");
-  assert.equal(await page.locator(".pause:visible").count(), 0, "a button for motion that is not there");
   for (const id of ["top", "flight", "dinner", "contact"]) {
     await show(page, `#${id}`);
     const img = page.locator(`#${id} .poster img`);
@@ -292,7 +284,6 @@ await check("without WebGL or without its flights the page shows the stills", as
     await page.waitForFunction(() => document.documentElement.dataset.ready === "true");
     assert.equal(await page.locator("html.still:not(.flying)").count(), 1, `${broken}: no stills`);
     assert.ok(await page.locator(".hero .poster img").isVisible(), `${broken}: the opening has no picture`);
-    assert.equal(await page.locator(".pause:visible").count(), 0, `${broken}: a pause button with nothing to pause`);
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -311,7 +302,6 @@ await check("a lost scene leaves the page where it was, with the stills behind i
   await page.waitForSelector("html.still");
   assert.deepEqual(await place(), before, "the page moved when the scene was lost");
   assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture took over");
-  assert.equal(await page.locator(".pause:visible").count(), 0, "a pause button with nothing to pause");
   await page.waitForTimeout(100);
   await page.evaluate(() => window.scene.restoreContext());
   await page.waitForSelector("html.flying");
@@ -350,7 +340,6 @@ await check("the page reads with JavaScript off", async () => {
     assert.match(text, phrase);
   }
   assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture without JavaScript");
-  assert.equal(await page.locator(".pause:visible").count(), 0, "a dead button without JavaScript");
   await context.close();
 });
 
@@ -361,7 +350,7 @@ await check("phone copy is at least 16px and targets are 44px", async () => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     return {
       sizes: { role: px(".role"), pitch: px(".pitch"), line: px(".line"), button: px(".button"), more: px(".more a") },
-      targets: { button: box(".flight .button"), pause: box(".pause"), more: box(".more a"), contact: box(".signoff .button") },
+      targets: { button: box(".flight .button"), more: box(".more a"), contact: box(".signoff .button") },
     };
   });
   for (const [name, size] of Object.entries(result.sizes)) assert.ok(size >= 16, `${name} copy is ${size}px on a phone`);
@@ -428,13 +417,13 @@ await check("the other experiments are counted from the data, and the agents' st
   await context.close();
 });
 
-await check("the flights are invented, and the page says so", async () => {
+await check("the flights are invented, nothing claims otherwise, and the map is credited", async () => {
   const committed = readFileSync(new URL("../public/apps/flight-replay.json", import.meta.url), "utf8");
   assert.ok(committed === makeFlights(), "flight-replay.json is not what npm run make:flights writes");
   for (const [tag] of JSON.parse(committed).tracks) if (typeof tag === "string") assert.match(tag, /^SIM-\d+$/);
   const { context, page } = await open();
-  assert.match(await page.locator(".hero .credit").innerText(), /Simulated traffic.*OpenStreetMap/);
-  assert.match(await page.locator("#flight .credit").innerText(), /Simulated traffic/);
+  assert.match(await page.locator(".hero .credit").innerText(), /OpenFreeMap.*OpenMapTiles.*OpenStreetMap/);
+  assert.doesNotMatch(await page.locator("body").innerText(), /(live|real)[ -](time )?(air )?(traffic|flights|data)/i);
   await context.close();
 });
 

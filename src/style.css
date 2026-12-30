@@ -137,11 +137,6 @@ h3 {
   line-height: 1.4;
   text-wrap: balance;
 }
-.note {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
 
 /* The scene, and the stills that stand in for it. */
 .airspace {
@@ -320,41 +315,11 @@ html:not(.js) .view + .view {
 }
 
 .credit {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin-top: 10px;
-}
-.pause {
-  position: relative;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  margin-left: -8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-/* Nothing left to pause, but its place stays. */
-.lost .pause {
-  visibility: hidden;
-}
-
-.pause::before {
-  content: "";
-  position: absolute;
-  inset: 14px 15px;
-  border: solid var(--text);
-  border-width: 0 4px;
-}
-.pause.is-paused::before {
-  inset: 13px 13px 13px 16px;
-  border: 0;
-  background: var(--text);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 
 /* Pictures the machine has its eye on: Dinner planner over Stockholm, the games. */

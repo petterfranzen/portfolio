@@ -28,12 +28,12 @@ screen. The page itself scrolls normally: nothing is pinned.
   taps. The same four corners close around the project pictures (`.frame`),
   which rise off the ground as they are scrolled to, where the browser has
   scroll-driven animations.
-- It rests while a game has the screen, when the tab is hidden and when the
-  visitor pauses it, and draws at half rate when nobody is scrolling.
+- It rests while a game has the screen and when the tab is hidden, and draws at
+  half rate when nobody is scrolling.
 - A device that cannot keep up gets fewer pixels.
 - With reduced motion, without JavaScript, without WebGL 2 or when a file fails
   to load, the pictures in `public/scene/` stand in.
-- The simulated traffic is described below, and the page says that it is one.
+- The traffic is simulated, as described below.
 
 Headings are set in Tektur and text in B612, both under the SIL Open Font
 License and served from this site. `src/fonts/README.md` says how they were
@@ -89,8 +89,7 @@ committing.
 
 ## The simulated flights
 
-The aircraft are invented, and the page says so:
-nothing on the page comes from a source of flight data. `scripts/make-flights.mjs`
+The aircraft are invented: nothing on the page comes from a source of flight data. `scripts/make-flights.mjs`
 flies made-up flights between the airports on the map and places beyond its
 edges, with ordinary climb, cruise and descent speeds, from a fixed seed, so it
 always writes the same `public/apps/flight-replay.json`. The smoke test checks
@@ -162,7 +161,7 @@ another shell `PORTFOLIO_URL=http://localhost:4173 npm run test:lab`.
 - Keyboard focus is always visible; the skip link goes to the content; phone
   tap targets are at least 44 px and phone copy at least 16 px.
 - Content is never pinned. `prefers-reduced-motion: reduce` gives stills and drops
-  smooth anchor scrolling. The moving scene has a pause button.
+  smooth anchor scrolling.
 - With JavaScript off the page reads the same; all content is in the HTML.
 
 ## Continuous integration

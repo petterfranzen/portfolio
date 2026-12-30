@@ -8,9 +8,8 @@
  * corners (style.css), and pointing at an aircraft moves the lock there.
  *
  * It spares the battery: at most 30 pictures a second unless the page is being
- * scrolled, none at all while the tab is hidden, while a game's picture has the
- * screen, or while the traffic is paused. Without WebGL 2, without
- * JavaScript or with reduced motion, the pictures in the HTML stay instead.
+ * scrolled, none at all while the tab is hidden or while a game's picture has
+ * the screen. Without WebGL 2, without JavaScript or with reduced motion, the pictures in the HTML stay instead.
  */
 import { GROUND_VERTEX, groundFragment, MARK_VERTEX, markFragment, TRAIL_FRAGMENT, TRAIL_VERTEX } from "./shaders.js";
 import { VIEWS, type View } from "./views.js";
@@ -454,11 +453,9 @@ export async function initAirspace(): Promise<boolean> {
   if (!paint) return false;
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-view]")];
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".pause")];
   let stops: { at: number; view: View; rests: boolean }[] = [];
   let [width, height, sharpness, scale] = [0, 0, Infinity, 1];
   let [now, camera, moving, before, painted] = [OPENING, NaN, 0, 0, 0];
-  let paused = false;
   let wish: Pointer | null = null;
   let frame = 0;
 
@@ -540,9 +537,9 @@ export async function initAirspace(): Promise<boolean> {
     else forget();
     painted = time;
     before = time;
-    if (!paused) now += (Math.min(passed, 100) / 1000) * STEPS_PER_SECOND;
+    now += (Math.min(passed, 100) / 1000) * STEPS_PER_SECOND;
     camera = steering && passed ? mix(camera, scrollY, 1 - Math.exp(-Math.min(passed, 100) / 70)) : scrollY;
-    const still = !lively && (paused || resting());
+    const still = !lively && resting();
     show(time, still);
     root.dataset.frames = String(Number(root.dataset.frames ?? 0) + 1);
     if (!still) frame = requestAnimationFrame(tick);
@@ -551,11 +548,11 @@ export async function initAirspace(): Promise<boolean> {
   const wake = () => {
     if (!frame) frame = requestAnimationFrame(tick);
   };
-  /** Draws at once: resizing a canvas empties it, and a pause must not leave it so. */
+  /** Draws at once: resizing a canvas empties it. */
   const refit = () => {
     measure();
     camera = scrollY;
-    show(performance.now(), paused);
+    show(performance.now(), false);
     wake();
   };
 
@@ -567,17 +564,6 @@ export async function initAirspace(): Promise<boolean> {
   addEventListener("pointermove", (event) => event.pointerType === "mouse" && point(event), { passive: true });
   addEventListener("pointerdown", point, { passive: true });
 
-  for (const button of buttons) {
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      paused = !paused;
-      for (const each of buttons) {
-        each.setAttribute("aria-label", paused ? "Play the traffic" : "Pause the traffic");
-        each.classList.toggle("is-paused", paused);
-      }
-      wake();
-    });
-  }
   addEventListener("scroll", wake, { passive: true });
   document.addEventListener("visibilitychange", wake);
   new ResizeObserver(refit).observe(document.body);
