@@ -6,11 +6,11 @@
  *   npm run capture:games -- switchyard   # one
  *
  * It opens each game on GitHub Pages like a player, plays it to a good moment
- * on a desktop and on a phone, and writes to public/games/:
- *   <game>-720.webp, <game>-1280.webp     the desktop layout
- *   <game>-phone.webp                     the phone layout
- * plus the 640x400 thumbnail in public/nights/. Runs are seeded and the clock is
- * simulated, so the same version of a game gives the same pictures.
+ * and takes the playing field alone, without the panels round it: <game>.webp
+ * for wide screens and <game>-phone.webp for upright ones, in public/games/.
+ * The page is a night flight, so the pictures are graded to night (lib/night.mjs).
+ * Runs are seeded and the clock is simulated, so the same version of a game
+ * gives the same pictures.
  *
  * A game that no longer plays the way this script expects fails with a message
  * and keeps its old pictures. CHROMIUM_PATH points at a system Chromium, and
@@ -19,12 +19,13 @@
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { launch, saveWebp } from "./lib/browser.mjs";
+import { atNight } from "./lib/night.mjs";
 
 const BASE = (process.env.GAMES_URL ?? "https://petterfranzen.github.io/ghost-in-the-machine").replace(/\/$/, "");
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 
-const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 };
-const PHONE = { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 3 };
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 };
 
 /** Clicks a control through the page itself, so nothing in flight can cover it. */
 const press = (page, selector, index = 0) =>
@@ -117,7 +118,40 @@ async function playSwitchyard(page) {
   }
   await page.clock.runFor(SECONDS_IN * 1000);
   if ((await number("#hud-wave")) !== WAVE) throw new Error(`stopped at wave ${await number("#hud-wave")}, not ${WAVE}`);
-  return page.screenshot({ type: "png" });
+  return page.locator("#stage").screenshot({ type: "png" });
+}
+
+/** The glass and what grows behind it, down to the name plates on the beds. */
+/** The same picture with more of the sky above it: its top row carried on upwards, to this height. */
+async function moreSky(browser, picture, height) {
+  const page = await browser.newPage();
+  try {
+    const url = await page.evaluate(async ([source, height]) => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const { naturalWidth: width, naturalHeight: own } = image;
+      const canvas = Object.assign(document.createElement("canvas"), { width, height: Math.round(own * height) });
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0, width, 1, 0, 0, width, canvas.height - own + 1);
+      context.drawImage(image, 0, canvas.height - own);
+      return canvas.toDataURL("image/png");
+    }, [`data:image/png;base64,${picture.toString("base64")}`, height]);
+    return Buffer.from(url.split(",")[1], "base64");
+  } finally {
+    await page.close();
+  }
+}
+
+async function glasshouse(page) {
+  const { x, y, width, height } = await page.locator(".scene").boundingBox();
+  const plates = await page.locator(".bed[data-planter]").first().locator("*").evaluateAll((all) =>
+    Math.min(...all.filter((el) => el.textContent.trim() && !el.closest("svg")).map((el) => el.getBoundingClientRect().top)),
+  );
+  const clip = { x, y, width, height: Math.min(height, plates - y) };
+  // A phone gets the two fullest beds, with a little room on both sides.
+  const upright = { ...clip, x: x + width * 0.597 - clip.height * 0.39, width: clip.height * 0.78 };
+  return { wide: await page.screenshot({ type: "png", clip }), upright: await page.screenshot({ type: "png", clip: upright }) };
 }
 
 /** Sunhouse: tend it through the first year and keep the day with the fullest glasshouse. */
@@ -131,12 +165,16 @@ async function playSunhouse(page) {
   await page.clock.runFor(1000);
   await press(page, "[data-start]");
   await press(page, "[data-coach-skip]");
-  let best = { score: -1, png: null };
+  let best = { score: -1, pictures: null };
   for (let day = 1; day <= 14; day++) {
     // Two presses close together count as one, so leave a moment between them.
     for (let i = 0; i < 4; i++) {
       await page.clock.runFor(600);
-      if (!(await press(page, '[data-choose="0"]'))) break;
+      // Some choices take effect at once, others are picked first and then confirmed.
+      if (await press(page, '[data-choose="0"]')) continue;
+      if (!(await press(page, '[data-pick="0"]'))) break;
+      await page.clock.runFor(100);
+      await press(page, "[role=dialog] .primary:not(:disabled)");
     }
     for (let play = 0; play < 2; play++) {
       if (!(await page.locator(".bed.is-empty").count())) break;
@@ -148,9 +186,9 @@ async function playSunhouse(page) {
       const beds = [...document.querySelectorAll(".bed[data-planter]")];
       const ripe = beds.filter((bed) => bed.classList.contains("is-ripe")).length;
       const growing = beds.filter((bed) => !bed.classList.contains("is-empty")).length;
-      return document.querySelector("[role=dialog]") ? -1 : growing * 2 + Math.min(ripe, 2) * 3 + document.querySelectorAll(".held").length;
+      return document.querySelector("[role=dialog]") || ripe < 2 ? -1 : growing * 2 + Math.min(ripe, 2) * 3 + document.querySelectorAll(".held").length;
     });
-    if (score > best.score) best = { score, png: await page.screenshot({ type: "png" }) };
+    if (score > best.score) best = { score, pictures: await glasshouse(page) };
     for (let i = 0; i < 4; i++) await press(page, ".bed.is-ripe");
     for (let i = 0; i < 3; i++) await press(page, ".order.can-fill");
     await press(page, ".held:not(.is-shut)");
@@ -159,24 +197,26 @@ async function playSunhouse(page) {
     await page.clock.runFor(1500);
   }
   if (best.score < 8) throw new Error("the glasshouse never filled up: the game has changed");
-  return best.png;
+  return best.pictures;
 }
 
 const GAMES = {
-  switchyard: { slug: "2026-12-07-switchyard", play: playSwitchyard },
-  sunhouse: { slug: "2026-12-06-sunhouse", play: playSunhouse },
+  // The yard stands up on a phone and lies down on a desktop, so it is played on both.
+  switchyard: { slug: "2026-12-07-switchyard", shoot: async (play) => ({ wide: await play(playSwitchyard, DESKTOP), upright: await play(playSwitchyard, PHONE) }) },
+  // A tall phone's frame is narrower than the two beds: sky on top, or it would cut the flowers.
+  sunhouse: { slug: "2026-12-06-sunhouse", shoot: (play) => play(playSunhouse, DESKTOP), sky: 1.33 },
 };
 
-async function shoot(browser, game, device) {
+async function visit(browser, slug, play, device) {
   const context = await browser.newContext(device);
   const page = await context.newPage();
   try {
     await page.clock.install({ time: new Date("2026-12-21T12:00:00Z") });
-    const response = await page.goto(`${BASE}/${game.slug}/?seed=portfolio`, { waitUntil: "load" });
+    const response = await page.goto(`${BASE}/${slug}/?seed=portfolio`, { waitUntil: "load" });
     if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
     await page.evaluate(() => document.fonts.ready);
     await page.clock.runFor(1000);
-    return await game.play(page);
+    return await play(page);
   } finally {
     await context.close();
   }
@@ -191,13 +231,10 @@ const browser = await launch();
 for (const [name, game] of Object.entries(GAMES)) {
   if (wanted.length && !wanted.includes(name)) continue;
   try {
-    const desktop = await shoot(browser, game, DESKTOP);
-    const phone = await shoot(browser, game, PHONE);
+    const { wide, upright } = await game.shoot((play, device) => visit(browser, game.slug, play, device));
     const sizes = [
-      await saveWebp(browser, desktop, `${PUBLIC}games/${name}-1280.webp`, 1280, 800, 0.78),
-      await saveWebp(browser, desktop, `${PUBLIC}games/${name}-720.webp`, 720, 450, 0.78),
-      await saveWebp(browser, phone, `${PUBLIC}games/${name}-phone.webp`, 390, 780, 0.74),
-      await saveWebp(browser, desktop, `${PUBLIC}nights/${game.slug}.webp`, 640, 400, 0.78),
+      await saveWebp(browser, await atNight(browser, wide), `${PUBLIC}games/${name}.webp`, 1600, null, 0.8),
+      await saveWebp(browser, await moreSky(browser, await atNight(browser, upright), game.sky ?? 1), `${PUBLIC}games/${name}-phone.webp`, null, Math.round(1200 * (game.sky ?? 1)), 0.8),
     ];
     console.log(`capture-games: ${name}: ${sizes.map((bytes) => `${Math.round(bytes / 1024)} kB`).join(", ")}`);
   } catch (error) {

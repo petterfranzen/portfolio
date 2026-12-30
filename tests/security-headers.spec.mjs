@@ -34,8 +34,6 @@ const REQUIRED = [
   "Cross-Origin-Opener-Policy",
   "Cross-Origin-Resource-Policy",
 ];
-// The only origin the page may frame: the nightly apps' live previews.
-const FRAME_SRC = "https://petterfranzen.github.io";
 
 const failures = [];
 async function check(name, fn) {
@@ -139,8 +137,8 @@ await check("every block that sets a header re-includes the snippet", () => {
 const csp = headersConf.match(/Content-Security-Policy\s+"([^"]+)"/)?.[1] ?? "";
 const directive = (name) => csp.match(new RegExp(`(?:^|;)\\s*${name}\\s+([^;]*)`))?.[1].trim();
 
-await check("frame-src allows GitHub Pages and nothing else; default-src stays 'self'", () => {
-  assert.equal(directive("frame-src"), FRAME_SRC);
+await check("no frame from elsewhere is allowed; default-src stays 'self'", () => {
+  assert.equal(directive("frame-src"), undefined, "nothing on the page needs a frame");
   assert.equal(directive("default-src"), "'self'");
   assert.match(csp, /(?:^|;)\s*upgrade-insecure-requests\s*(?:;|$)/, "upgrade-insecure-requests is missing");
 });
@@ -178,8 +176,9 @@ if (target) {
   await check("the deployed nosniff value matches", () => {
     assert.equal(served("X-Content-Type-Options"), "nosniff");
   });
-  await check("the deployed CSP allows the nightly previews in frames", () => {
-    assert.match(served("Content-Security-Policy"), new RegExp(`frame-src ${FRAME_SRC}(;|$)`));
+  await check("the deployed CSP allows no frame from elsewhere", () => {
+    assert.match(served("Content-Security-Policy"), /default-src 'self'/);
+    assert.doesNotMatch(served("Content-Security-Policy"), /frame-src/);
   });
   // /boot.js is not fingerprinted: nginx sends no-cache, and the edge must not
   // replace it with a browser TTL (Cloudflare's Browser Cache TTL does).

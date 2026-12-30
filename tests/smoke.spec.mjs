@@ -1,5 +1,5 @@
 /**
- * A short journey through Section 9, against a real build.
+ * A visitor's journey through the page, against a real build.
  *
  * Not a unit test: what matters is what a visitor gets — the sections, the
  * right public links and no personal contact details, no errors, no sideways
@@ -15,6 +15,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { HOUSES, wholeParts } from "../scripts/lib/dinner-house.mjs";
 import { makeFlights } from "../scripts/make-flights.mjs";
 
 const BASE = process.env.PORTFOLIO_URL ?? "http://localhost:4173";
@@ -32,6 +33,8 @@ async function check(name, fn) {
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
+  // WebGL in software, for machines without a graphics card.
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
 async function open(options = {}) {
@@ -52,8 +55,8 @@ async function open(options = {}) {
 await check("the page renders its sections and the name", async () => {
   const { context, page } = await open();
   assert.match(await page.title(), /Petter Franzén/);
-  assert.equal((await page.locator("h1").innerText()).trim(), "Petter Franzén");
-  for (const id of ["top", "section9", "flight", "pool"]) {
+  assert.equal((await page.locator("h1").innerText()).replace(/\s+/g, " ").trim(), "Petter Franzén");
+  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "contact"]) {
     assert.equal(await page.locator(`#${id}`).count(), 1, `missing #${id}`);
   }
   const text = await page.locator("body").innerText();
@@ -70,7 +73,13 @@ await check("only public, ready apps are linked", async () => {
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
   assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|localhost/i.test(href)));
-  for (const href of hrefs.filter((href) => /dinner/i.test(href))) assert.equal(href, "https://dinner.marblehouse.tech/");
+  const allowed = [
+    /^https:\/\/(flight|dinner)\.marblehouse\.tech\/$/,
+    /^https:\/\/www\.linkedin\.com\/in\/petterf\/$/,
+    /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\//,
+    /^https:\/\/github\.com\/petterfranzen$/,
+  ];
+  for (const href of hrefs) assert.ok(allowed.some((rule) => rule.test(href)), `unexpected link: ${href}`);
   await context.close();
 });
 
@@ -87,18 +96,22 @@ await check("no email, phone or company names are published", async () => {
 });
 
 await check("nothing throws, and no request leaves the page", async () => {
-  const { context, page, errors } = await open();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  const thirdParty = [];
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (!request.url().startsWith(BASE) && !/^(data|blob):/.test(request.url())) thirdParty.push(request.url());
+  });
+  await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForTimeout(3200);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(900);
-  assert.deepEqual(errors, []);
-  const thirdParty = [];
-  page.on("request", (request) => {
-    const url = request.url();
-    if (!url.startsWith(BASE) && !url.startsWith("data:")) thirdParty.push(url);
-  });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(600);
+  assert.deepEqual(errors, []);
   assert.deepEqual(thirdParty, []);
   await context.close();
 });
@@ -132,7 +145,7 @@ await check("no sideways scroll at 1280, 390, 360 and 320", async () => {
   }
 });
 
-await check("nothing in the content is pinned, and scrolling stays smooth with the parallax on", async () => {
+await check("nothing in the content is pinned, and scrolling stays smooth above the scene", async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const { context, page } = await open({ viewport });
     const result = await page.evaluate(async () => {
@@ -142,6 +155,12 @@ await check("nothing in the content is pinned, and scrolling stays smooth with t
         return position === "sticky" || position === "fixed";
       }).length;
       const height = document.documentElement.scrollHeight;
+      // The runner has no graphics card. The scene notices within about a second
+      // and draws fewer pixels, so give it that before measuring.
+      for (const start = performance.now(); performance.now() - start < 2500; ) {
+        window.scrollTo(0, 40 + ((performance.now() - start) % 200));
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
       let last = performance.now();
       let worst = 0;
       for (let y = 0; y < height; y += 40) {
@@ -154,76 +173,187 @@ await check("nothing in the content is pinned, and scrolling stays smooth with t
       return { sticky, worst };
     });
     assert.equal(result.sticky, 0, `${viewport.width}px: something in main is pinned`);
-    // Generous for a shared CI runner; the old pinned strips ran to several hundred ms.
-    assert.ok(result.worst < 150, `${viewport.width}px: a scroll frame took ${Math.round(result.worst)}ms`);
+    // Generous: a shared CI runner.
+    assert.ok(result.worst < 250, `${viewport.width}px: a scroll frame took ${Math.round(result.worst)}ms`);
     await context.close();
   }
 });
 
-await check("the top bar stays on one line and inside the gutters at 320px", async () => {
+await check("the links at the top stay on one line and inside the gutters at 320px", async () => {
   const { context, page } = await open({ viewport: { width: 320, height: 568 } });
-  for (const path of ["/", "/how-this-was-built/"]) {
-    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-    const { lines, right } = await page.evaluate(() => {
-      const words = document.createRange();
-      words.selectNodeContents(document.querySelector(".brand-name"));
-      return { lines: words.getClientRects().length, right: document.querySelector("#theme-toggle").getBoundingClientRect().right };
-    });
-    assert.equal(lines, 1, `${path}: the brand wraps`);
-    assert.ok(right <= 304, `${path}: the theme button ends at ${right}`);
+  const path = "/how-this-was-built/";
+  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  const boxes = await page.locator(".topnav a").evaluateAll((links) =>
+    links.map((link) => {
+      const { left, right, height } = link.getBoundingClientRect();
+      return { left, right, height };
+    }),
+  );
+  for (const { left, right, height } of boxes) {
+    assert.ok(left >= 15.5 && right <= 304.5, `${path}: a link runs from ${left} to ${right}`);
+    assert.ok(height >= 44 && height < 46, `${path}: a link is ${height}px tall`);
   }
   await context.close();
 });
 
-/** The vertical offset an element's transform gives it, in px. */
-const shift = (page, selector) =>
-  page.locator(selector).first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+const frames = (page) => page.evaluate(() => Number(document.documentElement.dataset.frames ?? 0));
 
-await check("the hero's layers and the backdrop move at different rates on scroll", async () => {
-  for (const path of ["/", "/how-this-was-built/"]) {
-    const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
-    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-    await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
-    await page.waitForFunction(() => window.scrollY > 350);
-    await page.waitForTimeout(150);
-    const sun = await shift(page, ".sun");
-    const far = await shift(page, ".far");
-    const near = await shift(page, ".near");
-    assert.ok(sun > far && far > near && near > 0, `${path}: sun ${sun}, far ${far}, near ${near}`);
-    const depths = [await shift(page, ".depth-2"), await shift(page, ".trail")];
-    assert.ok(depths[0] < 0 && depths[1] < depths[0], `${path}: backdrop ${depths}`);
+/** Whether the scene draws anything within the next while. */
+const draws = async (page, wait = 500) => {
+  const before = await frames(page);
+  await page.waitForTimeout(wait);
+  return (await frames(page)) > before;
+};
+
+const show = async (page, selector) => {
+  await page.locator(selector).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(400);
+};
+
+await check("the aircraft fly, and rest behind a game or in a hidden tab", async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const { context, page } = await open({ viewport });
+    assert.equal(await page.locator("html.flying").count(), 1, "the scene did not start");
+    assert.ok(await draws(page), "nothing moves");
+    await show(page, "#switchyard");
+    // The camera first flies there, in about ten pictures: a second or more without a graphics chip.
+    for (let tries = 0; tries < 8 && (await draws(page)); tries++);
+    assert.equal(await draws(page, 1500), false, "it keeps drawing while a game has the screen");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    assert.ok(await draws(page), "it does not wake up again");
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { get: () => true, configurable: true });
+      Object.defineProperty(document, "visibilityState", { get: () => "hidden", configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForTimeout(200);
+    assert.equal(await draws(page), false, "it keeps drawing in a hidden tab");
     await context.close();
   }
+});
+
+await check("the corners close around a project's picture, and are there without motion", async () => {
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const { context, page } = await open({ reducedMotion, viewport: { width: 390, height: 844 } });
+    for (const id of ["dinner", "switchyard", "sunhouse"]) {
+      await show(page, `#${id} .frame`);
+      await page.waitForTimeout(400);
+      const corners = await page.locator(`#${id} .frame`).evaluate((el) => {
+        const { opacity, transform } = getComputedStyle(el, "::after");
+        return `${opacity} ${transform.replace("matrix(1, 0, 0, 1, 0, 0)", "none")}`;
+      });
+      assert.equal(corners, "1 none", `#${id}, ${reducedMotion}`);
+    }
+    await context.close();
+  }
+});
+
+await check("project names fit a narrow phone", async () => {
+  const { context, page } = await open({ viewport: { width: 320, height: 568 } });
+  for (const h2 of await page.locator("main h2").all()) {
+    const [wide, room] = await h2.evaluate((el) => [el.scrollWidth, el.clientWidth]);
+    assert.ok(wide <= room, `${await h2.innerText()} is ${wide}px in ${room}px`);
+  }
+  await context.close();
+});
+
+await check("no text or button leaves the screen or its column, from 320 to 1600px", async () => {
+  const { context, page } = await open({ reducedMotion: "reduce" });
+  const out = [];
+  for (const path of ["/", "/how-this-was-built/"]) {
+    await page.goto(new URL(path, BASE).href, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    // Upright and desktop windows, then phones on their sides.
+    for (const [height, last] of [[800, 1600], [390, 960]]) {
+      for (let width = 320; width <= last; width += 20) {
+        await page.setViewportSize({ width, height });
+        const found = await page.evaluate(() => {
+          const screen = document.documentElement.clientWidth;
+          const wrong = [];
+          if (document.documentElement.scrollWidth > screen) wrong.push("the page scrolls sideways");
+          for (const el of document.querySelectorAll("h1, h2, h3, p, li, a, .button")) {
+            if (el.closest(".skip-link") || !el.checkVisibility()) continue;
+            // Its own column, and the section's: a column can be pushed out whole.
+            let [left, right] = [0, screen];
+            for (const column of [el.parentElement, el.parentElement.closest(".view")]) {
+              if (!column) continue;
+              const box = column.getBoundingClientRect();
+              const style = getComputedStyle(column);
+              left = Math.max(left, box.left + parseFloat(style.paddingLeft));
+              right = Math.min(right, box.right - parseFloat(style.paddingRight));
+            }
+            // What the words take, not only the box they are meant to be in.
+            const text = document.createRange();
+            text.selectNodeContents(el);
+            for (const box of [el.getBoundingClientRect(), ...text.getClientRects()]) {
+              // Big headings hang a few pixels to the left, so that their stems line up.
+              if (box.left < left - 6 || box.right > right + 1) {
+                wrong.push(`"${el.textContent.trim().slice(0, 24)}" is at ${Math.round(box.left)}-${Math.round(box.right)} in ${Math.round(left)}-${Math.round(right)}`);
+                break;
+              }
+            }
+          }
+          return wrong;
+        });
+        out.push(...found.map((what) => `${path} at ${width}x${height}: ${what}`));
+      }
+    }
+  }
+  assert.deepEqual(out, []);
+  await context.close();
 });
 
 await check("reduced motion gets a still page with everything visible", async () => {
   const { context, page } = await open({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
-  await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
-  await page.waitForTimeout(150);
-  for (const selector of [".sun", ".far", ".near", ".trail"]) {
-    assert.equal(await shift(page, selector), 0, `${selector} moves`);
+  assert.equal(await page.locator("html.still").count(), 1);
+  assert.equal(await page.locator("html.flying").count(), 0);
+  assert.equal(await draws(page), false, "the scene draws");
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0, "animations are running");
+  for (const id of ["top", "flight", "dinner", "contact"]) {
+    await show(page, `#${id}`);
+    const img = page.locator(`#${id} .poster img`);
+    assert.ok(await img.isVisible(), `#${id} has no still picture`);
+    assert.ok(await img.evaluate((el) => el.naturalWidth > 0), `the still for #${id} is missing`);
   }
-  const running = await page.evaluate(() => document.getAnimations().length);
-  assert.equal(running, 0, `${running} animations are running`);
-  const faded = await page.locator(".section-head, .flow li, .feature, .crew li").evaluateAll(
-    (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
-  );
-  assert.equal(faded, 0, "content is hidden");
   await context.close();
 });
 
-await check("content that slides in is fully visible once it is on screen", async () => {
-  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-    const { context, page } = await open({ viewport });
-    for (const selector of [".section-head", ".flow li", ".crew li", ".rules li", ".facts li", ".feature"]) {
-      const last = page.locator(selector).last();
-      await last.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-      await page.waitForTimeout(100);
-      const opacity = Number(await last.evaluate((el) => getComputedStyle(el).opacity));
-      assert.ok(opacity > 0.99, `${viewport.width}px: ${selector} is at ${opacity}`);
-    }
+await check("without WebGL or without its flights the page shows the stills", async () => {
+  for (const broken of ["webgl", "flights"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    if (broken === "webgl") await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+    else await page.route("**/flight-replay.json", (route) => route.abort());
+    await page.goto(BASE, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.documentElement.dataset.ready === "true");
+    assert.equal(await page.locator("html.still:not(.flying)").count(), 1, `${broken}: no stills`);
+    assert.ok(await page.locator(".hero .poster img").isVisible(), `${broken}: the opening has no picture`);
+    assert.deepEqual(errors, []);
     await context.close();
   }
+});
+
+await check("a lost scene leaves the page where it was, with the stills behind it", async () => {
+  const { context, page } = await open({ viewport: { width: 390, height: 844 } });
+  await show(page, "#switchyard");
+  const place = () => page.evaluate(() => [scrollY, document.documentElement.scrollHeight]);
+  const before = await place();
+  await page.evaluate(() => {
+    const gl = document.querySelector("canvas.airspace").getContext("webgl2");
+    window.scene = gl.getExtension("WEBGL_lose_context");
+    window.scene.loseContext();
+  });
+  await page.waitForSelector("html.still");
+  assert.deepEqual(await place(), before, "the page moved when the scene was lost");
+  assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture took over");
+  await page.waitForTimeout(100);
+  await page.evaluate(() => window.scene.restoreContext());
+  await page.waitForSelector("html.flying");
+  assert.deepEqual(await place(), before, "the page moved when the scene came back");
+  await context.close();
 });
 
 await check("everything is visible in print", async () => {
@@ -231,12 +361,14 @@ await check("everything is visible in print", async () => {
     const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
     await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
     await page.emulateMedia({ media: "print" });
-    const faded = await page.locator(".section-head, .flow li, .feature, .crew li, .rules li, .facts li, .cards li").evaluateAll(
+    const faded = await page.locator("h2, .line, .flow li, .cards li").evaluateAll(
       (els) => els.filter((el) => getComputedStyle(el).opacity !== "1").length,
     );
     assert.equal(faded, 0, `${path}: content is faded out`);
     assert.equal(await page.locator(".skip-link").isVisible(), false, `${path}: the skip link prints`);
     if (path === "/") {
+      const plate = await page.locator(".ghost").first().evaluate((el) => getComputedStyle(el, "::before").display);
+      assert.equal(plate, "none", "GitHub and LinkedIn are blacked out when backgrounds print");
       for (const format of ["A4", "Letter"]) {
         const pdf = (await page.pdf({ format })).toString("latin1");
         assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length, 1, `the summary no longer fits one ${format} sheet`);
@@ -246,64 +378,15 @@ await check("everything is visible in print", async () => {
   }
 });
 
-await check("the sun fits on a phone", async () => {
-  for (const path of ["/", "/how-this-was-built/"]) {
-    for (const width of [320, 390]) {
-      const { context, page } = await open({ viewport: { width, height: 844 } });
-      await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-      const right = await page.locator(".sun span").evaluate((el) => el.getBoundingClientRect().right);
-      assert.ok(right <= width, `${path} at ${width}px: the sun ends at ${right}`);
-      await context.close();
-    }
-  }
-});
-
-await check("the hero's words are clear of the sun and the aircraft at every size", async () => {
-  const sizes = [
-    [320, 568], [390, 844], [640, 360], [760, 1024], [768, 1024], [844, 390], [900, 700], [1024, 600], [1024, 768],
-    [1179, 800], [1180, 600], [1180, 820], [1280, 800], [1440, 900], [1799, 1000], [1800, 1000], [1920, 1080], [2560, 1440],
-  ];
-  const { context, page } = await open();
-  for (const path of ["/", "/how-this-was-built/"]) {
-    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
-    for (const [width, height] of sizes) {
-      await page.setViewportSize({ width, height });
-      const touching = await page.evaluate(() => {
-        // The words themselves, not the boxes they sit in.
-        const words = [];
-        const walker = document.createTreeWalker(document.querySelector(".hero"), NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const node = walker.currentNode;
-          if (!node.data.trim() || node.parentElement.closest(".scene")) continue;
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          for (const box of range.getClientRects()) words.push([node.data.trim(), box]);
-        }
-        const sun = document.querySelector(".sun span").getBoundingClientRect();
-        // Aircraft cross the whole window, so only their height matters.
-        const lanes = [...document.querySelectorAll(".sky-lane")].map((el) => el.getBoundingClientRect()).filter((box) => box.height);
-        const over = (a, b) => a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left;
-        return words
-          .filter(([, box]) => over(box, sun) || lanes.some((lane) => box.top < lane.bottom && box.bottom > lane.top))
-          .map(([text]) => text);
-      });
-      assert.deepEqual(touching, [], `${path} at ${width}x${height}`);
-    }
-  }
-  await context.close();
-});
-
 await check("the page reads with JavaScript off", async () => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   const text = await page.locator("body").innerText();
-  for (const phrase of [/Petter Franzén/, /This is my lab/, /Flight Tracker/, /The crew/i, /The rules/i, /Switchyard/, /Sunhouse/]) {
+  for (const phrase of [/Petter\s+Franzén/, /Flight\s+tracker/, /Dinner\s+planner/, /Switchyard/, /Sunhouse/]) {
     assert.match(text, phrase);
   }
-  assert.ok((await page.locator(".crew li").count()) > 0, "no crew without JavaScript");
-  assert.ok((await page.locator(".tile img").count()) > 0, "no screenshots without JavaScript");
-  assert.ok((await page.locator(".langs li").count()) > 0, "no languages without JavaScript");
+  assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture without JavaScript");
   await context.close();
 });
 
@@ -313,25 +396,14 @@ await check("phone copy is at least 16px and targets are 44px", async () => {
     const px = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     return {
-      sizes: { pitch: px(".pitch"), lead: px(".lead"), rules: px(".rules li"), facts: px(".facts li"), idea: px(".feature-idea"), tile: px(".tile-title") },
-      targets: { brand: box(".brand"), theme: box("#theme-toggle"), showAll: box(".more-pool summary"), button: box(".flight .button"), linkedin: box(".toplink"), pause: box(".replay-bar"), way: box(".hero-stats a") },
+      sizes: { role: px(".role"), pitch: px(".pitch"), line: px(".line"), button: px(".button"), more: px(".more a") },
+      targets: { button: box(".flight .button"), more: box(".more a"), contact: box(".signoff .button") },
     };
   });
   for (const [name, size] of Object.entries(result.sizes)) assert.ok(size >= 16, `${name} copy is ${size}px on a phone`);
   for (const [name, rect] of Object.entries(result.targets)) {
     assert.ok(rect.height >= 44, `${name} is ${Math.round(rect.height)}px tall on a phone`);
   }
-  await context.close();
-});
-
-await check("the theme switch flips the document theme", async () => {
-  const { context, page } = await open();
-  const before = await page.locator("html").getAttribute("data-theme");
-  await page.locator("#theme-toggle").click();
-  await page.waitForTimeout(600);
-  const after = await page.locator("html").getAttribute("data-theme");
-  assert.notEqual(after, before);
-  assert.ok(["light", "dark"].includes(after));
   await context.close();
 });
 
@@ -347,112 +419,107 @@ await check("keyboard only: the skip link reaches the content", async () => {
   await context.close();
 });
 
-await check("Section 9 shows the loop, a crew baked from the roster and the rules", async () => {
+await check("four projects, each with its name, one line, one button and a picture", async () => {
   const { context, page } = await open();
-  assert.equal(await page.locator(".flow li").count(), 5);
-  const crew = await page.locator(".crew-name").allInnerTexts();
-  assert.deepEqual(crew, ["Batou", "Togusa", "Tachikoma", "Ishikawa"]);
-  assert.match(await page.locator("#s9-title").innerText(), /four agents/);
-  assert.ok((await page.locator(".rules li").count()) >= 3);
+  const projects = {
+    flight: "https://flight.marblehouse.tech/",
+    dinner: "https://dinner.marblehouse.tech/",
+    switchyard: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-07-switchyard/",
+    sunhouse: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/",
+  };
+  for (const [id, href] of Object.entries(projects)) {
+    const section = page.locator(`#${id}`);
+    assert.equal(await section.locator("h2").count(), 1, `#${id} has no name`);
+    assert.equal(await section.locator(".line").count(), 1, `#${id} needs one line`);
+    const links = await section.locator("a").evaluateAll((all) => all.map((a) => [a.href, a.target, a.rel]));
+    assert.deepEqual(links, [[href, "_blank", "noopener noreferrer"]]);
+  }
+  for (const img of await page.locator("main img").all()) {
+    await img.evaluate((el) => ((el.loading = "eager"), el.decode()));
+  }
+  for (const img of await page.locator(".field img").all()) {
+    assert.ok(((await img.getAttribute("alt")) ?? "").length > 20, "a project picture is not described");
+  }
   await context.close();
 });
 
-await check("the Flight Tracker section has its picture, facts and live link", async () => {
-  const { context, page } = await open();
-  const img = page.locator(".flight-shot img").first();
-  assert.match((await img.getAttribute("alt")) ?? "", /Flight Tracker/);
-  assert.equal(await page.locator(".facts li").count(), 3);
-  assert.equal(await page.locator(".flight a.button[href^='https://flight.']").count(), 1);
-  assert.equal(await page.locator(".flight a.button[href^='https://dinner.']").count(), 1);
-  await context.close();
-});
-
-/** Whether the canvas over the map has anything on it, and a fingerprint of what. */
-const drawing = (page) =>
-  page.locator(".flight-shot canvas").evaluate((canvas) => {
-    const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-    let sum = 0;
-    for (let i = 3; i < data.length; i += 4) if (data[i]) sum = (sum * 31 + i) % 1e9;
-    return sum;
-  });
-
-const toMap = async (page) => {
-  await page.locator(".flight-shot").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await page.locator(".replay-bar button").waitFor({ state: "visible" });
-};
-
-await check("the flights over the map are invented, and say so", async () => {
-  const { replay, still } = makeFlights();
-  const committed = (file) => readFileSync(new URL(`../public/apps/${file}`, import.meta.url), "utf8");
-  assert.ok(committed("flight-replay.json") === replay, "flight-replay.json is not what npm run make:flights writes");
-  assert.ok(committed("flight-still.svg") === still, "flight-still.svg is not what npm run make:flights writes");
-  const tags = JSON.parse(replay).tracks.map(([tag]) => tag).filter((tag) => typeof tag === "string");
-  const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
-  for (const tag of [...tags, ...(await page.locator(".flyer i").allInnerTexts())]) assert.match(tag, /^SIM-\d+$/);
-  assert.match(await page.locator(".flight figcaption").innerText(), /simulation.*not real traffic/i);
-  await context.close();
-});
-
-await check("the flight replay moves, stops when paused, and rests out of view", async () => {
-  const { context, page } = await open({ viewport: { width: 1280, height: 800 } });
-  await toMap(page);
-  await page.waitForFunction(() => document.querySelector(".flight-shot").dataset.replaying);
-  await page.waitForTimeout(300);
-  const first = await drawing(page);
-  assert.notEqual(first, 0, "nothing is drawn");
-  await page.waitForTimeout(500);
-  assert.notEqual(await drawing(page), first, "the aircraft do not move");
-  await page.locator(".replay-bar button").click();
-  await page.waitForTimeout(100);
-  const paused = await drawing(page);
-  await page.waitForTimeout(400);
-  assert.equal(await drawing(page), paused, "pausing does not stop it");
-  assert.equal(await page.locator(".replay-bar button").getAttribute("aria-label"), "Play the simulation");
-  await page.locator(".replay-bar button").click();
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForTimeout(200);
-  const away = await drawing(page);
-  await page.waitForTimeout(400);
-  assert.equal(await drawing(page), away, "it keeps drawing out of view");
-  await context.close();
-});
-
-await check("the flight replay waits for a press under reduced motion", async () => {
-  const { context, page } = await open({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
-  await toMap(page);
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator(".flight-shot").getAttribute("data-replaying"), null, "it started by itself");
-  assert.equal(await page.locator(".still").evaluate((el) => getComputedStyle(el).visibility), "visible");
-  await page.locator(".replay-bar button").click();
-  await page.waitForFunction(() => document.querySelector(".flight-shot").dataset.replaying);
-  await context.close();
-});
-
-await check("without its flights the map keeps the still picture", async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/flight-replay.json", (route) => route.abort());
-  await page.goto(BASE, { waitUntil: "networkidle" });
-  await page.locator(".flight-shot").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  await page.waitForTimeout(500);
-  assert.equal(await page.locator(".still").evaluate((el) => el.naturalWidth > 0 && getComputedStyle(el).visibility), "visible");
-  assert.equal(await page.locator(".replay-bar button").isVisible(), false);
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-await check("the first screen says who, how to reach him, and where to go", async () => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 2560, height: 1440 }]) {
-    const { context, page } = await open({ viewport });
-    for (const selector of ["h1", ".titles", ".hero .button[href*='linkedin.com/in/petterf']", ".hero-stats li:last-child"]) {
-      const bottom = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
-      assert.ok(bottom <= viewport.height, `${viewport.width}px: ${selector} is below the first screen`);
+await check("Dinner planner shows all seven windows and the list, whole, on every screen", async () => {
+  const sizes = [
+    [320, 568], [360, 640], [390, 844], [430, 932], [667, 375], [844, 390],
+    [768, 1024], [1024, 1366], [1280, 800], [2560, 1080],
+    // As phone browsers show them, with their bars; the squarer ones; and where the drawing changes.
+    [320, 844], [344, 882], [390, 664], [412, 780], [932, 430], [600, 600], [540, 720], [800, 600], [360, 750], [959, 1200], [1024, 420],
+  ];
+  const { context, page } = await open({ reducedMotion: "reduce" });
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.locator("#dinner").scrollIntoViewIfNeeded();
+    const seen = await page.locator(".fit img").evaluate(async (img) => {
+      img.loading = "eager";
+      // A picture picks its file after the resize, not during it.
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      await img.decode();
+      const [x, y] = getComputedStyle(img).objectPosition.split(" ").map((part) => parseFloat(part) / 100);
+      return { file: img.currentSrc, width: img.clientWidth, height: img.clientHeight, x, y };
+    });
+    const house = HOUSES[seen.file.match(/dinner-house-(\w+)-\d+\.webp$/)?.[1]];
+    assert.ok(house, `${width}x${height}: ${seen.file} is not a house`);
+    const scale = Math.max(seen.width / house.width, seen.height / house.height);
+    const left = (house.width * scale - seen.width) * seen.x;
+    const top = (house.height * scale - seen.height) * seen.y;
+    const parts = wholeParts(house);
+    assert.equal(parts.length, 8);
+    for (const [x1, y1, x2, y2] of parts) {
+      const gap = { left: x1 * scale - left, top: y1 * scale - top, right: left + seen.width - x2 * scale, bottom: top + seen.height - y2 * scale };
+      // Two of the frame's corners are cut off, 18px each way.
+      const inside = Math.min(...Object.values(gap)) >= 0 && gap.top + gap.right >= 18 && gap.bottom + gap.left >= 18;
+      assert.ok(inside, `${width}x${height}: the frame cuts the part at ${x1},${y1} of ${seen.file}`);
     }
-    for (const link of await page.locator(".hero-stats a").all()) {
-      const target = await link.getAttribute("href");
-      assert.equal(await page.locator(`section${target}`).count(), 1, `${target} leads nowhere`);
+  }
+  await context.close();
+});
+
+await check("the page is short: at most 120 words, credits aside", async () => {
+  const { context, page } = await open();
+  const words = await page.locator("main").evaluate((main) => {
+    const copy = main.cloneNode(true);
+    for (const el of copy.querySelectorAll(".credit")) el.remove();
+    return copy.textContent.split(/\s+/).filter(Boolean).length;
+  });
+  console.log(`       ${words} words`);
+  assert.ok(words <= 120, `${words} words`);
+  await context.close();
+});
+
+await check("the other experiments are counted from the data, and the agents' story is linked", async () => {
+  const { experiments } = JSON.parse(readFileSync(new URL("../src/experiments.generated.json", import.meta.url), "utf8"));
+  const { context, page } = await open();
+  const pool = page.locator("#contact a[href='https://petterfranzen.github.io/ghost-in-the-machine/']");
+  assert.equal(await pool.innerText(), `${experiments.length - 2} smaller experiments`);
+  assert.equal(await page.locator("#contact a[href='/how-this-was-built/']").count(), 1);
+  await context.close();
+});
+
+await check("the flights are invented, nothing claims otherwise, and the map is credited", async () => {
+  const committed = readFileSync(new URL("../public/apps/flight-replay.json", import.meta.url), "utf8");
+  assert.ok(committed === makeFlights(), "flight-replay.json is not what npm run make:flights writes");
+  for (const [tag] of JSON.parse(committed).tracks) if (typeof tag === "string") assert.match(tag, /^SIM-\d+$/);
+  const { context, page } = await open();
+  assert.match(await page.locator(".hero .credit").innerText(), /OpenFreeMap.*OpenMapTiles.*OpenStreetMap/);
+  assert.doesNotMatch(await page.locator("body").innerText(), /(live|real)[ -](time )?(air )?(traffic|flights|data)/i);
+  await context.close();
+});
+
+await check("the first screen says who, and links to LinkedIn and GitHub", async () => {
+  const sizes = [[390, 844], [360, 640], [320, 568], [844, 390], [768, 1024], [1280, 800], [2560, 1440]];
+  for (const [width, height] of sizes) {
+    const { context, page } = await open({ viewport: { width, height } });
+    const wanted = ["h1", ".hero a[href*='linkedin.com/in/petterf']", ".hero a[href='https://github.com/petterfranzen']"];
+    // A phone on its side has room for the name and the links.
+    if (height > 400) wanted.push(".role", ".pitch", ".hero .credit");
+    for (const selector of wanted) {
+      const bottom = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().bottom);
+      assert.ok(bottom <= height, `${width}x${height}: ${selector} ends at ${Math.round(bottom)}`);
     }
     await context.close();
   }
@@ -462,7 +529,7 @@ await check("the first screen says who, how to reach him, and where to go", asyn
  * What a visit may weigh, in kB as stored in dist/. HTML, CSS, JavaScript, JSON
  * and SVG are uncompressed here; the network sends about a third of that.
  */
-const BUDGET = { opening: 180, page: 520, scripts: 8 };
+const BUDGET = { opening: 400, page: 900, scripts: 24 };
 
 await check(`the page stays within its weight budget (${BUDGET.opening} kB to open, ${BUDGET.page} kB in all)`, async () => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
@@ -502,44 +569,6 @@ await check("a shared link has a title, a line and a picture that exists", async
   await context.close();
 });
 
-const PAGES_NIGHT = /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/$/;
-
-await check("the featured projects and every pool tile link to their apps", async () => {
-  const { context, page } = await open();
-  const featured = await page.locator(".feature-title").allInnerTexts();
-  assert.deepEqual(featured, ["Switchyard", "Sunhouse"]);
-  await page.locator(".more-pool summary").click();
-  const links = await page.locator(".feature a, .tile a").evaluateAll((anchors) =>
-    anchors.map((a) => ({ href: a.href, target: a.target, rel: a.rel, img: a.querySelector("img")?.getAttribute("src") ?? null })),
-  );
-  const count = Number((await page.locator("#all-title .count").innerText()).replace(/\D/g, ""));
-  assert.equal(links.length, count + featured.length, "a tile is missing");
-  for (const link of links) {
-    assert.match(link.href, PAGES_NIGHT, `${link.href} is not a Pages app`);
-    assert.equal(link.target, "_blank");
-    assert.match(link.rel, /\bnoopener\b/);
-  }
-  const shots = links.filter((link) => link.img);
-  assert.ok(shots.length > links.length / 2, "most tiles have no screenshot");
-  for (const { img } of shots.slice(0, 5)) {
-    assert.match(img, /^\/(nights|games)\/[\w-]+\.webp$/);
-    const response = await page.request.get(new URL(img, BASE).href);
-    assert.equal(response.status(), 200, `${img} is ${response.status()}`);
-  }
-  await context.close();
-});
-
-await check("the footer links to a working How this was built page", async () => {
-  const { context, page } = await open();
-  const link = page.locator("footer a[href='/how-this-was-built/']");
-  assert.equal(await link.count(), 1, "the footer does not link to /how-this-was-built/");
-  const text = await link.innerText();
-  assert.match(text, /How this was built/);
-  const footer = await page.locator("footer").evaluate((el) => el.tagName.toLowerCase());
-  assert.equal(footer, "footer");
-  await context.close();
-});
-
 await check("the How this was built page reads and stays public-safe", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -571,7 +600,7 @@ await check("the How this was built page reads and stays public-safe", async () 
     .evaluateAll((links) => links.map((link) => link.href));
   for (const href of external) {
     assert.ok(
-      href.startsWith("https://www.linkedin.com/in/petterf/"),
+      ["https://www.linkedin.com/in/petterf/", "https://github.com/petterfranzen"].includes(href),
       `the page links out to ${href}, which is not on the allowed list`,
     );
   }
@@ -582,40 +611,6 @@ await check("the How this was built page reads and stays public-safe", async () 
   }));
   assert.ok(overflow.scroll <= overflow.client + 1, `the page scrolls sideways (${overflow.scroll} > ${overflow.client})`);
   assert.deepEqual(errors, []);
-  await context.close();
-});
-
-await check("the theme is shared between the two pages", async () => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await context.newPage();
-  await page.goto(`${BASE}/how-this-was-built/`, { waitUntil: "networkidle" });
-  const toggle = page.locator("#theme-toggle");
-  await toggle.click();
-  // The swap runs inside a view transition, so it lands a frame or two after
-  // the click: wait for the choice to be saved before reading it.
-  await page.waitForFunction(() => localStorage.getItem("theme") === document.documentElement.dataset.theme);
-  const chosen = await page.locator("html").getAttribute("data-theme");
-  assert.ok(["light", "dark"].includes(chosen), `the new page set theme "${chosen}"`);
-  await page.goto(BASE, { waitUntil: "networkidle" });
-  assert.equal(await page.locator("html").getAttribute("data-theme"), chosen, "the choice did not carry to the portfolio");
-  await context.close();
-});
-
-
-await check("both pages apply a saved dark theme before first paint", async () => {
-  // Under the served CSP (tests/serve-dist.mjs in CI) a blocked boot script
-  // leaves the page in the default theme and logs a violation.
-  const context = await browser.newContext({ colorScheme: "light" });
-  await context.addInitScript(() => localStorage.setItem("theme", "dark"));
-  const page = await context.newPage();
-  const errors = [];
-  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  for (const path of ["/", "/how-this-was-built/"]) {
-    await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-    assert.equal(theme, "dark", `${path} did not apply the saved theme`);
-  }
-  assert.deepEqual(errors, [], "a script was blocked or threw");
   await context.close();
 });
 

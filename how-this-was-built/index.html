@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#04070a" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#05060b" />
     <meta
       name="description"
       content="How Section 9 worked: a small crew of AI agents that built, researched, tested and reviewed software, a coordinator that merged what passed, and a human who set the rules."
@@ -14,60 +14,29 @@
     <script src="/boot.js"></script>
   </head>
   <body>
-    <!--backdrop-->
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="Section 9 — back to the portfolio">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">Section 9</span>
-      </a>
-      <nav class="topnav" aria-label="Portfolio sections">
-        <a href="/#section9">Agents</a>
-        <a href="/#flight">Flight Tracker</a>
-        <a href="/#pool">Experiments</a>
-      </nav>
-      <a class="toplink" href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer"
-        >LinkedIn <span aria-hidden="true">↗</span></a
-      >
-      <div class="topbar-actions">
-        <button
-          class="chip chip-icon"
-          id="theme-toggle"
-          type="button"
-          aria-label="Switch to light theme"
-          aria-pressed="false"
-        >
-          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8" />
-          </svg>
-          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" />
-          </svg>
-        </button>
-      </div>
-    </header>
-
     <main id="main" class="about">
-      <section class="hero hero-short" aria-labelledby="about-title">
-        <!--scene-->
-        <p class="eyebrow">About this site</p>
-        <h1 id="about-title" class="glitch" data-text="How this was built">How this was built</h1>
+      <nav class="topnav" aria-label="Main">
+        <a class="home" href="/">Petter Franzén</a>
+        <a href="https://github.com/petterfranzen" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/petterf/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+      <header>
+        <h1 id="about-title">How this was built</h1>
         <p class="pitch">
           A small crew of AI agents worked in this lab for about two months, to
           the end of December 2026, and built most of the experiments and parts
           of both apps. A coordinator, also an AI, reviewed their work and built this site. One
           person sets the rules. Claude does the work now.
         </p>
-      </section>
+      </header>
 
-      <section class="section split" data-no="01" aria-labelledby="what-title">
-        <header class="section-head">
-          <p class="label">01 <span aria-hidden="true">·</span> The crew</p>
+      <section class="split" aria-labelledby="what-title">
+        <header>
           <h2 id="what-title">What Section&nbsp;9 was</h2>
           <p class="lead">
-            <!--Crew-count--> AI agents that built software the way a small team
+            Four AI agents that built software the way a small team
             would. Each had one job, and every piece of work passed through more
             than one of them before it was finished.
           </p>
@@ -87,23 +56,21 @@
         </div>
       </section>
 
-      <section class="section split" data-no="02" aria-labelledby="loop-title">
-        <header class="section-head">
-          <p class="label">02 <span aria-hidden="true">·</span> The loop</p>
+      <section class="split" aria-labelledby="loop-title">
+        <header>
           <h2 id="loop-title">How a task moved</h2>
           <p class="lead">Every piece of work started with a definition of done. From there it was always the same loop.</p>
         </header>
-        <ol class="flow flow-tall">
-          <li><span class="flow-step">Claim</span><span class="flow-who">An agent picked the task up and claimed it, so no one else started the same thing.</span></li>
-          <li><span class="flow-step">Build</span><span class="flow-who">It worked on its own branch, a copy that could not affect anything live, and opened a pull request: the change, the reasoning, and the evidence that it worked.</span></li>
-          <li><span class="flow-step">Check</span><span class="flow-who">A different agent reviewed and tested it. Never the author: that was a hard rule rather than a habit.</span></li>
-          <li><span class="flow-step">Merge</span><span class="flow-who">The coordinator read the proposal, the review and the evidence, and either merged it or sent it back. Merging is what puts code in front of anyone.</span></li>
+        <ol class="flow flow-tall" aria-labelledby="loop-title">
+          <li><strong>Claim</strong> <span>An agent picked the task up and claimed it, so no one else started the same thing.</span></li>
+          <li><strong>Build</strong> <span>It worked on its own branch, a copy that could not affect anything live, and opened a pull request: the change, the reasoning, and the evidence that it worked.</span></li>
+          <li><strong>Check</strong> <span>A different agent reviewed and tested it. Never the author: that was a hard rule rather than a habit.</span></li>
+          <li><strong>Merge</strong> <span>The coordinator read the proposal, the review and the evidence, and either merged it or sent it back. Merging is what puts code in front of anyone.</span></li>
         </ol>
       </section>
 
-      <section class="section split" data-no="03" aria-labelledby="limits-title">
-        <header class="section-head">
-          <p class="label">03 <span aria-hidden="true">·</span> The limits</p>
+      <section class="split" aria-labelledby="limits-title">
+        <header>
           <h2 id="limits-title">What the agents could not do</h2>
         </header>
         <ul class="cards cards-no">
@@ -114,7 +81,7 @@
         </ul>
       </section>
 
-      <section class="section signoff" data-no="04" aria-labelledby="why-title">
+      <section class="why" aria-labelledby="why-title">
         <h2 id="why-title">Why it was worth doing</h2>
         <p>
           Not for speed on its own. The tedious parts of building software (the
@@ -127,23 +94,12 @@
           What is left for me is the design, the judgement and the rules: the
           budget, the gates, and what gets measured.
         </p>
-        <a class="button" href="/"><span aria-hidden="true">←</span> Back to the portfolio</a>
+        <a class="button" href="/">Back to the portfolio</a>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p class="footer-line">
-        Section 9 <span aria-hidden="true">·</span> AI agents, and one human who set the rules.
-      </p>
-      <nav class="footer-nav" aria-label="Elsewhere">
-        <a href="/how-this-was-built/">How this was built</a>
-        <a
-          href="https://www.linkedin.com/in/petterf/"
-          target="_blank"
-          rel="noopener noreferrer"
-          >LinkedIn <span aria-hidden="true">↗</span></a
-        >
-      </nav>
+      <p>Section 9: AI agents, and one human who set the rules.</p>
     </footer>
 
     <script type="module" src="/src/page.ts"></script>

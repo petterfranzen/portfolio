@@ -1,17 +1,25 @@
 /**
- * The portfolio's entry point. The page is plain, stacked HTML with its
- * content baked in at build time (vite.config.ts). The motion is CSS; what runs
- * here is the theme switch and the hero's drift towards the pointer, both shared
- * with /how-this-was-built, and the Flight Tracker replay.
+ * The portfolio's entry point. The page is plain, stacked HTML with its content
+ * baked in at build time (vite.config.ts); what runs here is the airspace
+ * behind it, and the lock on the pictures in front.
  */
 import "./style.css";
-import { initReplay } from "./replay.js";
-import { initScene } from "./scene.js";
-import { initTheme } from "./theme.js";
+import { initAirspace } from "./airspace.js";
 
-initTheme();
-initScene();
-initReplay();
+// The corners close around a picture once it has risen into view.
+const sight = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) target.classList.toggle("locked", isIntersecting);
+  },
+  { threshold: 0.8 },
+);
+document.querySelectorAll(".frame").forEach((frame) => sight.observe(frame));
 
-/* A readiness flag for tests. */
-document.documentElement.dataset.ready = "true";
+void initAirspace()
+  .catch(() => false)
+  .then((flying) => {
+    const root = document.documentElement;
+    if (!flying) root.classList.add("still");
+    /* A readiness flag for tests. */
+    root.dataset.ready = "true";
+  });
