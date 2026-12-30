@@ -390,7 +390,7 @@ await check("four projects, each with its name, one line, one button and a pictu
   for (const img of await page.locator("main img").all()) {
     await img.evaluate((el) => ((el.loading = "eager"), el.decode()));
   }
-  for (const img of await page.locator(".tonight, .field img").all()) {
+  for (const img of await page.locator(".field img").all()) {
     assert.ok(((await img.getAttribute("alt")) ?? "").length > 20, "a project picture is not described");
   }
   await context.close();

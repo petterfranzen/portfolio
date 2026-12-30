@@ -17,6 +17,7 @@
     "capture:scene": "node scripts/capture-scene.mjs",
     "make:flights": "node scripts/make-flights.mjs",
     "capture:card": "node scripts/capture-card.mjs",
+    "draw:dinner": "node scripts/draw-dinner.mjs",
     "prebuild": "npm run experiments",
     "build": "tsc && vite build",
     "preview": "vite preview",

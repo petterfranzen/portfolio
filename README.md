@@ -85,6 +85,8 @@ committing.
 - `npm run capture:card` retakes `public/card.png`, the picture LinkedIn and
   Slack show for a shared link. Its address comes from `SITE` in
   `vite.config.ts`: change that when the domain moves.
+- `npm run draw:dinner` draws Dinner planner's picture, a table laid for the
+  week, for wide and upright screens.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
 ## The simulated flights
@@ -126,7 +128,8 @@ scripts/build-experiments.mjs  Builds that list from ghost-in-the-machine
 vite.config.ts                 Writes the count and preview tags into the HTML at build time
 scripts/capture-*.mjs          Retake the pictures
 scripts/make-flights.mjs       Invents the flights over the map
-public/apps/                   The map, the simulated flights, Dinner planner's drawings
+scripts/draw-dinner.mjs        Draws Dinner planner's picture
+public/apps/                   The map, the simulated flights, Dinner planner's picture
 public/scene/                  Stills of the scene
 public/games/                  The featured games, mid-game
 tests/smoke.spec.mjs           The visitor journey, including the hard rules

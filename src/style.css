@@ -354,19 +354,12 @@ html:not(.js) .view + .view {
   position: absolute;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-/* Dinner planner's drawings, on a lit panel like the games'. */
-.tonight {
-  padding: 6%;
-  background: radial-gradient(closest-side, rgb(255 176 46 / 0.3), rgb(60 20 34 / 0.5) 75%, rgb(12 12 28 / 0.6));
-}
-.tonight,
-.field img {
+  object-fit: cover;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
-.field img {
-  object-fit: cover;
+/* Where the frame is squarer than the picture, tonight's dinner stays in it. */
+.dinner .field img {
+  object-position: 80% 50%;
 }
 .sunhouse .field img {
   object-position: 50% 100%;
