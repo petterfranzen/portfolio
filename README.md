@@ -6,7 +6,7 @@ moves the camera down through the work. A second page at `/how-this-was-built/`
 explains the crew behind it. No framework.
 
 - **Opening** — the name, titles, GitHub and LinkedIn.
-- **Flight tracker, Dinner planner, Switchyard, Sunhouse** — one screen each: a
+- **Flight tracker, Dinner planner, Switchyard, Sunhouse, Vim Quest** — one screen each: a
   picture, the name, one line and one button.
 - **Sign-off** — a strip of pictures, a link to the other experiments, one to the
   story of the agents, GitHub and LinkedIn.
@@ -61,7 +61,7 @@ and skips the reads, so production ships exactly the committed, reviewed list;
 the nightly strip PRs keep it current.
 
 `vite.config.ts` writes the count into the HTML at build time, leaving out the
-two games shown large. The browser never calls GitHub.
+two of its games shown large. The browser never calls GitHub.
 
 ## Refreshing the pictures
 
@@ -87,6 +87,8 @@ committing.
   `vite.config.ts`: change that when the domain moves.
 - `npm run draw:dinner` draws Dinner planner's picture, a house with the
   week in its windows, for wide, square and tall frames.
+- `npm run draw:vim-quest` draws Vim Quest's picture, its dungeon seen from the
+  air, for wide and upright frames.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
 ## The simulated flights
@@ -129,6 +131,7 @@ vite.config.ts                 Writes the count and preview tags into the HTML a
 scripts/capture-*.mjs          Retake the pictures
 scripts/make-flights.mjs       Invents the flights over the map
 scripts/draw-dinner.mjs        Draws Dinner planner's picture
+scripts/draw-vim-quest.mjs     Draws Vim Quest's picture
 public/apps/                   The map, the simulated flights, Dinner planner's picture
 public/scene/                  Stills of the scene
 public/games/                  The featured games, mid-game

@@ -56,7 +56,7 @@ await check("the page renders its sections and the name", async () => {
   const { context, page } = await open();
   assert.match(await page.title(), /Petter Franzén/);
   assert.equal((await page.locator("h1").innerText()).replace(/\s+/g, " ").trim(), "Petter Franzén");
-  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "contact"]) {
+  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "vim-quest", "contact"]) {
     assert.equal(await page.locator(`#${id}`).count(), 1, `missing #${id}`);
   }
   const text = await page.locator("body").innerText();
@@ -72,11 +72,12 @@ await check("only public, ready apps are linked", async () => {
   assert.ok(hrefs.some((href) => href.startsWith("https://flight.marblehouse.tech")));
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
-  assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|localhost/i.test(href)));
+  assert.ok(!hrefs.some((href) => /docker-monitor|localhost/i.test(href)));
   const allowed = [
     /^https:\/\/(flight|dinner)\.marblehouse\.tech\/$/,
     /^https:\/\/www\.linkedin\.com\/in\/petterf\/$/,
     /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\//,
+    /^https:\/\/petterfranzen\.github\.io\/nvim-trainer\/$/,
     /^https:\/\/github\.com\/petterfranzen$/,
   ];
   for (const href of hrefs) assert.ok(allowed.some((rule) => rule.test(href)), `unexpected link: ${href}`);
@@ -236,7 +237,7 @@ await check("the aircraft fly, and rest behind a game or in a hidden tab", async
 await check("the corners close around a project's picture, and are there without motion", async () => {
   for (const reducedMotion of ["no-preference", "reduce"]) {
     const { context, page } = await open({ reducedMotion, viewport: { width: 390, height: 844 } });
-    for (const id of ["dinner", "switchyard", "sunhouse"]) {
+    for (const id of ["dinner", "switchyard", "sunhouse", "vim-quest"]) {
       await show(page, `#${id} .frame`);
       await page.waitForTimeout(400);
       const corners = await page.locator(`#${id} .frame`).evaluate((el) => {
@@ -383,7 +384,7 @@ await check("the page reads with JavaScript off", async () => {
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   const text = await page.locator("body").innerText();
-  for (const phrase of [/Petter\s+Franzén/, /Flight\s+tracker/, /Dinner\s+planner/, /Switchyard/, /Sunhouse/]) {
+  for (const phrase of [/Petter\s+Franzén/, /Flight\s+tracker/, /Dinner\s+planner/, /Switchyard/, /Sunhouse/, /Vim\s+Quest/]) {
     assert.match(text, phrase);
   }
   assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture without JavaScript");
@@ -419,13 +420,14 @@ await check("keyboard only: the skip link reaches the content", async () => {
   await context.close();
 });
 
-await check("four projects, each with its name, one line, one button and a picture", async () => {
+await check("five projects, each with its name, one line, one button and a picture", async () => {
   const { context, page } = await open();
   const projects = {
     flight: "https://flight.marblehouse.tech/",
     dinner: "https://dinner.marblehouse.tech/",
     switchyard: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-07-switchyard/",
     sunhouse: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/",
+    "vim-quest": "https://petterfranzen.github.io/nvim-trainer/",
   };
   for (const [id, href] of Object.entries(projects)) {
     const section = page.locator(`#${id}`);

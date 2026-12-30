@@ -48,6 +48,10 @@ export const VIEWS: Record<string, [View, View]> = {
     { x: 0.52, y: 0.5, h: 0.05, tilt: 0.45, f: 0.75, cx: 0.5, cy: 0.5, haze: 1.2, city: 0, fx: 0.5, fy: 0.4, lock: 0 },
     { x: 0.52, y: 0.5, h: 0.05, tilt: 0.45, f: 0.9, cx: 0.5, cy: 0.5, haze: 1.2, city: 0, fx: 0.5, fy: 0.5, lock: 0 },
   ],
+  "vim-quest": [
+    { x: 0.6, y: 0.45, h: 0.025, tilt: 0.25, f: 0.7, cx: 0.5, cy: 0.5, haze: 1.6, city: 0.15, fx: 0.5, fy: 0.4, lock: 0 },
+    { x: 0.6, y: 0.45, h: 0.025, tilt: 0.25, f: 0.85, cx: 0.5, cy: 0.5, haze: 1.6, city: 0.15, fx: 0.5, fy: 0.5, lock: 0 },
+  ],
   signoff: [
     { x: 0.56, y: 0.37, h: 0.006, tilt: -0.1, f: 0.62, cx: 0.5, cy: 0.74, haze: 2.2, city: 0.3, fx: 0.5, fy: 0.6, lock: 1 },
     { x: 0.56, y: 0.37, h: 0.006, tilt: -0.1, f: 0.8, cx: 0.6, cy: 0.72, haze: 2.2, city: 0.3, fx: 0.66, fy: 0.5, lock: 1 },

@@ -13,7 +13,7 @@ const social = [
   ["og:type", "website"],
   ["og:url", `${SITE}/`],
   ["og:title", "Petter Franzén, Engineering Manager in Stockholm"],
-  ["og:description", "A few things from my lab: Flight tracker, Dinner planner, Switchyard and Sunhouse."],
+  ["og:description", "A few things from my lab: Flight tracker, Dinner planner, Switchyard, Sunhouse and Vim Quest."],
   ["og:image", `${SITE}/card.png`],
   ["og:image:width", "1200"],
   ["og:image:height", "630"],

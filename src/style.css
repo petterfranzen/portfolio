@@ -341,6 +341,10 @@ html:not(.js) .view + .view {
 .sunhouse {
   --cyan: #f79a3e;
 }
+/* The green of an old terminal. */
+.vim-quest {
+  --cyan: #5ff58a;
+}
 .dinner .words,
 .game .words {
   margin-top: 0;
@@ -408,6 +412,10 @@ html:not(.js) .view + .view {
 }
 .sunhouse .field img {
   object-position: 50% 100%;
+}
+/* The @ and its goal are both in the upper half. */
+.vim-quest .field img {
+  object-position: 50% 34%;
 }
 /* The lock: four corners, two strokes each. */
 .frame::after {
@@ -644,7 +652,8 @@ html:not(.js) .view + .view {
     gap: 5vw;
     padding-block: 0;
   }
-  .switchyard {
+  .switchyard,
+  .vim-quest {
     flex-direction: row;
   }
   .game h2 {
@@ -717,7 +726,8 @@ html:not(.js) .view + .view {
     padding-block: 40px;
     --shade: linear-gradient(90deg, rgb(5 6 11 / 0.8), rgb(5 6 11 / 0.4));
   }
-  .switchyard {
+  .switchyard,
+  .vim-quest {
     flex-direction: row;
   }
   /* One long word beside a picture: it follows the window, or it pushes itself out. */
