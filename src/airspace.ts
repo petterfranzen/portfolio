@@ -12,6 +12,7 @@
  * the screen. Without WebGL 2, without JavaScript or with reduced motion, the pictures in the HTML stay instead.
  */
 import { GROUND_VERTEX, groundFragment, MARK_VERTEX, markFragment, TRAIL_FRAGMENT, TRAIL_VERTEX } from "./shaders.js";
+import { steady } from "./steady.js";
 import { VIEWS, type View } from "./views.js";
 
 type Point = [x: number, y: number, h: number];
@@ -180,7 +181,9 @@ interface Picture {
   now: number;
   time: number;
   width: number;
+  /** What the views are composed for, and the canvas, which reaches below it. */
   height: number;
+  deep: number;
   scale: number;
   /** An aircraft the visitor pointed at. */
   wish: Pointer | null;
@@ -256,7 +259,7 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
   let chosen = false;
 
   return {
-    draw({ view, now, time, width, height, scale, wish, settled }) {
+    draw({ view, now, time, width, height, deep, scale, wish, settled }) {
       const [sin, cos] = [Math.sin(view.tilt), Math.cos(view.tilt)];
       const f = view.f * height;
       const [cx, cy] = [view.cx * width, view.cy * height];
@@ -271,13 +274,14 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
         gl.uniform3f(shader.at("uCam"), view.x, view.y, view.h);
         gl.uniform4f(shader.at("uAim"), sin, cos, f, view.haze);
         gl.uniform2f(shader.at("uCentre"), cx, cy);
-        gl.uniform2f(shader.at("uSize"), width, height);
+        gl.uniform2f(shader.at("uSize"), width, deep);
       };
 
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       aim(ground);
       gl.uniform1i(ground.at("uLand"), 0);
       gl.uniform1f(ground.at("uScale"), scale);
+      gl.uniform1f(ground.at("uHeight"), height);
       gl.uniform1f(ground.at("uCity"), view.city);
       gl.uniform3fv(ground.at("uCities"), CITIES);
       gl.bindVertexArray(nothing);
@@ -394,7 +398,7 @@ function painter(gl: WebGL2RenderingContext, land: HTMLImageElement, tracks: Tra
       }
 
       mark.use();
-      gl.uniform2f(mark.at("uSize"), width, height);
+      gl.uniform2f(mark.at("uSize"), width, deep);
       gl.uniform1f(mark.at("uScale"), scale);
       gl.uniform1i(mark.at("uText"), 1);
       gl.bindVertexArray(markArray);
@@ -454,39 +458,45 @@ export async function initAirspace(): Promise<boolean> {
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-view]")];
   let stops: { at: number; view: View; rests: boolean }[] = [];
-  let [width, height, sharpness, scale] = [0, 0, Infinity, 1];
+  let [width, height, deep, sharpness, scale] = [0, 0, 0, Infinity, 1];
+  // Where the camera is, in stops: 1.5 is halfway from the second to the third.
   let [now, camera, moving, before, painted] = [OPENING, NaN, 0, 0, 0];
   let wish: Pointer | null = null;
   let frame = 0;
 
   const measure = () => {
     width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    scale = Math.min(devicePixelRatio || 1, 2, sharpness, Math.sqrt(MAX_PIXELS / (width * height)));
+    height = steady.height;
+    deep = canvas.clientHeight;
+    scale = Math.min(devicePixelRatio || 1, 2, sharpness, Math.sqrt(MAX_PIXELS / (width * deep)));
     canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    canvas.height = Math.round(deep * scale);
     const wide = width > height ? 1 : 0;
-    const middle = innerHeight / 2;
-    const last = root.scrollHeight - innerHeight;
+    const middle = height / 2;
+    const last = root.scrollHeight - height - steady.spare;
     stops = sections.map((section) => {
       const box = section.getBoundingClientRect();
       const at = box.top + scrollY + box.height / 2 - middle;
       return { at: Math.max(0, Math.min(last, at)), rests: section.matches(".game"), view: VIEWS[section.dataset.view!][wide] };
     });
   };
-  const viewAt = (y: number) => {
+  const placeAt = (y: number) => {
     const i = stops.findIndex(({ at }) => at > y);
-    if (i === 0) return stops[0].view;
-    if (i < 0) return stops[stops.length - 1].view;
-    const [a, b] = [stops[i - 1], stops[i]];
-    return between(a.view, b.view, ease((y - a.at) / (b.at - a.at)));
+    if (i === 0) return 0;
+    if (i < 0) return stops.length - 1;
+    return i - 1 + (y - stops[i - 1].at) / (stops[i].at - stops[i - 1].at);
+  };
+  const viewAt = (place: number) => {
+    const i = Math.min(Math.floor(place), stops.length - 2);
+    return between(stops[i].view, stops[i + 1].view, ease(place - i));
   };
 
   /** A game's framed picture has the screen: the traffic behind it can wait. */
   const resting = () =>
     stops.reduce((a, b) => (Math.abs(b.at - scrollY) < Math.abs(a.at - scrollY) ? b : a)).rests;
   const show = (time: number, settled: boolean) => {
-    paint?.draw({ view: viewAt(camera), now, time, width, height, scale, wish, settled });
+    root.dataset.camera = camera.toFixed(2);
+    paint?.draw({ view: viewAt(camera), now, time, width, height, deep, scale, wish, settled });
     wish = null;
   };
 
@@ -526,7 +536,8 @@ export async function initAirspace(): Promise<boolean> {
       return;
     }
     const passed = before ? time - before : 0;
-    const steering = Math.abs(scrollY - camera) > 0.5;
+    const place = placeAt(scrollY);
+    const steering = Math.abs(place - camera) > 0.0005;
     if (steering) moving = time;
     const lively = time - moving < 200;
     if (!lively && passed && time - painted < IDLE_MS - 4) {
@@ -538,7 +549,7 @@ export async function initAirspace(): Promise<boolean> {
     painted = time;
     before = time;
     now += (Math.min(passed, 100) / 1000) * STEPS_PER_SECOND;
-    camera = steering && passed ? mix(camera, scrollY, 1 - Math.exp(-Math.min(passed, 100) / 70)) : scrollY;
+    camera = steering ? mix(camera, place, 1 - Math.exp(-Math.min(passed || 16, 100) / 70)) : place;
     const still = !lively && resting();
     show(time, still);
     root.dataset.frames = String(Number(root.dataset.frames ?? 0) + 1);
@@ -548,10 +559,10 @@ export async function initAirspace(): Promise<boolean> {
   const wake = () => {
     if (!frame) frame = requestAnimationFrame(tick);
   };
-  /** Draws at once: resizing a canvas empties it. */
+  /** Draws at once: resizing a canvas empties it. The camera then flies to its new place. */
   const refit = () => {
     measure();
-    camera = scrollY;
+    if (Number.isNaN(camera)) camera = placeAt(scrollY);
     show(performance.now(), false);
     wake();
   };

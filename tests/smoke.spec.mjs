@@ -37,8 +37,9 @@ const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
-async function open(options = {}) {
+async function open(options = {}, before) {
   const context = await browser.newContext(options);
+  if (before) await context.addInitScript(before);
   const page = await context.newPage();
   const errors = [];
   page.on("console", (message) => {
@@ -210,6 +211,128 @@ const show = async (page, selector) => {
   await page.locator(selector).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await page.waitForTimeout(400);
 };
+
+/** Everything on the page that a reader can see move, the pictures' files, and the camera's stops. */
+const layout = (page) =>
+  page.evaluate(async () => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const canvas = document.querySelector("canvas.airspace");
+    const boxes = [...document.querySelectorAll("main, main *, footer, footer *")].map((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return { name: `${el.tagName}.${el.className} in #${el.closest("[id]")?.id}`, box: [left, top, width, height] };
+    });
+    const air = [...document.querySelectorAll(".view")].map((view) => {
+      const { top, bottom, maskImage } = getComputedStyle(view, "::before");
+      return `${top} ${bottom} ${maskImage}`;
+    });
+    return {
+      boxes,
+      still: {
+        air,
+        files: [...document.images].map((img) => img.currentSrc),
+        canvas: [canvas.clientWidth, canvas.clientHeight],
+        camera: document.documentElement.dataset.camera,
+      },
+      covered: canvas.getBoundingClientRect().bottom >= innerHeight,
+    };
+  });
+
+/** What differs between two looks at the page, by more than 2px. */
+const moved = (before, after) => [
+  ...before.boxes
+    .map(({ name, box }, i) => [name, Math.max(...box.map((n, side) => Math.abs(n - after.boxes[i].box[side])))])
+    .filter(([, by]) => by > 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([name, by]) => `${name} by ${Math.round(by)}px`),
+  ...Object.keys(before.still).filter((key) => JSON.stringify(before.still[key]) !== JSON.stringify(after.still[key])),
+  ...(after.covered ? [] : ["the scene ends above the edge of the screen"]),
+];
+
+// Some phone browsers (Vivaldi on iPhone) resize the page when their bars slide
+// away. Chromium hides part of what that does by anchoring the scroll; WebKit does not.
+const iPad = () => {
+  const supports = CSS.supports.bind(CSS);
+  CSS.supports = (...asked) => asked[0] === "-webkit-touch-callout" || supports(...asked);
+};
+
+await check("nothing moves when a phone's bars slide away and come back", async () => {
+  const out = [];
+  for (const [width, height, trackpad] of [[440, 770], [390, 664], [360, 560], [740, 330], [820, 1000, true]]) {
+    // An iPad with a trackpad has a desktop's pointer, and is told apart by a property only its browsers know.
+    const { context, page } = await open({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: !trackpad }, trackpad && iPad);
+    await page.addStyleTag({ content: "* { overflow-anchor: none !important; scroll-behavior: auto !important }" });
+    // Lazy pictures arrive first: they are not what is tested here.
+    await page.evaluate(() => Promise.all([...document.images].map((img) => ((img.loading = "eager"), img.decode()))));
+    const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    // Not the last 240px: there a taller screen shows the end of the page, and it has to move.
+    for (const y of [0, 0.12, 0.23, 0.31, 0.44, 0.58, 0.71, 0.86, 1].map((share) => Math.round(share * (end - 240)))) {
+      await page.evaluate(async (to) => {
+        scrollTo(0, to);
+        // Until the camera has arrived.
+        for (let was = null; was !== document.documentElement.dataset.camera; ) {
+          was = document.documentElement.dataset.camera;
+          await new Promise((done) => setTimeout(done, 700));
+        }
+      }, y);
+      const before = await layout(page);
+      for (const bars of [60, 120, 160, 240, 0]) {
+        await page.setViewportSize({ width, height: height + bars });
+        out.push(...moved(before, await layout(page)).map((what) => `${width}x${height} at ${y}, bars ${bars}: ${what}`));
+      }
+    }
+    await context.close();
+  }
+  assert.equal(out.length, 0, `${out.length} things move:\n       ${out.slice(0, 12).join("\n       ")}`);
+});
+
+await check("the page takes a new height on a rotation, a keyboard, a split view and a desk", async () => {
+  const fits = (page) =>
+    page.evaluate(async () => {
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const [hero, canvas] = [".hero", "canvas.airspace"].map((one) => document.querySelector(one));
+      const upright = matchMedia("(orientation: portrait)").matches;
+      return {
+        hero: parseFloat(getComputedStyle(hero).minHeight) - innerHeight,
+        files: [...document.querySelectorAll(".game img")].every((img) => img.currentSrc.includes("-phone") === upright),
+        canvas: canvas.clientWidth === innerWidth && canvas.clientHeight >= innerHeight,
+      };
+    });
+  const { context, page } = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+  await page.setViewportSize({ width: 390, height: 664 });
+  assert.equal((await fits(page)).hero, 0, "bars that arrive just after the page opened");
+  await page.setViewportSize({ width: 390, height: 780 });
+  await show(page, "#switchyard");
+  await page.setViewportSize({ width: 390, height: 600 });
+  assert.equal((await fits(page)).hero, 64, "bars that arrive further down wait");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  assert.equal((await fits(page)).hero, 0, "back at the top the opening fits between the bars");
+  await context.close();
+  for (const [what, touch, ...sizes] of [
+    ["rotation", true, [390, 664], [750, 340], [390, 664]],
+    ["keyboard", true, [390, 664], [390, 330], [390, 664]],
+    ["split view", true, [1180, 740], [580, 740], [1180, 740]],
+    ["stage manager", true, [1000, 1100], [1000, 700]],
+    ["desktop", false, [1280, 800], [1280, 740], [1280, 900]],
+    ["narrow desktop", false, [900, 900], [900, 700], [900, 900]],
+    ["small desktop", false, [720, 950], [720, 760], [720, 800]],
+  ]) {
+    const [first, ...rest] = sizes.map(([width, height]) => ({ width, height }));
+    const { context, page } = await open({ viewport: first, hasTouch: touch, isMobile: touch });
+    await page.evaluate(() => Promise.all([...document.images].map((img) => ((img.loading = "eager"), img.decode()))));
+    for (const size of rest) {
+      const place = `${what}, ${size.width}x${size.height}`;
+      await show(page, "#switchyard");
+      const read = () => page.locator("#switchyard h2").evaluate((el) => el.getBoundingClientRect().top / innerHeight);
+      const same = page.viewportSize().width === size.width;
+      await page.setViewportSize(size);
+      assert.deepEqual(await fits(page), { hero: 0, files: true, canvas: true }, place);
+      const at = await read();
+      if (same) assert.ok(at > -0.5 && at < 1, `${place}: the reader is somewhere else (${at.toFixed(2)})`);
+    }
+    await context.close();
+  }
+});
 
 await check("the aircraft fly, and rest behind a game or in a hidden tab", async () => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {

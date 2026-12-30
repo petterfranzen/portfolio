@@ -4,7 +4,7 @@ const CAMERA = `
 uniform vec3 uCam;    // x, y, height
 uniform vec4 uAim;    // sin tilt, cos tilt, focal length, haze
 uniform vec2 uCentre; // where the camera aims, on screen
-uniform vec2 uSize;   // the screen
+uniform vec2 uSize;   // the canvas
 `;
 
 /** Red low, amber climbing, cyan at cruising height. */
@@ -23,6 +23,7 @@ precision highp float;
 ${CAMERA}
 uniform sampler2D uLand;
 uniform float uScale;
+uniform float uHeight; // what the view is composed for
 uniform float uCity;
 uniform vec3 uCities[${cities}];
 out vec4 colour;
@@ -80,7 +81,7 @@ void main() {
   // The glow along the horizon, where the far edge of the map is.
   float reach = uCam.y - .004;
   float horizon = uCentre.y - f * (-uCam.z * cp + reach * sp) / max(.01, reach * cp + uCam.z * sp);
-  float hz = (at.y - horizon) / uSize.y;
+  float hz = (at.y - horizon) / uHeight;
   float side = (at.x - uCentre.x) / (uSize.x * .55);
   c += exp(-abs(hz) * (hz < 0. ? 11. : 22.)) * (.55 + .45 * exp(-side * side)) * smoothstep(1.2, .5, asin(sp)) * vec3(92., 16., 44.);
   // A little grain, so the dark gradients do not band.
