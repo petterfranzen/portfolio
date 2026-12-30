@@ -399,7 +399,7 @@ html:not(.js) .view + .view {
 }
 @media (max-width: 59.99em) and (max-aspect-ratio: 12/25) {
   .fit .frame {
-    --narrowest: 0.64;
+    --narrowest: 0.68;
     --widest: 0.74;
   }
   .fit img {
@@ -719,6 +719,10 @@ html:not(.js) .view + .view {
   }
   .switchyard {
     flex-direction: row;
+  }
+  /* One long word beside a picture: it follows the window, or it pushes itself out. */
+  .game h2 {
+    font-size: min(5.5rem, 7.5vw);
   }
   .view > .frame,
   .fit {

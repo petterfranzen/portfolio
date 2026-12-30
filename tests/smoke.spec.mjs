@@ -258,6 +258,52 @@ await check("project names fit a narrow phone", async () => {
   await context.close();
 });
 
+await check("no text or button leaves the screen or its column, from 320 to 1600px", async () => {
+  const { context, page } = await open({ reducedMotion: "reduce" });
+  const out = [];
+  for (const path of ["/", "/how-this-was-built/"]) {
+    await page.goto(new URL(path, BASE).href, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    // Upright and desktop windows, then phones on their sides.
+    for (const [height, last] of [[800, 1600], [390, 960]]) {
+      for (let width = 320; width <= last; width += 20) {
+        await page.setViewportSize({ width, height });
+        const found = await page.evaluate(() => {
+          const screen = document.documentElement.clientWidth;
+          const wrong = [];
+          if (document.documentElement.scrollWidth > screen) wrong.push("the page scrolls sideways");
+          for (const el of document.querySelectorAll("h1, h2, h3, p, li, a, .button")) {
+            if (el.closest(".skip-link") || !el.checkVisibility()) continue;
+            // Its own column, and the section's: a column can be pushed out whole.
+            let [left, right] = [0, screen];
+            for (const column of [el.parentElement, el.parentElement.closest(".view")]) {
+              if (!column) continue;
+              const box = column.getBoundingClientRect();
+              const style = getComputedStyle(column);
+              left = Math.max(left, box.left + parseFloat(style.paddingLeft));
+              right = Math.min(right, box.right - parseFloat(style.paddingRight));
+            }
+            // What the words take, not only the box they are meant to be in.
+            const text = document.createRange();
+            text.selectNodeContents(el);
+            for (const box of [el.getBoundingClientRect(), ...text.getClientRects()]) {
+              // Big headings hang a few pixels to the left, so that their stems line up.
+              if (box.left < left - 6 || box.right > right + 1) {
+                wrong.push(`"${el.textContent.trim().slice(0, 24)}" is at ${Math.round(box.left)}-${Math.round(box.right)} in ${Math.round(left)}-${Math.round(right)}`);
+                break;
+              }
+            }
+          }
+          return wrong;
+        });
+        out.push(...found.map((what) => `${path} at ${width}x${height}: ${what}`));
+      }
+    }
+  }
+  assert.deepEqual(out, []);
+  await context.close();
+});
+
 await check("reduced motion gets a still page with everything visible", async () => {
   const { context, page } = await open({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
   assert.equal(await page.locator("html.still").count(), 1);
@@ -402,7 +448,7 @@ await check("Dinner planner shows all seven windows and the list, whole, on ever
     [320, 568], [360, 640], [390, 844], [430, 932], [667, 375], [844, 390],
     [768, 1024], [1024, 1366], [1280, 800], [2560, 1080],
     // As phone browsers show them, with their bars; the squarer ones; and where the drawing changes.
-    [390, 664], [412, 780], [932, 430], [600, 600], [540, 720], [800, 600], [360, 750], [959, 1200], [1024, 420],
+    [320, 844], [344, 882], [390, 664], [412, 780], [932, 430], [600, 600], [540, 720], [800, 600], [360, 750], [959, 1200], [1024, 420],
   ];
   const { context, page } = await open({ reducedMotion: "reduce" });
   for (const [width, height] of sizes) {
