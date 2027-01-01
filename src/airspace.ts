@@ -477,7 +477,7 @@ export async function initAirspace(): Promise<boolean> {
     stops = sections.map((section) => {
       const box = section.getBoundingClientRect();
       const at = box.top + scrollY + box.height / 2 - middle;
-      return { at: Math.max(0, Math.min(last, at)), rests: section.matches(".game"), view: VIEWS[section.dataset.view!][wide] };
+      return { at: Math.max(0, Math.min(last, at)), rests: section.matches(".game, .few"), view: VIEWS[section.dataset.view!][wide] };
     });
   };
   const placeAt = (y: number) => {
@@ -491,7 +491,7 @@ export async function initAirspace(): Promise<boolean> {
     return between(stops[i].view, stops[i + 1].view, ease(place - i));
   };
 
-  /** A game's framed picture has the screen: the traffic behind it can wait. */
+  /** The games' framed pictures have the screen: the traffic behind it can wait. */
   const resting = () =>
     stops.reduce((a, b) => (Math.abs(b.at - scrollY) < Math.abs(a.at - scrollY) ? b : a)).rests;
   const show = (time: number, settled: boolean) => {

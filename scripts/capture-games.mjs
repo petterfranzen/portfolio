@@ -2,13 +2,15 @@
 /**
  * Fresh pictures of the games the page features, taken from the live games.
  *
- *   npm run capture:games                 # both
+ *   npm run capture:games                 # all
  *   npm run capture:games -- switchyard   # one
  *
  * It opens each game on GitHub Pages like a player, plays it to a good moment
  * and takes the playing field alone, without the panels round it: <game>.webp
  * for wide screens and <game>-phone.webp for upright ones, in public/games/.
  * The page is a night flight, so the pictures are graded to night (lib/night.mjs).
+ * The small games share a screen and are night scenes already: one upright
+ * picture each, as it is.
  * Runs are seeded and the clock is simulated, so the same version of a game
  * gives the same pictures.
  *
@@ -200,7 +202,48 @@ async function playSunhouse(page) {
   return best.pictures;
 }
 
+/** The scene alone: whatever lies over the canvas is hidden. `part` is the share of it to keep: left, top, width, height. */
+async function scene(page, part = [0, 0, 1, 1]) {
+  await page.addStyleTag({ content: "body *:not(canvas, :has(canvas)) { visibility: hidden !important }" });
+  await page.clock.runFor(50);
+  const box = await page.locator("canvas").first().boundingBox();
+  const clip = { x: box.x + part[0] * box.width, y: box.y + part[1] * box.height, width: part[2] * box.width, height: part[3] * box.height };
+  return page.screenshot({ type: "png", clip });
+}
+
+/** Koi Drift: two taps on the water, and the fish come to look. */
+async function playKoiDrift(page) {
+  await page.clock.runFor(4000);
+  for (const [x, y] of [[215, 210], [150, 300], [215, 330]]) {
+    await page.mouse.click(x, y);
+    await page.clock.runFor(1100);
+  }
+  return scene(page);
+}
+
+/** Snow Garden: the keeper shovels where the snow is tapped. */
+async function playSnowGarden(page) {
+  await page.clock.runFor(3000);
+  for (const x of [190, 150]) {
+    await page.mouse.click(x, 400);
+    await page.clock.runFor(2500);
+  }
+  return scene(page);
+}
+
+/** Lantern Moss: the clearing with its lost lights. */
+async function playLanternMoss(page) {
+  await page.clock.runFor(4000);
+  // The stone, the spirit and all three lights.
+  return scene(page, [0.14, 0, 0.68, 1]);
+}
+
+const SMALL = { viewport: { width: 390, height: 488 }, deviceScaleFactor: 2 };
+
 const GAMES = {
+  "koi-drift": { slug: "2026-10-31-koi-drift", small: (play) => play(playKoiDrift, SMALL) },
+  "snow-garden": { slug: "2026-11-10-snow-garden", small: (play) => play(playSnowGarden, SMALL) },
+  "lantern-moss": { slug: "2026-11-01-lantern-moss", small: (play) => play(playLanternMoss, DESKTOP) },
   // The yard stands up on a phone and lies down on a desktop, so it is played on both.
   switchyard: { slug: "2026-12-07-switchyard", shoot: async (play) => ({ wide: await play(playSwitchyard, DESKTOP), upright: await play(playSwitchyard, PHONE) }) },
   // A tall phone's frame is narrower than the two beds: sky on top, or it would cut the flowers.
@@ -231,7 +274,13 @@ const browser = await launch();
 for (const [name, game] of Object.entries(GAMES)) {
   if (wanted.length && !wanted.includes(name)) continue;
   try {
-    const { wide, upright } = await game.shoot((play, device) => visit(browser, game.slug, play, device));
+    const taken = (play, device) => visit(browser, game.slug, play, device);
+    if (game.small) {
+      const bytes = await saveWebp(browser, await game.small(taken), `${PUBLIC}games/${name}.webp`, 720, null, 0.8);
+      console.log(`capture-games: ${name}: ${Math.round(bytes / 1024)} kB`);
+      continue;
+    }
+    const { wide, upright } = await game.shoot(taken);
     const sizes = [
       await saveWebp(browser, await atNight(browser, wide), `${PUBLIC}games/${name}.webp`, 1600, null, 0.8),
       await saveWebp(browser, await moreSky(browser, await atNight(browser, upright), game.sky ?? 1), `${PUBLIC}games/${name}-phone.webp`, null, Math.round(1200 * (game.sky ?? 1)), 0.8),

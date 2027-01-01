@@ -6,8 +6,11 @@ moves the camera down through the work. A second page at `/how-this-was-built/`
 explains the crew behind it. No framework.
 
 - **Opening** — the name, titles, GitHub and LinkedIn.
-- **Flight tracker, Dinner planner, Switchyard, Sunhouse, Vim Quest** — one screen each: a
+- **Flight tracker, Dinner planner, Switchyard, Sunhouse** — one screen each: a
   picture, the name, one line and one button.
+- **Koi Drift, Lantern Moss, Snow Garden, Vim Quest** — the same, sharing one
+  screen, so that the page stays short. Vim Quest says "Soon" until its address
+  answers; the link it then takes is in a comment beside it in `index.html`.
 - **Sign-off** — a strip of pictures, a link to the other experiments, one to the
   story of the agents, GitHub and LinkedIn.
 
@@ -61,19 +64,19 @@ and skips the reads, so production ships exactly the committed, reviewed list;
 the nightly strip PRs keep it current.
 
 `vite.config.ts` writes the count into the HTML at build time, leaving out the
-two of its games shown large. The browser never calls GitHub.
+five of its games shown by name. The browser never calls GitHub.
 
 ## Refreshing the pictures
 
-When Switchyard or Sunhouse has changed, one command plays the live games to a
-good moment and retakes every picture of them:
+When one of the featured games has changed, one command plays the live games to a
+good moment and retakes every picture of them (Vim Quest's is drawn, see below):
 
 ```bash
 npm run capture:games                 # or: npm run capture:games -- switchyard
 ```
 
 It takes about a minute. If a game no longer plays the way the script
-expects, it says so and keeps the old pictures. The pictures are graded to
+expects, it says so and keeps the old pictures. Daylight games are graded to
 night, to sit in the scene; `scripts/lib/night.mjs` does it. Look at `public/games/` before
 committing.
 
@@ -88,7 +91,8 @@ committing.
 - `npm run draw:dinner` draws Dinner planner's picture, a house with the
   week in its windows, for wide, square and tall frames.
 - `npm run draw:vim-quest` draws Vim Quest's picture, its dungeon seen from the
-  air, for wide and upright frames.
+  air. It is one file, `public/games/vim-quest.webp`, 720 x 900: to change the
+  picture, replace the file and its `alt` in `index.html`.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
 ## The simulated flights

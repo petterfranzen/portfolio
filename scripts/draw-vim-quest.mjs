@@ -7,12 +7,13 @@
  *   npm run draw:vim-quest
  *
  * Everything is drawn here, dot by dot: no font and no picture of the game.
- * One dungeon, and a camera each for the wide and the upright frame.
+ * The page shows it in a small upright frame, from public/games/vim-quest.webp:
+ * any other picture of about that shape can take its place.
  */
 import { fileURLToPath } from "node:url";
 import { launch, saveWebp } from "./lib/browser.mjs";
 
-const GAMES = fileURLToPath(new URL("../public/games/", import.meta.url));
+const FILE = fileURLToPath(new URL("../public/games/vim-quest.webp", import.meta.url));
 
 /** The game's own signs: # wall, X hazard, ~ pit, K key, D door, G goal. `1` to `9` are where the @ has been. */
 const DUNGEON = `
@@ -67,10 +68,7 @@ const SIGNS = {
 };
 
 /** The @ stands at the highest number in the dungeon. `at` is the tile in the middle of the picture. */
-const CAMERAS = {
-  "vim-quest": { width: 1800, height: 1200, quality: 0.5, at: [18.2, 16.9], tilt: 0.56, far: 15, zoom: 1.24 },
-  "vim-quest-phone": { width: 1080, height: 1560, quality: 0.45, at: [17.9, 16.4], tilt: 0.52, far: 15, zoom: 1.12 },
-};
+const CAMERA = { width: 720, height: 900, quality: 0.6, at: [17.2, 16.1], tilt: 0.5, far: 15, zoom: 1.3 };
 
 /** Runs in the browser: one picture as a PNG address. */
 function draw({ dungeon, signs, camera }) {
@@ -193,11 +191,8 @@ function draw({ dungeon, signs, camera }) {
 }
 
 const browser = await launch();
-for (const [name, camera] of Object.entries(CAMERAS)) {
-  const page = await browser.newPage();
-  const url = await page.evaluate(draw, { dungeon: DUNGEON, signs: SIGNS, camera });
-  const bytes = await saveWebp(browser, Buffer.from(url.split(",")[1], "base64"), `${GAMES}${name}.webp`, camera.width, camera.height, camera.quality);
-  await page.close();
-  console.log(`draw-vim-quest: ${name}.webp: ${Math.round(bytes / 1024)} kB`);
-}
+const page = await browser.newPage();
+const url = await page.evaluate(draw, { dungeon: DUNGEON, signs: SIGNS, camera: CAMERA });
+const bytes = await saveWebp(browser, Buffer.from(url.split(",")[1], "base64"), FILE, CAMERA.width, CAMERA.height, CAMERA.quality);
+console.log(`draw-vim-quest: ${Math.round(bytes / 1024)} kB`);
 await browser.close();

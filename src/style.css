@@ -334,7 +334,8 @@ html:not(.js) .view + .view {
 
 /* Pictures the machine has its eye on: Dinner planner over Stockholm, the games. */
 .dinner,
-.game {
+.game,
+.few {
   --shade: linear-gradient(rgb(5 6 11 / 0.35), rgb(5 6 11 / 0.8) 70%);
   gap: 34px;
   padding-block: 40px;
@@ -423,10 +424,6 @@ html:not(.js) .view + .view {
 .sunhouse .field img {
   object-position: 50% 100%;
 }
-/* The @ and its goal are both in the upper half. */
-.vim-quest .field img {
-  object-position: 50% 34%;
-}
 /* The lock: four corners, two strokes each. */
 .frame::after {
   --stroke: linear-gradient(var(--violet), var(--violet));
@@ -464,6 +461,63 @@ html:not(.js) .view + .view {
   from {
     transform: perspective(900px) rotateX(64deg) scale(0.86);
   }
+}
+
+/* Four small games share a screen: two by two when it is upright, in a row when it is wide. */
+.few {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 26px;
+}
+.small {
+  display: flex;
+  flex-direction: column;
+}
+.small .frame {
+  flex: 1 1 0;
+  min-height: 8.5rem;
+}
+.small .frame::after {
+  inset: -7px;
+}
+.few .small h2 {
+  margin-top: 16px;
+  font-size: min(1.5rem, 6vw);
+  line-height: 1.1;
+}
+.small .line {
+  margin-top: 4px;
+  font-size: 1rem;
+}
+.small .actions {
+  margin-top: 10px;
+}
+.small .button {
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 1rem;
+}
+.soon {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cyan);
+}
+.koi-drift {
+  --cyan: #ff9a76;
+}
+.lantern-moss {
+  --cyan: #f3dc8c;
+}
+.snow-garden {
+  --cyan: #a9dcc6;
+}
+/* The fish, the clearing, the lamp, the way to the G: each in its own part of the picture. */
+.koi-drift img {
+  object-position: 50% 48%;
+}
+.snow-garden img {
+  object-position: 50% 62%;
 }
 
 /* The rest of the lab: pictures, and two lines. */
@@ -663,8 +717,7 @@ html:not(.js) .view + .view {
     gap: 5vw;
     padding-block: 0;
   }
-  .switchyard,
-  .vim-quest {
+  .switchyard {
     flex-direction: row;
   }
   .game h2 {
@@ -689,6 +742,17 @@ html:not(.js) .view + .view {
   /* The links reach further down here, over the horizon. */
   .signoff {
     --shade: linear-gradient(rgb(5 6 11 / 0.84) 62%, transparent 88%);
+  }
+}
+
+@media (min-width: 35rem) and (max-height: 500px) and (orientation: landscape) {
+  .few {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 20px;
+  }
+  .few .small h2 {
+    margin-top: 12px;
+    font-size: min(1.375rem, 2.9vw);
   }
 }
 
@@ -737,13 +801,35 @@ html:not(.js) .view + .view {
     padding-block: 40px;
     --shade: linear-gradient(90deg, rgb(5 6 11 / 0.8), rgb(5 6 11 / 0.4));
   }
-  .switchyard,
-  .vim-quest {
+  .switchyard {
     flex-direction: row;
   }
   /* One long word beside a picture: it follows the window, or it pushes itself out. */
   .game h2 {
     font-size: min(5.5rem, 7.5vw);
+  }
+  .few {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: center;
+    gap: clamp(28px, 3.4vw, 56px);
+    padding-block: 40px;
+    --shade: linear-gradient(rgb(5 6 11 / 0.55), rgb(5 6 11 / 0.75));
+  }
+  .small .frame {
+    flex: none;
+    aspect-ratio: 4 / 5;
+    max-height: calc(0.6 * var(--h));
+  }
+  .few .small h2 {
+    margin-top: 24px;
+    font-size: min(2.25rem, 2.5vw);
+  }
+  .small .line {
+    margin-top: 8px;
+    font-size: 1.125rem;
+  }
+  .small .actions {
+    margin-top: 16px;
   }
   .view > .frame,
   .fit {
