@@ -13,7 +13,7 @@ const social = [
   ["og:type", "website"],
   ["og:url", `${SITE}/`],
   ["og:title", "Petter Franzén, Engineering Manager in Stockholm"],
-  ["og:description", "A few things from my lab: Flight tracker, Dinner planner, Switchyard and Sunhouse."],
+  ["og:description", "A few things from my lab: Flight tracker, Dinner planner, Switchyard, Sunhouse, Koi Drift, Lantern Moss, Snow Garden and Vim Quest."],
   ["og:image", `${SITE}/card.png`],
   ["og:image:width", "1200"],
   ["og:image:height", "630"],
@@ -22,8 +22,8 @@ const social = [
   .concat('<meta name="twitter:card" content="summary_large_image" />')
   .join("\n    ");
 
-/** Experiments the page shows large; the count is of the others. */
-const FEATURED = ["switchyard", "sunhouse"];
+/** Experiments the page shows by name; the count is of the others. */
+const FEATURED = ["switchyard", "sunhouse", "koi-drift", "lantern-moss", "snow-garden"];
 
 /** Writes the preview tags and the number of experiments into the HTML, so nobody types a count by hand. */
 function bakedContent(): Plugin {

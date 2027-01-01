@@ -57,7 +57,7 @@ await check("the page renders its sections and the name", async () => {
   const { context, page } = await open();
   assert.match(await page.title(), /Petter Franzén/);
   assert.equal((await page.locator("h1").innerText()).replace(/\s+/g, " ").trim(), "Petter Franzén");
-  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "contact"]) {
+  for (const id of ["top", "flight", "dinner", "switchyard", "sunhouse", "koi-drift", "lantern-moss", "snow-garden", "vim-quest", "contact"]) {
     assert.equal(await page.locator(`#${id}`).count(), 1, `missing #${id}`);
   }
   const text = await page.locator("body").innerText();
@@ -73,7 +73,7 @@ await check("only public, ready apps are linked", async () => {
   assert.ok(hrefs.some((href) => href.startsWith("https://flight.marblehouse.tech")));
   assert.ok(hrefs.some((href) => href.includes("linkedin.com/in/petterf")));
   assert.ok(hrefs.some((href) => href.startsWith("https://petterfranzen.github.io/ghost-in-the-machine/")));
-  assert.ok(!hrefs.some((href) => /vim-quest|docker-monitor|localhost/i.test(href)));
+  assert.ok(!hrefs.some((href) => /docker-monitor|localhost/i.test(href)));
   const allowed = [
     /^https:\/\/(flight|dinner)\.marblehouse\.tech\/$/,
     /^https:\/\/www\.linkedin\.com\/in\/petterf\/$/,
@@ -359,7 +359,7 @@ await check("the aircraft fly, and rest behind a game or in a hidden tab", async
 await check("the corners close around a project's picture, and are there without motion", async () => {
   for (const reducedMotion of ["no-preference", "reduce"]) {
     const { context, page } = await open({ reducedMotion, viewport: { width: 390, height: 844 } });
-    for (const id of ["dinner", "switchyard", "sunhouse"]) {
+    for (const id of ["dinner", "switchyard", "sunhouse", "koi-drift", "lantern-moss", "snow-garden", "vim-quest"]) {
       await show(page, `#${id} .frame`);
       await page.waitForTimeout(400);
       const corners = await page.locator(`#${id} .frame`).evaluate((el) => {
@@ -506,7 +506,7 @@ await check("the page reads with JavaScript off", async () => {
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   const text = await page.locator("body").innerText();
-  for (const phrase of [/Petter\s+Franzén/, /Flight\s+tracker/, /Dinner\s+planner/, /Switchyard/, /Sunhouse/]) {
+  for (const phrase of [/Petter\s+Franzén/, /Flight\s+tracker/, /Dinner\s+planner/, /Switchyard/, /Sunhouse/, /Koi Drift/, /Lantern Moss/, /Snow Garden/, /Vim\s+Quest/]) {
     assert.match(text, phrase);
   }
   assert.ok(await page.locator("#flight .poster img").isVisible(), "no still picture without JavaScript");
@@ -542,20 +542,27 @@ await check("keyboard only: the skip link reaches the content", async () => {
   await context.close();
 });
 
-await check("four projects, each with its name, one line, one button and a picture", async () => {
+await check("eight projects, each with its name, one line, one button and a picture", async () => {
   const { context, page } = await open();
   const projects = {
     flight: "https://flight.marblehouse.tech/",
     dinner: "https://dinner.marblehouse.tech/",
     switchyard: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-07-switchyard/",
     sunhouse: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/",
+    "koi-drift": "https://petterfranzen.github.io/ghost-in-the-machine/2026-10-31-koi-drift/",
+    "lantern-moss": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-01-lantern-moss/",
+    "snow-garden": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-10-snow-garden/",
+    // Not out yet: its address joins here, and above, when it answers.
+    "vim-quest": null,
   };
   for (const [id, href] of Object.entries(projects)) {
     const section = page.locator(`#${id}`);
     assert.equal(await section.locator("h2").count(), 1, `#${id} has no name`);
     assert.equal(await section.locator(".line").count(), 1, `#${id} needs one line`);
     const links = await section.locator("a").evaluateAll((all) => all.map((a) => [a.href, a.target, a.rel]));
-    assert.deepEqual(links, [[href, "_blank", "noopener noreferrer"]]);
+    assert.deepEqual(links, href ? [[href, "_blank", "noopener noreferrer"]] : []);
+    assert.equal(await section.locator(".soon").count(), href ? 0 : 1, `#${id}: a button or "Soon", not both`);
+    if (href) assert.match(await section.locator("a").evaluate((a) => a.ariaLabel ?? a.textContent), /^(Open|Play) \w+ ?\w*$/);
   }
   for (const img of await page.locator("main img").all()) {
     await img.evaluate((el) => ((el.loading = "eager"), el.decode()));
@@ -602,6 +609,16 @@ await check("Dinner planner shows all seven windows and the list, whole, on ever
   await context.close();
 });
 
+await check("the four small games fit one phone screen, and the page is no long scroll", async () => {
+  for (const [width, height] of [[390, 664], [390, 844], [440, 770], [1280, 800]]) {
+    const { context, page } = await open({ viewport: { width, height } });
+    const [games, all] = await page.evaluate(() => [document.querySelector("#games").offsetHeight, document.documentElement.scrollHeight]);
+    assert.ok(games <= height, `${width}x${height}: the games take ${games}px`);
+    assert.ok(all <= height * 8.5, `${width}x${height}: the page is ${(all / height).toFixed(1)} screens long`);
+    await context.close();
+  }
+});
+
 await check("the page is short: at most 120 words, credits aside", async () => {
   const { context, page } = await open();
   const words = await page.locator("main").evaluate((main) => {
@@ -618,7 +635,7 @@ await check("the other experiments are counted from the data, and the agents' st
   const { experiments } = JSON.parse(readFileSync(new URL("../src/experiments.generated.json", import.meta.url), "utf8"));
   const { context, page } = await open();
   const pool = page.locator("#contact a[href='https://petterfranzen.github.io/ghost-in-the-machine/']");
-  assert.equal(await pool.innerText(), `${experiments.length - 2} smaller experiments`);
+  assert.equal(await pool.innerText(), `${experiments.length - 5} smaller experiments`);
   assert.equal(await page.locator("#contact a[href='/how-this-was-built/']").count(), 1);
   await context.close();
 });
