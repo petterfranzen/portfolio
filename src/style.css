@@ -995,7 +995,11 @@ html:not(.js) .view + .view {
   .flow li::after {
     display: none;
   }
-  .button {
+  .small {
+    --cyan: #000;
+  }
+  .button,
+  .small .button {
     display: inline;
     padding: 0;
     background: none;
