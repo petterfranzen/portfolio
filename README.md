@@ -9,8 +9,7 @@ explains the crew behind it. No framework.
 - **Flight tracker, Dinner planner, Switchyard, Sunhouse** — one screen each: a
   picture, the name, one line and one button.
 - **Koi Drift, Lantern Moss, Snow Garden, Vim Quest** — the same, sharing one
-  screen, so that the page stays short. Vim Quest says "Soon" until its address
-  answers; the link it then takes is in a comment beside it in `index.html`.
+  screen, so that the page stays short.
 - **Sign-off** — a strip of pictures, a link to the other experiments, one to the
   story of the agents, GitHub and LinkedIn.
 
@@ -69,7 +68,7 @@ five of its games shown by name. The browser never calls GitHub.
 ## Refreshing the pictures
 
 When one of the featured games has changed, one command plays the live games to a
-good moment and retakes every picture of them (Vim Quest's is drawn, see below):
+good moment and retakes every picture of them (Vim Quest's comes from its own repo, see below):
 
 ```bash
 npm run capture:games                 # or: npm run capture:games -- switchyard
@@ -90,9 +89,10 @@ committing.
   `vite.config.ts`: change that when the domain moves.
 - `npm run draw:dinner` draws Dinner planner's picture, a house with the
   week in its windows, for wide, square and tall frames.
-- `npm run draw:vim-quest` draws Vim Quest's picture, its dungeon seen from the
-  air. It is one file, `public/games/vim-quest.webp`, 720 x 900: to change the
-  picture, replace the file and its `alt` in `index.html`.
+- Vim Quest's picture is `docs/maze.webp` from
+  [nvim-trainer](https://github.com/petterfranzen/nvim-trainer), packed a little
+  smaller as `public/games/vim-quest.webp`. When the game's look changes, replace
+  the file and its `alt` in `index.html`.
 - Set `CHROMIUM_PATH` when Playwright's own browser is not installed.
 
 ## The simulated flights
@@ -136,7 +136,6 @@ vite.config.ts                 Writes the count and preview tags into the HTML a
 scripts/capture-*.mjs          Retake the pictures
 scripts/make-flights.mjs       Invents the flights over the map
 scripts/draw-dinner.mjs        Draws Dinner planner's picture
-scripts/draw-vim-quest.mjs     Draws Vim Quest's picture
 public/apps/                   The map, the simulated flights, Dinner planner's picture
 public/scene/                  Stills of the scene
 public/games/                  The featured games, mid-game

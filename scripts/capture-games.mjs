@@ -221,7 +221,7 @@ async function playKoiDrift(page) {
   return scene(page);
 }
 
-/** Snow Garden: the keeper shovels where the snow is tapped. */
+/** Snow Garden: the walker goes where the snow is tapped. */
 async function playSnowGarden(page) {
   await page.clock.runFor(3000);
   for (const x of [190, 150]) {
@@ -234,7 +234,7 @@ async function playSnowGarden(page) {
 /** Lantern Moss: the clearing with its lost lights. */
 async function playLanternMoss(page) {
   await page.clock.runFor(4000);
-  // The stone, the spirit and all three lights.
+  // The stone, the walker and all three lights.
   return scene(page, [0.14, 0, 0.68, 1]);
 }
 

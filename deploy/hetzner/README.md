@@ -1,4 +1,9 @@
-# The portfolio and the games on Hetzner
+# The portfolio on Hetzner, as static files
+
+**A plan, and off.** The portfolio runs as described in [`../README.md`](../README.md).
+The names and the port here are the old plan's, and need new ones before use.
+The games are no longer part of it: their address is https://games.marblehouse.tech,
+and what `sites.conf` and `static-deploy.sh` still say about them is left over.
 
 The static sites run on the flight-tracker VM, beside the app, behind the same
 cloudflared tunnel. Nothing new listens on a public port.
@@ -6,8 +11,7 @@ cloudflared tunnel. Nothing new listens on a public port.
 ```
 browser ─► Cloudflare ─► existing tunnel ─► cloudflared on the VM
                                               ├─ flight.…          ─► 127.0.0.1:8080  flight-tracker (as today)
-                                              ├─ sectionnine.dev   ─► 127.0.0.1:8081  nginx ─► /srv/sites/portfolio/current
-                                              └─ games.sectionnine.dev ─► 127.0.0.1:8081  nginx ─► /srv/sites/games/current
+                                              └─ sectionnine.dev   ─► 127.0.0.1:8081  nginx ─► /srv/sites/portfolio/current
 ```
 
 | File | What it is |
@@ -29,7 +33,6 @@ browser ─► Cloudflare ─► existing tunnel ─► cloudflared on the VM
 3. **Cloudflare, Zero Trust → Networks → Tunnels → the flight-tracker tunnel → Public hostnames**, add:
    - `sectionnine.dev` → `http://127.0.0.1:8081`
    - `www.sectionnine.dev` → `http://127.0.0.1:8081`
-   - `games.sectionnine.dev` → `http://127.0.0.1:8081`
    (`hq.sectionnine.dev` stays as it is.)
 4. **GitHub, portfolio → Settings → Environments → new environment `sites`**, then its secrets:
    - `SITES_SSH_KEY`: the private key `sites-ci`
@@ -38,9 +41,6 @@ browser ─► Cloudflare ─► existing tunnel ─► cloudflared on the VM
 5. Start the "Deploy to Hetzner" workflow by hand (Actions, Run workflow). Check https://sectionnine.dev.
 
 Then delete `sites-ci` and `sites-ci.pub` from your machine.
-
-The games site follows in ghost-in-the-machine's Pages workflow, with the same
-key and `deploy games …`.
 
 ## By hand on the VM
 

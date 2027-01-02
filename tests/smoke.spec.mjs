@@ -78,6 +78,7 @@ await check("only public, ready apps are linked", async () => {
     /^https:\/\/(flight|dinner)\.marblehouse\.tech\/$/,
     /^https:\/\/www\.linkedin\.com\/in\/petterf\/$/,
     /^https:\/\/petterfranzen\.github\.io\/ghost-in-the-machine\//,
+    /^https:\/\/games\.marblehouse\.tech\/[a-z-]+\/$/,
     /^https:\/\/github\.com\/petterfranzen$/,
   ];
   for (const href of hrefs) assert.ok(allowed.some((rule) => rule.test(href)), `unexpected link: ${href}`);
@@ -547,22 +548,20 @@ await check("eight projects, each with its name, one line, one button and a pict
   const projects = {
     flight: "https://flight.marblehouse.tech/",
     dinner: "https://dinner.marblehouse.tech/",
-    switchyard: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-07-switchyard/",
-    sunhouse: "https://petterfranzen.github.io/ghost-in-the-machine/2026-12-06-sunhouse/",
-    "koi-drift": "https://petterfranzen.github.io/ghost-in-the-machine/2026-10-31-koi-drift/",
-    "lantern-moss": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-01-lantern-moss/",
-    "snow-garden": "https://petterfranzen.github.io/ghost-in-the-machine/2026-11-10-snow-garden/",
-    // Not out yet: its address joins here, and above, when it answers.
-    "vim-quest": null,
+    switchyard: "https://games.marblehouse.tech/switchyard/",
+    sunhouse: "https://games.marblehouse.tech/sunhouse/",
+    "koi-drift": "https://games.marblehouse.tech/koi-drift/",
+    "lantern-moss": "https://games.marblehouse.tech/lantern-moss/",
+    "snow-garden": "https://games.marblehouse.tech/snow-garden/",
+    "vim-quest": "https://games.marblehouse.tech/vim-quest/",
   };
   for (const [id, href] of Object.entries(projects)) {
     const section = page.locator(`#${id}`);
     assert.equal(await section.locator("h2").count(), 1, `#${id} has no name`);
     assert.equal(await section.locator(".line").count(), 1, `#${id} needs one line`);
     const links = await section.locator("a").evaluateAll((all) => all.map((a) => [a.href, a.target, a.rel]));
-    assert.deepEqual(links, href ? [[href, "_blank", "noopener noreferrer"]] : []);
-    assert.equal(await section.locator(".soon").count(), href ? 0 : 1, `#${id}: a button or "Soon", not both`);
-    if (href) assert.match(await section.locator("a").evaluate((a) => a.ariaLabel ?? a.textContent), /^(Open|Play) \w+ ?\w*$/);
+    assert.deepEqual(links, [[href, "_blank", "noopener noreferrer"]]);
+    assert.match(await section.locator("a").evaluate((a) => a.ariaLabel ?? a.textContent), /^(Open|Play) \w+ ?\w*$/);
   }
   for (const img of await page.locator("main img").all()) {
     await img.evaluate((el) => ((el.loading = "eager"), el.decode()));
@@ -615,6 +614,15 @@ await check("the four small games fit one phone screen, and the page is no long 
     const [games, all] = await page.evaluate(() => [document.querySelector("#games").offsetHeight, document.documentElement.scrollHeight]);
     assert.ok(games <= height, `${width}x${height}: the games take ${games}px`);
     assert.ok(all <= height * 8.5, `${width}x${height}: the page is ${(all / height).toFixed(1)} screens long`);
+    await context.close();
+  }
+});
+
+await check("the four small games line up on phones: each line is one row, so the pictures are as tall", async () => {
+  for (const width of [360, 390, 440]) {
+    const { context, page } = await open({ viewport: { width, height: 800 } });
+    const tall = await page.locator("#games .frame").evaluateAll((all) => all.map((frame) => frame.offsetHeight));
+    assert.ok(Math.max(...tall) - Math.min(...tall) <= 1, `${width}px: the pictures are ${tall.join(", ")}px tall`);
     await context.close();
   }
 });
