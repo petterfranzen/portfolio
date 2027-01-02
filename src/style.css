@@ -497,12 +497,6 @@ html:not(.js) .view + .view {
   padding: 0 22px;
   font-size: 1rem;
 }
-.soon {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--cyan);
-}
 .koi-drift {
   --cyan: #ff9a76;
 }
@@ -512,12 +506,12 @@ html:not(.js) .view + .view {
 .snow-garden {
   --cyan: #a9dcc6;
 }
-/* The fish, the clearing, the lamp, the way to the G: each in its own part of the picture. */
+/* The fish; the moon, the keeper and the lamp: what has to stay when the frame cuts the picture. */
 .koi-drift img {
   object-position: 50% 48%;
 }
 .snow-garden img {
-  object-position: 50% 62%;
+  object-position: 78% 30%;
 }
 
 /* The rest of the lab: pictures, and two lines. */
